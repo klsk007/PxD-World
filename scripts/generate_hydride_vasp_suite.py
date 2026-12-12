@@ -151,8 +151,8 @@ def build_lah10_fm3m_prim(a_conv: float) -> tuple[Atoms, np.ndarray]:
 
     # Optical Kohn-anomaly H32 cage Jahn-Teller / C2/m distortion eigenvector
     mode = np.zeros((11, 3), dtype=np.float64)
-    mode[1] = [1.0, -1.0, 0.0] / math.sqrt(2.0)
-    mode[2] = [-1.0, 1.0, 0.0] / math.sqrt(2.0)
+    mode[1] = np.array([1.0, -1.0, 0.0]) / math.sqrt(2.0)
+    mode[2] = np.array([-1.0, 1.0, 0.0]) / math.sqrt(2.0)
     for idx, (sx, sy, sz) in enumerate(h2_signs, start=3):
         # Quadrupolar breathing of H2 cube around octahedral center
         v = np.array([sx * 0.8, -sy * 0.8, sz * 0.3], dtype=np.float64)

@@ -26,7 +26,17 @@ def train_main(argv: list[str] | None = None):
     ap.add_argument(
         "--pxd-weights",
         default=None,
-        help="Warm-start Bridge/Decoder from PxD-Bridge-Uni or FlowRefiner (.pt)",
+        help="Warm-start Bridge/Decoder from upstream PxD-Bridge-Uni or FlowRefiner (.pt)",
+    )
+    ap.add_argument(
+        "--resume-ckpt",
+        default=None,
+        help="Resume / fine-tune from an existing full PxD-EPC checkpoint (.pt)",
+    )
+    ap.add_argument(
+        "--reinit-dead-screening",
+        action="store_true",
+        help="When resuming from a v0.1.0 checkpoint with all-zero field receivers, unlock screening receivers",
     )
     ap.add_argument("--eden-yaml", default=None, help="Path to eden-readout.yaml if using EdenGNN")
     ap.add_argument(
@@ -44,21 +54,38 @@ def train_main(argv: list[str] | None = None):
     ap.add_argument("--metrics-out", default=None, help="Optional JSON history output")
     args = ap.parse_args(argv)
 
-    cfg = PxDEPCConfig(
-        flow_steps=args.flow_steps,
-        backbone_type="eqv3" if args.eqv3 else "standalone",
-        eqv3_train_mode=args.eqv3_mode,
-        decoder_type="edengnn" if args.eden_yaml else "native",
-    )
-    model = PxDEPCModel(
-        config=cfg,
-        eqv3_checkpoint=args.eqv3,
-        eden_yaml_path=args.eden_yaml,
-        device=args.device,
-    )
-    if args.pxd_weights:
-        info = model.load_pxd_bridge_checkpoint(args.pxd_weights)
-        print(f"Warm-started from {args.pxd_weights}: {info}", flush=True)
+    if args.pxd_weights and args.resume_ckpt:
+        raise ValueError("Specify at most one of --pxd-weights (upstream Bridge warm-start) or --resume-ckpt (full PxD-EPC checkpoint).")
+
+    if args.resume_ckpt:
+        model = PxDEPCModel.from_checkpoint(
+            args.resume_ckpt,
+            eqv3_checkpoint=args.eqv3,
+            eden_yaml_path=args.eden_yaml,
+            reinit_dead_screening=args.reinit_dead_screening,
+            device=args.device,
+        )
+        print(
+            f"Resumed full PxD-EPC checkpoint {args.resume_ckpt} "
+            f"(reinit_dead_screening={args.reinit_dead_screening})",
+            flush=True,
+        )
+    else:
+        cfg = PxDEPCConfig(
+            flow_steps=args.flow_steps,
+            backbone_type="eqv3" if args.eqv3 else "standalone",
+            eqv3_train_mode=args.eqv3_mode,
+            decoder_type="edengnn" if args.eden_yaml else "native",
+        )
+        model = PxDEPCModel(
+            config=cfg,
+            eqv3_checkpoint=args.eqv3,
+            eden_yaml_path=args.eden_yaml,
+            device=args.device,
+        )
+        if args.pxd_weights:
+            info = model.load_pxd_bridge_checkpoint(args.pxd_weights)
+            print(f"Warm-started from {args.pxd_weights}: {info}", flush=True)
 
     samples = load_samples_from_manifest(args.manifest)
     tcfg = EPCTrainConfig(

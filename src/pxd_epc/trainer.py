@@ -86,6 +86,66 @@ def assert_structures_compatible(
         )
 
 
+def validate_samples_dataset(samples: list[HydrideSample]) -> None:
+    """Precheck unique IDs, valid splits, cross-split leakage, and paired `ref_id` physical compatibility."""
+    by_id: dict[str, HydrideSample] = {}
+    for s in samples:
+        if s.sample_id in by_id:
+            raise ValueError(f"Duplicate sample_id in dataset: {s.sample_id!r}")
+        if s.split not in ALLOWED_SPLITS:
+            raise ValueError(
+                f"Invalid split {s.split!r} on sample {s.sample_id!r}; "
+                f"expected one of {ALLOWED_SPLITS}"
+            )
+        by_id[s.sample_id] = s
+
+    for s in samples:
+        if s.ref_id is None:
+            continue
+        if s.ref_id not in by_id:
+            raise ValueError(
+                f"Sample {s.sample_id!r} references missing ref_id={s.ref_id!r}"
+            )
+        if s.ref_id == s.sample_id:
+            raise ValueError(
+                f"Sample {s.sample_id!r} cannot reference itself via ref_id"
+            )
+        rs = by_id[s.ref_id]
+        if _SPLIT_RANK[rs.split] > _SPLIT_RANK[s.split]:
+            raise ValueError(
+                f"Cross-split label leakage: {s.split!r} sample {s.sample_id!r} "
+                f"cannot reference {rs.split!r} sample {s.ref_id!r}"
+            )
+        if len(s.atoms) != len(rs.atoms) or not np.array_equal(
+            s.atoms.numbers, rs.atoms.numbers
+        ):
+            raise ValueError(
+                f"Paired species/order mismatch: sample {s.sample_id!r} "
+                f"({s.atoms.get_chemical_formula()}, Z={s.atoms.numbers.tolist()}) cannot pair with "
+                f"ref_id={s.ref_id!r} ({rs.atoms.get_chemical_formula()}, Z={rs.atoms.numbers.tolist()})"
+            )
+        if (
+            s.deform_density is not None
+            and rs.deform_density is not None
+            and s.deform_density.shape != rs.deform_density.shape
+        ):
+            raise ValueError(
+                f"Paired FFT grid shape mismatch between sample {s.sample_id!r} "
+                f"{tuple(s.deform_density.shape)} and ref_id={s.ref_id!r} {tuple(rs.deform_density.shape)}"
+            )
+        if (
+            s.deform_density is not None
+            and rs.deform_density is not None
+            and s.nelect is not None
+            and rs.nelect is not None
+            and abs(float(s.nelect) - float(rs.nelect)) > 1e-3
+        ):
+            raise ValueError(
+                f"Paired valence electron count mismatch between sample {s.sample_id!r} "
+                f"(nelect={s.nelect}) and ref_id={s.ref_id!r} (nelect={rs.nelect})"
+            )
+
+
 @dataclass
 class EPCTrainConfig:
     epochs: int = 30
@@ -107,6 +167,7 @@ class EPCTrainConfig:
     flow_ke_weight: float = 1e-3
     grad_clip: float = 1.0
     seed: int = 42
+    select_metric: str = "force"  # "force" (consistent across ablation arms), "joint", or "loss"
 
 
 def load_samples_from_manifest(manifest_path: str | Path) -> list[HydrideSample]:
@@ -185,6 +246,13 @@ def load_samples_from_manifest(manifest_path: str | Path) -> list[HydrideSample]
                     )
                 continue
 
+        if item.get("structure"):
+            struct_atoms = ase_read(str(base_dir / item["structure"]))
+            if atoms is None:
+                atoms = struct_atoms
+            else:
+                assert_structures_compatible(atoms, struct_atoms, sample_id=sid)
+
         deform_rho = None
         nelect = item.get("nelect")
         if item.get("chgcar"):
@@ -205,13 +273,15 @@ def load_samples_from_manifest(manifest_path: str | Path) -> list[HydrideSample]
                 deform_rho = np.load(base_dir / item["deform_npz"])[
                     "deformation_density"
                 ].astype(np.float32)
+                if deform_rho.shape != total_rho.shape:
+                    raise ValueError(
+                        f"Sample {sid!r}: deform_npz shape {deform_rho.shape} != CHGCAR shape {total_rho.shape}"
+                    )
             else:
                 raise ValueError(
                     f"Sample {sid} specifies 'chgcar' without 'potcar' (needed for hard-PAW SAD)"
                 )
 
-        if atoms is None and item.get("structure"):
-            atoms = ase_read(str(base_dir / item["structure"]))
         if atoms is None:
             raise ValueError(f"Sample {sid} did not provide any structure source")
 
@@ -356,9 +426,19 @@ class AsymmetricEPCTrainer:
     ):
         self.model = model
         self.cfg = config or EPCTrainConfig()
+        if self.cfg.select_metric not in ("force", "joint", "loss"):
+            raise ValueError(
+                f"Invalid select_metric={self.cfg.select_metric!r}; expected 'force', 'joint', or 'loss'"
+            )
         self.dtype = dtype
         self.dev = model.dev
-        self.rng = np.random.default_rng(self.cfg.seed)
+        # Decouple epoch-order shuffling RNG from voxel-probe sampling RNG and validation RNG
+        # so enabling/disabling CHGCAR density supervision NEVER alters training sample order!
+        self.shuffle_rng = np.random.default_rng(self.cfg.seed)
+        self.probe_rng = np.random.default_rng(self.cfg.seed + 104729)
+        self.rng = self.probe_rng
+
+        validate_samples_dataset(samples)
 
         self.prepared: dict[str, _PreparedSample] = {}
         self.train_ids: list[str] = []
@@ -366,13 +446,6 @@ class AsymmetricEPCTrainer:
         self.test_ids: list[str] = []
 
         for s in samples:
-            if s.sample_id in self.prepared:
-                raise ValueError(f"Duplicate sample_id in dataset: {s.sample_id!r}")
-            if s.split not in ALLOWED_SPLITS:
-                raise ValueError(
-                    f"Invalid split {s.split!r} on sample {s.sample_id!r}; "
-                    f"expected one of {ALLOWED_SPLITS}"
-                )
             prep = _PreparedSample(
                 s, cutoff=model.config.cutoff, device=self.dev, dtype=dtype
             )
@@ -383,24 +456,6 @@ class AsymmetricEPCTrainer:
                 self.val_ids.append(s.sample_id)
             else:
                 self.test_ids.append(s.sample_id)
-
-        # Validate ref_id existence, non-self reference, and zero cross-split label leakage
-        for s in samples:
-            if s.ref_id is not None:
-                if s.ref_id not in self.prepared:
-                    raise ValueError(
-                        f"Sample {s.sample_id!r} references missing ref_id={s.ref_id!r}"
-                    )
-                if s.ref_id == s.sample_id:
-                    raise ValueError(
-                        f"Sample {s.sample_id!r} cannot reference itself via ref_id"
-                    )
-                ref_split = self.prepared[s.ref_id].raw.split
-                if _SPLIT_RANK[ref_split] > _SPLIT_RANK[s.split]:
-                    raise ValueError(
-                        f"Cross-split label leakage: {s.split!r} sample {s.sample_id!r} "
-                        f"cannot reference {ref_split!r} sample {s.ref_id!r}"
-                    )
 
         if not self.train_ids:
             raise ValueError("Dataset contains zero training samples")
@@ -524,12 +579,14 @@ class AsymmetricEPCTrainer:
                 probe_tuple=ref_probe,
             )
 
-        loss = self._l2sp_loss() + flow_trajectory_loss(
-            out["h_1"],
-            out["flow_info"],
-            straight_weight=self.cfg.flow_straight_weight,
-            ke_weight=self.cfg.flow_ke_weight,
-        )
+        loss = self._l2sp_loss()
+        if any(p.requires_grad for p in self.model.bridge.parameters()):
+            loss = loss + flow_trajectory_loss(
+                out["h_1"],
+                out["flow_info"],
+                straight_weight=self.cfg.flow_straight_weight,
+                ke_weight=self.cfg.flow_ke_weight,
+            )
         metrics: dict[str, float] = dict(
             q_rms=float(out["charges"].detach().square().mean().sqrt().item()),
             p_rms=float(out["dipoles_cart"].detach().square().mean().sqrt().item()),
@@ -668,8 +725,9 @@ class AsymmetricEPCTrainer:
         return {k: float(np.mean(v)) for k, v in agg.items()}
 
     def evaluate_validation(self) -> dict[str, float]:
-        eval_ids = self.val_ids if self.val_ids else self.train_ids
-        return self.evaluate_split(eval_ids, prefix="val")
+        if not self.val_ids:
+            return {}
+        return self.evaluate_split(self.val_ids, prefix="val")
 
     def evaluate_test(self) -> dict[str, float]:
         if not self.test_ids:
@@ -682,7 +740,7 @@ class AsymmetricEPCTrainer:
 
         for ep in range(1, self.cfg.epochs + 1):
             self.refresh_reference_cache()
-            order = self.rng.permutation(len(self.train_ids)).tolist()
+            order = self.shuffle_rng.permutation(len(self.train_ids)).tolist()
             ep_stats: dict[str, list[float]] = {}
             half = max(1, len(order) // 2)
             for step_i, idx in enumerate(order):
@@ -697,30 +755,46 @@ class AsymmetricEPCTrainer:
             val_metrics = self.evaluate_validation()
             summary.update(val_metrics)
             history.append(summary)
-            vf_mev = 1000.0 * val_metrics.get("val_force_mae", 0.0)
-            vr_pct = val_metrics.get("val_density_pct", 0.0)
-            print(
-                f"  [Epoch {ep:02d}/{self.cfg.epochs:02d}] loss={summary['loss']:.4f} | "
-                f"val_F={vf_mev:.2f} meV/A | val_rho={vr_pct:.3f}%",
-                flush=True,
-            )
+            if val_metrics:
+                vf_mev = 1000.0 * val_metrics.get("val_force_mae", 0.0)
+                vr_pct = val_metrics.get("val_density_pct", 0.0)
+                print(
+                    f"  [Epoch {ep:02d}/{self.cfg.epochs:02d}] loss={summary['loss']:.4f} | "
+                    f"val_F={vf_mev:.2f} meV/A | val_rho={vr_pct:.3f}%",
+                    flush=True,
+                )
+            else:
+                tf_mev = 1000.0 * summary.get("force_mae", 0.0)
+                print(
+                    f"  [Epoch {ep:02d}/{self.cfg.epochs:02d}] loss={summary['loss']:.4f} | "
+                    f"train_F={tf_mev:.2f} meV/A (no val split)",
+                    flush=True,
+                )
 
             has_train_rho = (
                 self.cfg.density_weight > 0.0 or self.cfg.delta_density_weight > 0.0
             ) and any(
                 self.prepared[sid].mesh is not None for sid in self.train_ids
             )
-            if "val_force_mae" in val_metrics:
-                # Balance meV/A force MAE with density % error only when density supervision is active
-                score = 1000.0 * val_metrics["val_force_mae"] + (
-                    4.0 * val_metrics.get("val_density_pct", 0.0)
-                    if has_train_rho
-                    else 0.0
-                )
-            elif has_train_rho and "val_density_pct" in val_metrics:
+            if self.cfg.select_metric == "loss":
+                score = summary.get("loss", float("inf"))
+            elif "val_force_mae" in val_metrics:
+                if self.cfg.select_metric == "joint" and has_train_rho:
+                    score = 1000.0 * val_metrics["val_force_mae"] + 4.0 * val_metrics.get(
+                        "val_density_pct", 0.0
+                    )
+                else:
+                    # Default ('force'): uniform primary criterion across all ablation arms
+                    score = 1000.0 * val_metrics["val_force_mae"]
+            elif "val_density_pct" in val_metrics:
                 score = val_metrics["val_density_pct"]
+            elif "val_energy_mae_per_atom" in val_metrics:
+                score = 1000.0 * val_metrics["val_energy_mae_per_atom"]
+            elif "force_mae" in summary:
+                score = 1000.0 * summary["force_mae"]
             else:
                 score = summary.get("loss", float("inf"))
+
             if save_path is not None and score <= best_score:
                 best_score = score
                 self.model.save_checkpoint(save_path, extra=dict(epoch=ep, metrics=summary))

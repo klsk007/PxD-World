@@ -56,6 +56,24 @@ class PxDEPCConfig:
     decoder_type: str = "native"  # "native" or "edengnn"
 
 
+FORWARD_CONFIG_KEYS = (
+    "width",
+    "use_odd",
+    "cutoff",
+    "flow_steps",
+    "flow_channels",
+    "flow_solver",
+    "g_cutoff",
+    "smearing",
+    "init_k_tf",
+    "epc_hidden_dim",
+    "epc_use_latent",
+    "enable_dos_head",
+    "backbone_type",
+    "decoder_type",
+)
+
+
 def _sha256_file(path: str | Path | None) -> str | None:
     if path is None:
         return None
@@ -93,6 +111,7 @@ class PxDEPCModel(nn.Module):
             eqv3_sha256=_sha256_file(eqv3_checkpoint),
             eden_yaml_sha256=_sha256_file(eden_yaml_path),
         )
+        self._config_overrides: dict[str, tuple[Any, Any]] = {}
 
         if self.config.backbone_type == "eqv3":
             if eqv3_checkpoint is None:
@@ -151,7 +170,24 @@ class PxDEPCModel(nn.Module):
         match the pretrained EqV3 backbone identically!
         """
         state = torch.load(Path(ckpt_path), map_location="cpu", weights_only=True)
-        bridge_sd = state.get("bridge", state)
+        if isinstance(state, dict) and (
+            "epc_head" in state or ("decoder" in state and "config" in state)
+        ):
+            raise ValueError(
+                f"Checkpoint {ckpt_path} is a full PxD-EPC checkpoint (contains 'epc_head'/'decoder'), "
+                "not an upstream PxD-Bridge checkpoint. Passing a full PxD-EPC checkpoint to "
+                "`load_pxd_bridge_checkpoint` would skip 'decoder'/'epc_head' and overwrite screening "
+                "field-injection receivers. Use `PxDEPCModel.from_checkpoint(..., reinit_dead_screening=True)` "
+                "or `model.load_epc_checkpoint(...)` instead."
+            )
+        bridge_sd = state.get("bridge", state) if isinstance(state, dict) else state
+        if isinstance(bridge_sd, dict) and any(
+            k.startswith("flow_refiner.hartree.") for k in bridge_sd
+        ):
+            raise ValueError(
+                f"Checkpoint {ckpt_path} contains PxD-EPC ScreenedHartreeLayer weights rather than "
+                "upstream PxD-Bridge weights; load it via `PxDEPCModel.from_checkpoint` or `load_epc_checkpoint`."
+            )
         missing_b, unexpected_b = self.bridge.load_state_dict(bridge_sd, strict=False)
         self.bridge.sync_flow_buffers()
 
@@ -174,13 +210,18 @@ class PxDEPCModel(nn.Module):
         eden_yaml_path: str | Path | None = None,
         strict_eqv3_sha256: bool = False,
         reinit_dead_screening: bool = False,
+        verify_provenance: bool = True,
+        config_overrides: dict[str, Any] | None = None,
         device: str | torch.device = "cpu",
     ) -> "PxDEPCModel":
         """Construct a `PxDEPCModel` with the exact saved `PxDEPCConfig` and load weights."""
         state = torch.load(Path(ckpt_path), map_location="cpu", weights_only=True)
         if "config" not in state:
             raise ValueError(f"Checkpoint {ckpt_path} does not contain a 'config' dictionary")
-        cfg = PxDEPCConfig(**state["config"])
+        cfg_dict = dict(state["config"])
+        if config_overrides:
+            cfg_dict.update(config_overrides)
+        cfg = PxDEPCConfig(**cfg_dict)
         model = cls(
             config=cfg,
             eqv3_checkpoint=eqv3_checkpoint,
@@ -188,7 +229,12 @@ class PxDEPCModel(nn.Module):
             strict_eqv3_sha256=strict_eqv3_sha256,
             device=device,
         )
-        model.load_epc_checkpoint(ckpt_path, reinit_dead_screening=reinit_dead_screening)
+        model.load_epc_checkpoint(
+            ckpt_path,
+            reinit_dead_screening=reinit_dead_screening,
+            allow_config_override=bool(config_overrides),
+            verify_provenance=verify_provenance,
+        )
         return model
 
     def save_checkpoint(self, path: str | Path, extra: dict[str, Any] | None = None):
@@ -223,22 +269,58 @@ class PxDEPCModel(nn.Module):
         torch.save(payload, Path(path))
 
     def load_epc_checkpoint(
-        self, path: str | Path, reinit_dead_screening: bool = False
+        self,
+        path: str | Path,
+        reinit_dead_screening: bool = False,
+        allow_config_override: bool = False,
+        verify_provenance: bool = True,
     ):
         state = torch.load(Path(path), map_location="cpu", weights_only=True)
         saved_cfg = state.get("config")
         if isinstance(saved_cfg, dict):
-            for key in ("backbone_type", "decoder_type"):
-                expected = saved_cfg.get(key)
-                actual = getattr(self.config, key, None)
-                if expected is not None and expected != actual:
+            mismatches: dict[str, tuple[Any, Any]] = {}
+            for key in FORWARD_CONFIG_KEYS:
+                if key in saved_cfg:
+                    expected = saved_cfg[key]
+                    actual = getattr(self.config, key, None)
+                    if expected != actual:
+                        mismatches[key] = (expected, actual)
+            # Architecture-structural keys can never be silently overridden
+            for arch_key in ("backbone_type", "decoder_type", "width", "flow_channels", "epc_hidden_dim", "use_odd"):
+                if arch_key in mismatches:
+                    exp_v, act_v = mismatches[arch_key]
                     raise ValueError(
-                        f"Checkpoint architecture mismatch on '{key}': checkpoint requires "
-                        f"{expected!r} (saved config: backbone_type={saved_cfg.get('backbone_type')!r}, "
+                        f"Checkpoint architecture mismatch on '{arch_key}': checkpoint requires "
+                        f"{exp_v!r} (saved config: backbone_type={saved_cfg.get('backbone_type')!r}, "
                         f"decoder_type={saved_cfg.get('decoder_type')!r}), but model was initialized "
-                        f"with {actual!r}. Use `PxDEPCModel.from_checkpoint(path, eqv3_checkpoint=..., "
+                        f"with {act_v!r}. Use `PxDEPCModel.from_checkpoint(path, eqv3_checkpoint=..., "
                         f"eden_yaml_path=...)` or supply a matching `PxDEPCConfig`."
                     )
+            if mismatches:
+                if not allow_config_override:
+                    details = ", ".join(
+                        f"{k}: saved={v[0]!r} vs model={v[1]!r}"
+                        for k, v in mismatches.items()
+                    )
+                    raise ValueError(
+                        f"Checkpoint forward-config mismatch ({details}). "
+                        "Use `PxDEPCModel.from_checkpoint(path, ...)` to preserve exact forward semantics, "
+                        "or pass `allow_config_override=True` to override intentionally."
+                    )
+                self._config_overrides.update(mismatches)
+
+        saved_prov = state.get("provenance")
+        if verify_provenance and isinstance(saved_prov, dict):
+            for p_key in ("eqv3_sha256", "eden_yaml_sha256"):
+                exp_sha = saved_prov.get(p_key)
+                act_sha = self._init_provenance.get(p_key)
+                if exp_sha is not None and act_sha is not None and exp_sha != act_sha:
+                    raise ValueError(
+                        f"Checkpoint provenance mismatch on '{p_key}': checkpoint was trained with "
+                        f"{exp_sha}, but current model loaded {act_sha}. Pass `verify_provenance=False` "
+                        "only if substituting base files intentionally."
+                    )
+
         self.bridge.load_state_dict(state["bridge"], strict=True)
         if reinit_dead_screening:
             ref = self.bridge.flow_refiner
@@ -443,32 +525,40 @@ class PxDEPCModel(nn.Module):
                 else:
                     f_screen_fb = torch.zeros_like(pos)
 
-                e_epc_frozen, _ = self.epc_head(
-                    coeff=coeff.detach(),
-                    h_1=h_1.detach(),
-                    h_0=flow_info["h_0"].detach(),
-                    s_1=flow_info["s_1"].detach(),
-                    scale=flow_info["scale"].detach(),
+                # For explicit geometric derivative F_epc_direct = -d(E_epc + E_screen)/dR_explicit
+                # holding electronic tensors fixed w.r.t. R_explicit while keeping their parameter
+                # computation graphs live w.r.t. theta (so second derivatives d(F_component)/d(theta)
+                # match finite differences across EVERY force component, not just total forces!):
+                pos_explicit = pos.detach().clone().requires_grad_(True)
+                pos_exp_def, cell_exp_def, _, cyclic_vec_exp = graph.deformed_geometry(
+                    pos=pos_explicit, cell=cell, strain_raw=strain_raw
+                )
+                e_epc_explicit, _ = self.epc_head(
+                    coeff=coeff,
+                    h_1=h_1,
+                    h_0=flow_info["h_0"],
+                    s_1=flow_info["s_1"],
+                    scale=flow_info["scale"],
                     z=graph.z,
                     edge=graph.edge_index,
-                    vec_cyclic=cyclic_vec,
+                    vec_cyclic=cyclic_vec_exp,
                 )
-                e_scr_frozen = self.bridge.flow_refiner.hartree.solve_electrostatics(
-                    q=screen_info["charges"].detach(),
-                    p_cart=screen_info["dipoles_cart"].detach(),
-                    k_tf=screen_info["k_tf"].detach(),
-                    pos_def=pos_def,
-                    cell_def=cell_def,
+                e_scr_explicit = self.bridge.flow_refiner.hartree.solve_electrostatics(
+                    q=screen_info["charges"],
+                    p_cart=screen_info["dipoles_cart"],
+                    k_tf=screen_info["k_tf"],
+                    pos_def=pos_exp_def,
+                    cell_def=cell_exp_def,
                 )["energy"]
-                g_frozen = torch.autograd.grad(
-                    e_epc_frozen + e_scr_frozen,
-                    pos,
+                g_explicit = torch.autograd.grad(
+                    e_epc_explicit + e_scr_explicit,
+                    pos_explicit,
                     retain_graph=self.training,
                     create_graph=self.training,
                     allow_unused=True,
                 )[0]
                 f_epc_direct = (
-                    -g_frozen if g_frozen is not None else torch.zeros_like(pos)
+                    -g_explicit if g_explicit is not None else torch.zeros_like(pos)
                 )
                 f_tot = out["forces"]
                 f_joint_elec = f_tot - f_base - f_epc_direct

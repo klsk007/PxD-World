@@ -152,38 +152,79 @@ class ScreenedHartreeLayer(nn.Module):
         k_tf = F.softplus(self.ktf_mlp(s_mean)).squeeze() + 1e-3  # strictly positive A^-1
         return q, p_cart, k_tf
 
-    def _reciprocal_vectors(self, cell_def: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-        """Build differentiable G-vectors (G_count, 3), smooth weights w(G), and volume Omega."""
+    def _reciprocal_vectors(
+        self,
+        cell_def: torch.Tensor,
+        max_g_vectors: int = 2_000_000,
+        slab_max_points: int = 250_000,
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+        """Build differentiable G-vectors (G_count, 3), smooth weights w(G), and volume Omega.
+
+        Enumerates the exact integer reciprocal search box `|m_k| <= ceil(g_cutoff * ||a_k|| / (2*pi)) + 1`
+        without arbitrary index caps, chunking along `m_0` when the search box is large so
+        supercells of arbitrary replication factor (e.g. 33x, 65x, 200x) remain exact.
+        """
         omega = torch.abs(torch.linalg.det(cell_def))
+        if self.g_cutoff <= 0.0:
+            empty_v = cell_def.new_empty((0, 3))
+            empty_s = cell_def.new_empty((0,))
+            return empty_v, empty_s, empty_s, omega
+
         recip_lat = 2.0 * math.pi * torch.linalg.inv(cell_def).transpose(0, 1)  # rows b_1, b_2, b_3
 
-        # Determine integer search box safely beyond g_cutoff using detached metric
         with torch.no_grad():
-            inv_recip = torch.linalg.inv(recip_lat.detach())
-            # Max integer index needed along each reciprocal basis vector: ||m_k|| <= g_cutoff * ||a_k|| / (2*pi)
             a_norms = cell_def.detach().norm(dim=1)
-            extents = (
-                torch.ceil(self.g_cutoff * a_norms / (2.0 * math.pi))
-                .to(torch.int64)
-                .cpu()
-                .tolist()
+            extents = [
+                max(1, int(math.ceil(self.g_cutoff * float(a_n) / (2.0 * math.pi))) + 1)
+                for a_n in a_norms.cpu().tolist()
+            ]
+
+        n0, n1, n2 = extents
+        yz_size = (2 * n1 + 1) * (2 * n2 + 1)
+        if (2 * n0 + 1) * yz_size > 200_000_000:
+            raise RuntimeError(
+                f"Reciprocal-space search box {extents} exceeds 2e8 integer lattice points "
+                f"at g_cutoff={self.g_cutoff}; reduce supercell size or g_cutoff."
             )
-            extents = [max(1, min(int(n) + 1, 64)) for n in extents]
-            _ = inv_recip  # unused guard
 
-        m_list = [
-            m
-            for m in product(*(range(-n, n + 1) for n in extents))
-            if not (m[0] == 0 and m[1] == 0 and m[2] == 0)
-        ]
-        m_tensor = torch.tensor(m_list, dtype=cell_def.dtype, device=cell_def.device)  # (M, 3)
-        g_all = m_tensor @ recip_lat  # (M, 3) differentiable w.r.t. cell_def!
-        g_norm_all = g_all.norm(dim=-1)
+        dev = cell_def.device
+        dtype = cell_def.dtype
+        r1 = torch.arange(-n1, n1 + 1, device=dev, dtype=dtype)
+        r2 = torch.arange(-n2, n2 + 1, device=dev, dtype=dtype)
+        slab_rows = max(1, slab_max_points // max(yz_size, 1))
 
-        # Prefilter strictly outside g_cutoff (where smooth taper and its derivative are 0)
-        mask = g_norm_all < self.g_cutoff
-        g_vecs = g_all[mask]
-        g_norm = g_norm_all[mask]
+        kept_m: list[torch.Tensor] = []
+        total_kept = 0
+        with torch.no_grad():
+            recip_det = recip_lat.detach()
+            for m0_start in range(-n0, n0 + 1, slab_rows):
+                m0_end = min(n0, m0_start + slab_rows - 1)
+                r0 = torch.arange(m0_start, m0_end + 1, device=dev, dtype=dtype)
+                g0, g1, g2 = torch.meshgrid(r0, r1, r2, indexing="ij")
+                m_slab = torch.stack([g0.reshape(-1), g1.reshape(-1), g2.reshape(-1)], dim=-1)
+                non_zero = (m_slab[:, 0] != 0) | (m_slab[:, 1] != 0) | (m_slab[:, 2] != 0)
+                m_slab = m_slab[non_zero]
+                if m_slab.shape[0] == 0:
+                    continue
+                g_norm_slab = (m_slab @ recip_det).norm(dim=-1)
+                m_keep = m_slab[g_norm_slab < self.g_cutoff]
+                if m_keep.shape[0] > 0:
+                    total_kept += int(m_keep.shape[0])
+                    if total_kept > max_g_vectors:
+                        raise RuntimeError(
+                            f"Number of reciprocal G-vectors ({total_kept}) exceeds max_g_vectors={max_g_vectors} "
+                            f"at g_cutoff={self.g_cutoff}."
+                        )
+                    kept_m.append(m_keep)
+
+        if not kept_m:
+            empty_v = cell_def.new_empty((0, 3))
+            empty_s = cell_def.new_empty((0,))
+            return empty_v, empty_s, empty_s, omega
+
+        m_tensor = torch.cat(kept_m, dim=0)
+        g_vecs = m_tensor @ recip_lat  # (G, 3) differentiable w.r.t. cell_def!
+        g_norm = g_vecs.norm(dim=-1)
 
         # C^1 raised-cosine window on [g_taper, g_cutoff]
         t = ((g_norm - self.g_taper) / max(self.g_cutoff - self.g_taper, 1e-6)).clamp(
@@ -201,8 +242,7 @@ class ScreenedHartreeLayer(nn.Module):
         cell_def: torch.Tensor,
     ) -> dict[str, torch.Tensor]:
         """Compute screened energy E_screen, site potential Phi_I (0e), and field E_I (1o)."""
-        g_vecs, g_norm, w_taper, omega = self._reciprocal_vectors(cell_def)
-        if g_vecs.shape[0] == 0:
+        if self.g_cutoff <= 0.0:
             zero_e = (q.sum() + p_cart.sum() + k_tf) * 0.0
             return dict(
                 energy=zero_e,
@@ -212,32 +252,50 @@ class ScreenedHartreeLayer(nn.Module):
                 k_tf=k_tf,
             )
 
-        g2 = g_norm.square()
+        g_vecs, g_norm, w_taper, omega = self._reciprocal_vectors(cell_def)
         prefac = (4.0 * math.pi * COULOMB_EV_A) / omega
-        kernel = (
-            prefac
-            * torch.exp(-(self.smearing**2) * g2)
-            / (g2 + k_tf.square())
-            * w_taper
-        )  # (G,)
 
-        # Phase theta_{g, I} = G_g . R_I and dipole projection gamma_{g, I} = G_g . p_I
-        theta = g_vecs @ pos_def.transpose(0, 1)  # (G, N)
-        gamma = g_vecs @ p_cart.transpose(0, 1)  # (G, N)
-        cos_t = torch.cos(theta)
-        sin_t = torch.sin(theta)
+        if g_vecs.shape[0] > 0:
+            g2 = g_norm.square()
+            kernel = (
+                prefac
+                * torch.exp(-(self.smearing**2) * g2)
+                / (g2 + k_tf.square())
+                * w_taper
+            )  # (G,)
 
-        # S(G) = sum_I (q_I - i * gamma_{g,I}) * (cos(theta) - i * sin(theta))
-        re_s = (q[None, :] * cos_t - gamma * sin_t).sum(dim=1)  # (G,)
-        im_s = (-q[None, :] * sin_t - gamma * cos_t).sum(dim=1)  # (G,)
+            # Phase theta_{g, I} = G_g . R_I and dipole projection gamma_{g, I} = G_g . p_I
+            theta = g_vecs @ pos_def.transpose(0, 1)  # (G, N)
+            gamma = g_vecs @ p_cart.transpose(0, 1)  # (G, N)
+            cos_t = torch.cos(theta)
+            sin_t = torch.sin(theta)
 
-        s_sq = re_s.square() + im_s.square()  # (G,)
-        e_recip_nz = 0.5 * (kernel * s_sq).sum()
+            # S(G) = sum_I (q_I - i * gamma_{g,I}) * (cos(theta) - i * sin(theta))
+            re_s = (q[None, :] * cos_t - gamma * sin_t).sum(dim=1)  # (G,)
+            im_s = (-q[None, :] * sin_t - gamma * cos_t).sum(dim=1)  # (G,)
+
+            s_sq = re_s.square() + im_s.square()  # (G,)
+            e_recip_nz = 0.5 * (kernel * s_sq).sum()
+            phi_recip_nz = (
+                kernel[:, None] * (re_s[:, None] * cos_t - im_s[:, None] * sin_t)
+            ).sum(dim=0)
+            coeff_e = kernel[:, None] * (
+                re_s[:, None] * sin_t + im_s[:, None] * cos_t
+            )  # (G, N)
+            field_recip_nz = coeff_e.transpose(0, 1) @ g_vecs
+        else:
+            # Small-cell / small-cutoff regime where all non-zero G lie >= g_cutoff:
+            # only the G != 0 reciprocal sum vanishes; G = 0 and isolated self-energy
+            # MUST still be evaluated so E_screen(cell) is C^1-continuous and supercell-extensive!
+            e_recip_nz = (q.sum() + p_cart.sum() + omega) * 0.0
+            phi_recip_nz = torch.zeros_like(q)
+            field_recip_nz = torch.zeros_like(p_cart)
 
         # Finite Yukawa G=0 background term (identically 0 when sum_I q_I == 0, and
         # preserves exact supercell extensivity even for synthetic non-neutral inputs).
+        w0 = 1.0 if self.g_taper > 0.0 else 0.5
         q_tot = q.sum()
-        k0 = prefac / k_tf.square()
+        k0 = w0 * prefac / k_tf.square()
         e_g0 = 0.5 * k0 * q_tot.square()
 
         # Subtract cell-independent continuous isolated single-source self-energy
@@ -246,14 +304,8 @@ class ScreenedHartreeLayer(nn.Module):
         e_screen = e_recip_nz + e_g0 - e_self_iso
 
         # Exact closed-form derivatives: Phi_I = dE_screen / dq_I, E_I = -dE_screen / dp_I
-        phi = (
-            kernel[:, None] * (re_s[:, None] * cos_t - im_s[:, None] * sin_t)
-        ).sum(dim=0) + k0 * q_tot - c_q * q  # (N,)
-
-        coeff_e = kernel[:, None] * (
-            re_s[:, None] * sin_t + im_s[:, None] * cos_t
-        )  # (G, N)
-        field_cart = coeff_e.transpose(0, 1) @ g_vecs + c_p * p_cart  # (N, 3) Cartesian
+        phi = phi_recip_nz + k0 * q_tot - c_q * q  # (N,)
+        field_cart = field_recip_nz + c_p * p_cart  # (N, 3) Cartesian
         field_cyclic = field_cart[:, [1, 2, 0]]  # (N, 3) cyclic (y, z, x) for 20x1o
 
         return dict(

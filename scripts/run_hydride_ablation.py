@@ -25,6 +25,7 @@ from pxd_epc.trainer import (
     EPCTrainConfig,
     HydrideSample,
     load_samples_from_manifest,
+    validate_samples_dataset,
 )
 
 
@@ -34,28 +35,69 @@ def _sha256(path: Path) -> str | None:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _sample_group_name(sample_id: str) -> str:
+    parts = sample_id.split("_")
+    return "_".join(parts[:2]) if len(parts) >= 2 else sample_id
+
+
 def apply_group_holdout(
     samples: list[HydrideSample],
     val_groups: set[str],
     test_groups: set[str] | None = None,
+    repartition_all: bool = False,
 ) -> list[HydrideSample]:
-    """Re-partition dataset by whole (material_pressure) group so reference & perturbations stay isolated."""
-    test_groups = test_groups or set()
+    """Assign whole `(material_pressure)` groups to `val` / `test` safely.
+
+    Safety guarantees:
+      1. Every requested group name in `val_groups` and `test_groups` MUST exist in `samples`.
+      2. `val_groups` and `test_groups` must be disjoint.
+      3. Existing `test` groups in the manifest can never be implicitly downgraded to `train` or `val`
+         unless `repartition_all=True` is explicitly requested with a non-empty `test_groups`.
+      4. When `repartition_all=False` (the default), unspecified groups keep their manifest split
+         instead of collapsing existing `val` or `test` splits into `train`.
+    """
+    val_groups = set(val_groups or set())
+    test_groups = set(test_groups or set())
     overlap = val_groups & test_groups
     if overlap:
         raise ValueError(f"val_groups and test_groups overlap: {sorted(overlap)}")
+
+    available_groups = {_sample_group_name(s.sample_id) for s in samples}
+    unknown = (val_groups | test_groups) - available_groups
+    if unknown:
+        raise ValueError(
+            f"Unknown group name(s) {sorted(unknown)} not present in dataset; "
+            f"available groups: {sorted(available_groups)}"
+        )
+
+    existing_test_groups = {
+        _sample_group_name(s.sample_id) for s in samples if s.split == "test"
+    }
+    downgraded_to_val = existing_test_groups & val_groups
+    if downgraded_to_val and not repartition_all:
+        raise ValueError(
+            f"Refusing to downgrade existing 'test' group(s) {sorted(downgraded_to_val)} to 'val' "
+            "without --repartition-all."
+        )
+    if repartition_all and existing_test_groups and not test_groups:
+        raise ValueError(
+            f"Manifest contains existing 'test' group(s) {sorted(existing_test_groups)}; "
+            "specify --test-groups explicitly when using --repartition-all."
+        )
+
     out = []
     for s in samples:
         sc = copy.copy(s)
-        parts = sc.sample_id.split("_")
-        grp = "_".join(parts[:2]) if len(parts) >= 2 else sc.sample_id
+        grp = _sample_group_name(sc.sample_id)
         if grp in test_groups:
             sc.split = "test"
         elif grp in val_groups:
             sc.split = "val"
-        else:
+        elif repartition_all:
             sc.split = "train"
         out.append(sc)
+
+    validate_samples_dataset(out)
     return out
 
 
@@ -65,12 +107,14 @@ def evaluate_full_benchmark(
     all_samples: list[HydrideSample],
     eval_split: str = "val",
 ) -> dict[str, object]:
-    """Evaluate mechanical, full-grid density, mode-projected stiffness, and exact VJP force attribution."""
+    """Evaluate mechanical, full-grid density, secant mode stiffness, and exact VJP force attribution."""
+    validate_samples_dataset(all_samples)
     model.eval()
     by_id = {s.sample_id: s for s in all_samples}
     val_samples = [s for s in all_samples if s.split == eval_split]
 
     f_maes, df_maes, k_mode_maes, s_maes_gpa, e_maes_mev, dos_maes = [], [], [], [], [], []
+    skipped_zero_disp_stiffness = 0
     rho_pcts, drho_ne_pcts, drho_rel_pcts = [], [], []
     by_sys: dict[str, dict[str, list[float]]] = {}
     epc_decomp_modes = []
@@ -160,21 +204,30 @@ def evaluate_full_benchmark(
                     f_jnt = out["forces_electronic_joint"].detach().cpu().numpy()
                     f_dir = out["forces_epc_direct"].detach().cpu().numpy()
 
-                    # Minimum-image displacement vector u = R - R_ref for mode-projected stiffness
+                    # Minimum-image displacement vector u = R - R_ref for finite-amplitude secant mode stiffness.
+                    # Undefined when ||u|| == 0 (identical geometry), which is skipped and counted explicitly.
                     ref_at = rc["atoms"]
                     dfrac = s.atoms.get_scaled_positions(wrap=False) - ref_at.get_scaled_positions(wrap=False)
                     dfrac -= np.rint(dfrac)
                     u_vec = dfrac @ s.atoms.cell.array
                     u_norm = float(np.linalg.norm(u_vec))
-                    u_hat = u_vec / max(u_norm, 1e-12)
-                    k_dft = -float(np.sum(df_dft * u_hat)) / max(u_norm, 1e-12)
-                    k_pred = -float(np.sum(df_pred * u_hat)) / max(u_norm, 1e-12)
-                    k_mode_maes.append(abs(k_pred - k_dft))
-
-                    df_coeff_proj = -float(np.sum((f_coeff - rc["forces_coeff"]) * u_hat)) / max(u_norm, 1e-12)
-                    df_scr_proj = -float(np.sum((f_scr - rc["forces_screen"]) * u_hat)) / max(u_norm, 1e-12)
-                    df_lat_proj = -float(np.sum((f_lat - rc["forces_latent"]) * u_hat)) / max(u_norm, 1e-12)
-                    df_dir_proj = -float(np.sum((f_dir - rc["forces_direct"]) * u_hat)) / max(u_norm, 1e-12)
+                    if u_norm > 1e-6:
+                        u_hat = u_vec / u_norm
+                        k_dft = -float(np.sum(df_dft * u_hat)) / u_norm
+                        k_pred = -float(np.sum(df_pred * u_hat)) / u_norm
+                        k_mode_maes.append(abs(k_pred - k_dft))
+                        df_coeff_proj = -float(np.sum((f_coeff - rc["forces_coeff"]) * u_hat)) / u_norm
+                        df_scr_proj = -float(np.sum((f_scr - rc["forces_screen"]) * u_hat)) / u_norm
+                        df_lat_proj = -float(np.sum((f_lat - rc["forces_latent"]) * u_hat)) / u_norm
+                        df_dir_proj = -float(np.sum((f_dir - rc["forces_direct"]) * u_hat)) / u_norm
+                    else:
+                        skipped_zero_disp_stiffness += 1
+                        k_dft = None
+                        k_pred = None
+                        df_coeff_proj = None
+                        df_scr_proj = None
+                        df_lat_proj = None
+                        df_dir_proj = None
 
                     epc_decomp_modes.append(
                         dict(
@@ -229,9 +282,12 @@ def evaluate_full_benchmark(
     }
     return dict(
         eval_split=eval_split,
+        n_evaluated_samples=len(val_samples),
         force_mae_meV_A=float(np.mean(f_maes)) if f_maes else None,
         delta_force_mae_meV_A=float(np.mean(df_maes)) if df_maes else None,
         mode_stiffness_mae_eV_A2=float(np.mean(k_mode_maes)) if k_mode_maes else None,
+        secant_mode_stiffness_mae_eV_A2=float(np.mean(k_mode_maes)) if k_mode_maes else None,
+        skipped_zero_disp_stiffness_count=skipped_zero_disp_stiffness,
         stress_mae_GPa=float(np.mean(s_maes_gpa)) if s_maes_gpa else None,
         energy_mae_meV_atom=float(np.mean(e_maes_mev)) if e_maes_mev else None,
         dos_ef_mae_per_atom=float(np.mean(dos_maes)) if dos_maes else None,
@@ -293,9 +349,11 @@ def main():
     ap.add_argument("--epochs", type=int, default=25)
     ap.add_argument("--probes", type=int, default=1024)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--select-metric", default="force", choices=["force", "joint", "loss"], help="Uniform primary checkpoint selection metric across arms")
     ap.add_argument("--pure-coeff", action="store_true", help="Disable latent s_1/dh shortcut in EPCFunctionalHead")
     ap.add_argument("--val-groups", nargs="*", default=None, help="Optional whole-group validation holdout (e.g. H3S_210GPa CaH6_215GPa)")
     ap.add_argument("--test-groups", nargs="*", default=None, help="Optional whole-group blind test holdout")
+    ap.add_argument("--repartition-all", action="store_true", help="Reassign all unspecified groups to 'train' when applying --val-groups/--test-groups")
     ap.add_argument(
         "--arms",
         default="0,1,2,3",
@@ -304,7 +362,13 @@ def main():
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = ap.parse_args()
     selected_arms = {int(x.strip()) for x in args.arms.split(",") if x.strip()}
+    valid_arms = {0, 1, 2, 3}
+    if not selected_arms or not selected_arms.issubset(valid_arms):
+        raise ValueError(
+            f"Invalid --arms={args.arms!r}; specify a non-empty subset of {sorted(valid_arms)}."
+        )
 
+    t0 = time.perf_counter()
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     print(f"Loading hydride superconductor dataset from {args.manifest}...", flush=True)
@@ -314,17 +378,29 @@ def main():
             samples,
             val_groups=set(args.val_groups or []),
             test_groups=set(args.test_groups or []),
+            repartition_all=args.repartition_all,
         )
-    eval_target_split = "test" if any(s.split == "test" for s in samples) else "val"
+    validate_samples_dataset(samples)
+    train_ids = [s.sample_id for s in samples if s.split == "train"]
+    val_ids = [s.sample_id for s in samples if s.split == "val"]
+    test_ids = [s.sample_id for s in samples if s.split == "test"]
+    if not train_ids:
+        raise ValueError("Partition contains zero 'train' structures.")
+    eval_target_split = "test" if test_ids else ("val" if val_ids else "train")
     print(
         f"Loaded {len(samples)} VASP structures "
-        f"(train={sum(1 for s in samples if s.split=='train')}, "
-        f"val={sum(1 for s in samples if s.split=='val')}, "
-        f"test={sum(1 for s in samples if s.split=='test')})",
+        f"(train={len(train_ids)}, val={len(val_ids)}, test={len(test_ids)})",
         flush=True,
     )
 
-    results: dict[str, object] = {}
+    partition_summary = dict(
+        eval_target_split=eval_target_split,
+        counts=dict(train=len(train_ids), val=len(val_ids), test=len(test_ids)),
+        train_ids=train_ids,
+        val_ids=val_ids,
+        test_ids=test_ids,
+    )
+    results: dict[str, object] = dict(partition_summary=partition_summary)
 
     # Arm 0: Pretrained Zero-Shot
     if 0 in selected_arms:
@@ -344,16 +420,16 @@ def main():
         sel_eval = evaluate_full_benchmark(arm_model, samples, eval_split=eval_target_split)
         sel_eval["selected_epoch"] = int(saved_meta.get("epoch", len(hist)))
         sel_eval["checkpoint_sha256"] = _sha256(ckpt_path)
-        sel_eval["wall_sec"] = round(time.time() - t_start, 1)
+        sel_eval["wall_sec"] = round(time.perf_counter() - t_start, 1)
         sel_eval["final_train_loss"] = hist[-1]["loss"]
         sel_eval["final_epoch_eval"] = final_eval
         sel_eval["epoch_history"] = hist
         return sel_eval
 
-    # Arm 1: Pure MLIP fine-tuning (EPC & ScreenedHartree frozen at 0)
+    # Arm 1: Pure MLIP fine-tuning (EPC & ScreenedHartree frozen at 0, flow regularizers off)
     if 1 in selected_arms:
         print("\n=== [Arm 1/3] Training Pure MLIP Baseline (`eqv3_only`, EPC/Screening disabled) ===", flush=True)
-        t1 = time.time()
+        t1 = time.perf_counter()
         m1 = build_fresh_model(args)
         m1.bridge.requires_grad_(False)
         m1.decoder.requires_grad_(False)
@@ -368,7 +444,10 @@ def main():
             delta_density_weight=0.0,
             dos_weight=0.0,
             anchor_weight=0.0,
+            flow_straight_weight=0.0,
+            flow_ke_weight=0.0,
             seed=args.seed,
+            select_metric=args.select_metric,
         )
         ckpt1 = out_dir / "arm1_eqv3_only.pt"
         tr1 = AsymmetricEPCTrainer(model=m1, samples=strip_chgcar_targets(samples, keep_dos=False), config=cfg1)
@@ -381,10 +460,10 @@ def main():
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
 
-    # Arm 2: Single-variable CHGCAR ablation (identical DOS supervision & seed, ONLY CHGCAR removed)
+    # Arm 2: Single-variable CHGCAR ablation (identical DOS supervision, seed, shuffle & selection metric; ONLY CHGCAR removed)
     if 2 in selected_arms:
         print("\n=== [Arm 2/3] Training Single-Variable Control (`epc_no_chgcar`, DOS kept identical) ===", flush=True)
-        t2 = time.time()
+        t2 = time.perf_counter()
         m2 = build_fresh_model(args)
         cfg2 = EPCTrainConfig(
             epochs=args.epochs,
@@ -397,6 +476,7 @@ def main():
             delta_density_weight=0.0,
             dos_weight=0.2,
             seed=args.seed,
+            select_metric=args.select_metric,
         )
         ckpt2 = out_dir / "arm2_epc_no_chgcar.pt"
         tr2 = AsymmetricEPCTrainer(model=m2, samples=strip_chgcar_targets(samples, keep_dos=True), config=cfg2)
@@ -412,7 +492,7 @@ def main():
     # Arm 3: Full Closed-Loop PxD-EPC (Joint E/F/stress + CHGCAR rho & Delta_rho + N(E_F))
     if 3 in selected_arms:
         print("\n=== [Arm 3/3] Training Full Closed-Loop `PxD-EPC` (`pxd_epc_full`) ===", flush=True)
-        t3 = time.time()
+        t3 = time.perf_counter()
         m3 = build_fresh_model(args)
         cfg3 = EPCTrainConfig(
             epochs=args.epochs,
@@ -425,6 +505,7 @@ def main():
             delta_density_weight=12.0,
             dos_weight=0.2,
             seed=args.seed,
+            select_metric=args.select_metric,
         )
         ckpt3 = out_dir / "arm3_pxd_epc_full.pt"
         tr3 = AsymmetricEPCTrainer(model=m3, samples=samples, config=cfg3)
@@ -440,7 +521,7 @@ def main():
         else out_dir / f"ablation_arm_{'_'.join(map(str, sorted(selected_arms)))}.json"
     )
     out_json.write_text(json.dumps(results, indent=2), encoding="utf-8")
-    print(f"\nSELECTED ARMS {sorted(selected_arms)} COMPLETE in {time.time() - t0:.1f}s -> {out_json}", flush=True)
+    print(f"\nSELECTED ARMS {sorted(selected_arms)} COMPLETE in {time.perf_counter() - t0:.1f}s -> {out_json}", flush=True)
 
 
 if __name__ == "__main__":

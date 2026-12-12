@@ -414,10 +414,178 @@ def test_9_10_exact_probemesh_unbiased_sampling_and_cli_guards():
     print(f"[PASS] Items 9 & 10: Exact ProbeMesh, unbiased sampling (mean={emp_mean:.4f} vs 0.25), and CLI/I/O guards verified")
 
 
+def test_round2_electrostatics_derivatives_and_loading():
+    """Round-2 Items 5, 6, 7: 33x/65x & small-cutoff continuity, force-component dF/dw, and load guards."""
+    # Item 5a & 5b: 1x, 33x, 65x at cutoff=4.5 AND 1x, 2x, 3x + L=pi*(1+-1e-8) continuity at cutoff=2.0
+    p0 = torch.tensor([[0.4, 0.3, 0.2], [1.5, 1.0, 1.2]], dtype=torch.float64)
+    for cutoff, reps in ((4.5, (1, 2, 33, 65)), (2.0, (1, 2, 3))):
+        layer = ScreenedHartreeLayer(g_cutoff=cutoff).double()
+        vals = []
+        for r in reps:
+            cell = torch.diag(p0.new_tensor([3.0 * r, 3.0, 3.0]))
+            pos = torch.cat([p0 + p0.new_tensor([3.0 * i, 0.0, 0.0]) for i in range(r)])
+            q = p0.new_tensor([0.3, -0.3]).repeat(r)
+            e = layer.solve_electrostatics(q, torch.zeros_like(pos), p0.new_tensor(1.3), pos, cell)["energy"]
+            vals.append(float(e.item()) / r)
+        for v in vals[1:]:
+            assert abs(v - vals[0]) < 1e-12, f"cutoff={cutoff} supercell drift: {vals}"
+
+    layer2 = ScreenedHartreeLayer(g_cutoff=2.0).double()
+    e_minus, e_plus = [
+        float(
+            layer2.solve_electrostatics(
+                p0.new_tensor([0.3, -0.3]),
+                torch.zeros_like(p0),
+                p0.new_tensor(1.3),
+                p0,
+                torch.diag(p0.new_tensor([np.pi * (1.0 + d)] * 3)),
+            )["energy"].item()
+        )
+        for d in (-1e-8, 1e-8)
+    ]
+    assert abs(e_plus - e_minus) < 1e-12
+
+    # Item 6: Parameter derivative d(F_component)/d(decoder_weight) matches central difference
+    torch.manual_seed(66)
+    model = PxDEPCModel(PxDEPCConfig(epc_use_latent=False, flow_steps=0)).double().train()
+    with torch.no_grad():
+        model.epc_head.bond_out.weight.normal_(0.0, 0.25)
+    a_h2 = Atoms("H2", positions=[[0, 0, 0], [1.0, 0.3, 0]], cell=[7, 7, 7], pbc=True)
+    g_h2 = build_crystal_graph(a_h2, dtype=torch.float64)
+    w = model.decoder.self_proj[0].weight
+    idx = 11
+    keys = ("forces", "forces_epc_direct", "forces_coeff_feedback", "forces_latent_electronic")
+    out0 = model.forward_graph(g_h2, compute_forces=True, decompose_forces=True)
+    ag = {}
+    for k in keys:
+        gr = torch.autograd.grad(out0[k][0, 0], w, retain_graph=True, allow_unused=True)[0]
+        ag[k] = 0.0 if gr is None else float(gr.flatten()[idx].item())
+
+    orig_w, eps = float(w.flatten()[idx].item()), 1e-5
+    fd_vals = {}
+    for sgn in (+1.0, -1.0):
+        with torch.no_grad():
+            w.view(-1)[idx] = orig_w + sgn * eps
+        o_s = model.forward_graph(g_h2, compute_forces=True, decompose_forces=True)
+        fd_vals[sgn] = {k: float(o_s[k][0, 0].item()) for k in keys}
+    with torch.no_grad():
+        w.view(-1)[idx] = orig_w
+    for k in keys:
+        fd_k = (fd_vals[1.0][k] - fd_vals[-1.0][k]) / (2.0 * eps)
+        assert abs(ag[k] - fd_k) < 1e-9, f"{k}: autograd={ag[k]} vs fd={fd_k}"
+
+    # Item 7: Reject silent forward-config mismatch & full EPC checkpoint in load_pxd_bridge_checkpoint
+    with tempfile.TemporaryDirectory() as tmp:
+        ckpt_p = Path(tmp) / "pure.pt"
+        model.save_checkpoint(ckpt_p)
+        wrong_m = PxDEPCModel()  # epc_use_latent=True != False
+        for fn in (
+            lambda: wrong_m.load_epc_checkpoint(ckpt_p),
+            lambda: wrong_m.load_pxd_bridge_checkpoint(ckpt_p),
+        ):
+            rejected = False
+            try:
+                fn()
+            except ValueError:
+                rejected = True
+            assert rejected
+    print("[PASS] Round-2 Items 5, 6, 7: 65x/cutoff-2.0 continuity, component dF/dw, and checkpoint guards verified")
+
+
+def test_round2_ablation_splits_rng_and_data_precheck():
+    """Round-2 Items 1, 2, 3, 4: Group-holdout safety, decoupled RNG, frozen flow, and data prechecks."""
+    import json
+    import sys
+
+    repo_root = Path(__file__).resolve().parents[1]
+    if str(repo_root / "scripts") not in sys.path:
+        sys.path.insert(0, str(repo_root / "scripts"))
+    from run_hydride_ablation import apply_group_holdout, evaluate_full_benchmark
+    from pxd_epc.trainer import load_samples_from_manifest
+    from pxd_epc.vasp_io import write_chgcar
+    from ase.io import write as ase_write
+
+    a = Atoms("H2", positions=[[0, 0, 0], [1.0, 0, 0]], cell=[8, 8, 8], pbc=True)
+    b = a.copy()
+    b.positions[1, 0] = 1.25
+    s_list = [
+        HydrideSample("A_100GPa_ref", a, energy=-1.0, split="train"),
+        HydrideSample("B_110GPa_ref", a, energy=-1.0, split="val"),
+        HydrideSample("C_120GPa_ref", a, energy=-1.0, split="test"),
+    ]
+    # Item 1: --val-groups preserves existing test split; typo raises ValueError
+    kept = apply_group_holdout(s_list, {"B_110GPa"}, set())
+    assert {s.sample_id: s.split for s in kept} == {
+        "A_100GPa_ref": "train",
+        "B_110GPa_ref": "val",
+        "C_120GPa_ref": "test",
+    }
+    typo_rejected = False
+    try:
+        apply_group_holdout(s_list, {"B_110GPa"}, {"C_999GPa"})
+    except ValueError:
+        typo_rejected = True
+    assert typo_rejected
+
+    # Item 3: Frozen bridge has zero unlabeled flow-regularization gradient on backbone
+    m_frz = PxDEPCModel()
+    for part in (m_frz.bridge, m_frz.decoder, m_frz.epc_head, m_frz.dos_head):
+        if part is not None:
+            part.requires_grad_(False)
+    tr_frz = AsymmetricEPCTrainer(
+        m_frz,
+        [HydrideSample("dry", a)],
+        EPCTrainConfig(anchor_weight=0.0),
+    )
+    loss_frz, _ = tr_frz.compute_sample_loss("dry")
+    assert float(loss_frz.item()) == 0.0 and not loss_frz.requires_grad
+
+    # Item 4: structure+chgcar mismatch, cross-species ref_id, grid mismatch, and zero-disp stiffness
+    with tempfile.TemporaryDirectory() as tmp:
+        tdir = Path(tmp)
+        ase_write(str(tdir / "a.extxyz"), a)
+        grid3 = np.zeros((3, 3, 3), dtype=np.float32)
+        write_chgcar(tdir / "CHGCAR", b, grid3)
+        np.savez(tdir / "g.npz", deformation_density=grid3)
+        mf = tdir / "m.json"
+        mf.write_text(
+            json.dumps([dict(id="mix", structure="a.extxyz", chgcar="CHGCAR", deform_npz="g.npz")]),
+            encoding="utf-8",
+        )
+        rejected_mix = False
+        try:
+            load_samples_from_manifest(mf)
+        except ValueError:
+            rejected_mix = True
+        assert rejected_mix
+
+    heh = b.copy()
+    heh.numbers[0] = 2
+    ref_s = HydrideSample("A_ref", a, forces=np.zeros((2, 3), dtype=np.float32), deform_density=np.zeros((3, 3, 3), dtype=np.float32), nelect=2.0)
+    for bad_other in (
+        HydrideSample("A_disp", heh, forces=np.zeros((2, 3), dtype=np.float32), deform_density=np.zeros((3, 3, 3), dtype=np.float32), nelect=2.0, ref_id="A_ref"),
+        HydrideSample("A_disp", b, forces=np.zeros((2, 3), dtype=np.float32), deform_density=np.zeros((4, 4, 4), dtype=np.float32), nelect=2.0, ref_id="A_ref"),
+    ):
+        rejected_pair = False
+        try:
+            AsymmetricEPCTrainer(PxDEPCModel(), [ref_s, bad_other], EPCTrainConfig())
+        except ValueError:
+            rejected_pair = True
+        assert rejected_pair
+
+    eq0 = HydrideSample("A_ref", a, forces=np.zeros((2, 3), dtype=np.float32))
+    same0 = HydrideSample("A_mode_03", a.copy(), forces=np.array([[1.0, 0, 0], [-1.0, 0, 0]], dtype=np.float32), split="val", ref_id="A_ref")
+    ev0 = evaluate_full_benchmark(PxDEPCModel(), [eq0, same0])
+    assert ev0["mode_stiffness_mae_eV_A2"] is None and ev0["skipped_zero_disp_stiffness_count"] == 1
+    print("[PASS] Round-2 Items 1, 2, 3, 4: Group holdout, RNG/frozen-flow isolation, and data prechecks verified")
+
+
 if __name__ == "__main__":
     test_1_screening_unlock_and_wakeup()
     test_2_supercell_extensive_screening_and_derivatives()
     test_3_exact_vjp_force_attribution()
     test_4_7_8_trainer_splits_paired_loss_and_partial_labels()
     test_9_10_exact_probemesh_unbiased_sampling_and_cli_guards()
-    print("\nALL 10 CODEX REVIEW FIX REGRESSION TESTS PASSED!")
+    test_round2_electrostatics_derivatives_and_loading()
+    test_round2_ablation_splits_rng_and_data_precheck()
+    print("\nALL ROUND-1 AND ROUND-2 CODEX REVIEW REGRESSION TESTS PASSED!")

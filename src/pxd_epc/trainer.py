@@ -19,6 +19,7 @@ from typing import Any
 from ase import Atoms
 from ase.io import read as ase_read
 import numpy as np
+from scipy.optimize import linear_sum_assignment
 import torch
 import torch.nn.functional as F
 
@@ -93,7 +94,7 @@ def assert_structures_compatible(
 
 
 def validate_samples_dataset(samples: list[HydrideSample]) -> None:
-    """Precheck unique IDs, valid splits, cross-split leakage, and paired `ref_id` physical compatibility."""
+    """Precheck unique IDs, valid splits, label shapes/finiteness, cross-split leakage, and paired `ref_id` compatibility."""
     by_id: dict[str, HydrideSample] = {}
     for s in samples:
         if s.sample_id in by_id:
@@ -102,6 +103,42 @@ def validate_samples_dataset(samples: list[HydrideSample]) -> None:
             raise ValueError(
                 f"Invalid split {s.split!r} on sample {s.sample_id!r}; "
                 f"expected one of {ALLOWED_SPLITS}"
+            )
+        n_at = len(s.atoms)
+        if n_at == 0:
+            raise ValueError(f"Sample {s.sample_id!r}: structure contains zero atoms")
+        if s.energy is not None and not math.isfinite(float(s.energy)):
+            raise ValueError(
+                f"Sample {s.sample_id!r}: non-finite energy label {s.energy!r}"
+            )
+        if s.forces is not None:
+            f_arr = np.asarray(s.forces)
+            if f_arr.ndim != 2 or f_arr.shape != (n_at, 3) or not np.isfinite(f_arr).all():
+                raise ValueError(
+                    f"Sample {s.sample_id!r}: invalid forces label (shape={f_arr.shape}, "
+                    f"finite={bool(np.isfinite(f_arr).all())}); expected finite ({n_at}, 3)"
+                )
+        if s.stress is not None:
+            st_arr = np.asarray(s.stress)
+            if st_arr.ndim != 1 or st_arr.shape != (6,) or not np.isfinite(st_arr).all():
+                raise ValueError(
+                    f"Sample {s.sample_id!r}: invalid stress label (shape={st_arr.shape}, "
+                    f"finite={bool(np.isfinite(st_arr).all())}); expected finite (6,)"
+                )
+        if s.deform_density is not None:
+            rho_arr = np.asarray(s.deform_density)
+            if rho_arr.ndim != 3 or rho_arr.size == 0 or not np.isfinite(rho_arr).all():
+                raise ValueError(
+                    f"Sample {s.sample_id!r}: invalid deform_density label (shape={rho_arr.shape}, "
+                    f"finite={bool(np.isfinite(rho_arr).all())}); expected finite non-empty 3D grid"
+                )
+        if s.dos_ef is not None and (not math.isfinite(float(s.dos_ef)) or float(s.dos_ef) < 0.0):
+            raise ValueError(
+                f"Sample {s.sample_id!r}: invalid dos_ef={s.dos_ef!r}; expected finite >= 0"
+            )
+        if s.nelect is not None and (not math.isfinite(float(s.nelect)) or float(s.nelect) <= 0.0):
+            raise ValueError(
+                f"Sample {s.sample_id!r}: invalid nelect={s.nelect!r}; expected finite > 0"
             )
         by_id[s.sample_id] = s
 
@@ -137,6 +174,31 @@ def validate_samples_dataset(samples: list[HydrideSample]) -> None:
                 f"(max |d_cell| = {max_dc:.6f} A > 1e-3 A; paired Delta_F and fixed-voxel Delta_rho "
                 "require matching unit-cell lattice vectors)"
             )
+        # Verify identical-species atom indexing matches the minimum-displacement assignment
+        s_pos = np.asarray(s.atoms.positions, dtype=np.float64)
+        rs_pos = np.asarray(rs.atoms.positions, dtype=np.float64)
+        cell_arr = np.asarray(s.atoms.cell.array, dtype=np.float64)
+        for z_val in np.unique(s.atoms.numbers):
+            idx_z = np.flatnonzero(s.atoms.numbers == z_val)
+            m_z = int(idx_z.size)
+            if m_z <= 1:
+                continue
+            d2_mat = np.empty((m_z, m_z), dtype=np.float64)
+            rs_sub = rs_pos[idx_z]
+            for a_i in range(m_z):
+                disp_row = minimum_image_displacement(
+                    np.broadcast_to(s_pos[idx_z[a_i]], (m_z, 3)), rs_sub, cell_arr
+                )
+                d2_mat[a_i] = np.sum(disp_row * disp_row, axis=1)
+            row_ind, col_ind = linear_sum_assignment(d2_mat)
+            diag_cost = float(np.trace(d2_mat))
+            opt_cost = float(d2_mat[row_ind, col_ind].sum())
+            if not np.array_equal(col_ind, np.arange(m_z)) and opt_cost < diag_cost - 1e-8:
+                raise ValueError(
+                    f"Paired identical-species atom ordering mismatch between sample {s.sample_id!r} "
+                    f"and ref_id={s.ref_id!r} for Z={int(z_val)} (diagonal MIC sum d^2={diag_cost:.6f} A^2 "
+                    f"vs optimal assignment {opt_cost:.6f} A^2)"
+                )
         if (
             s.deform_density is not None
             and rs.deform_density is not None
@@ -814,17 +876,13 @@ class AsymmetricEPCTrainer:
                     flush=True,
                 )
 
-            has_train_rho = (
-                self.cfg.density_weight > 0.0 or self.cfg.delta_density_weight > 0.0
-            ) and any(
-                self.prepared[sid].mesh is not None for sid in self.train_ids
-            )
             if self.cfg.select_metric == "loss":
                 score = summary.get("loss", float("inf"))
             elif "val_force_mae" in val_metrics:
-                if self.cfg.select_metric == "joint" and has_train_rho:
-                    score = 1000.0 * val_metrics["val_force_mae"] + 4.0 * val_metrics.get(
-                        "val_density_pct", 0.0
+                if self.cfg.select_metric == "joint" and "val_density_pct" in val_metrics:
+                    score = (
+                        1000.0 * val_metrics["val_force_mae"]
+                        + 4.0 * val_metrics["val_density_pct"]
                     )
                 else:
                     # Default ('force'): uniform primary criterion across all ablation arms

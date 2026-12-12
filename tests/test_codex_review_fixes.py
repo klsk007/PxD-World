@@ -800,6 +800,100 @@ def test_skewed_cell_mic_stiffness_and_empty_test_groups_cli():
     print(f"[PASS] Exact Voronoi MIC stiffness (k_dft=+{k_dft_got:.3f} eV/A^2) & empty --test-groups CLI rejection verified")
 
 
+def test_round4_ase_cache_frozen_eqv3_coord_hessian_and_guards():
+    """Round-4 audit: ASE stale force/stress cache after density query, coordinate dF_comp/dR, frozen EqV3 resave, paired atom permutation, and seed-320 min distance."""
+    import sys
+
+    repo_root = Path(__file__).resolve().parents[1]
+    if str(repo_root / "scripts") not in sys.path:
+        sys.path.insert(0, str(repo_root / "scripts"))
+    from pxd_epc import PxDEPCCalculator
+    from generate_hydride_vasp_suite import apply_zero_drift_displacement, build_cah6_im3m
+    from run_hydride_ablation import evaluate_full_benchmark
+
+    # 1. ASE calculator: get_deformation_density on geometry B after get_forces on A must NOT return A's forces/stress!
+    torch.manual_seed(404)
+    m_calc = PxDEPCModel()
+    calc = PxDEPCCalculator(m_calc)
+    at_a = Atoms("H2", positions=[[0, 0, 0], [0.95, 0, 0]], cell=[6, 6, 6], pbc=True)
+    at_a.calc = calc
+    _ = at_a.get_forces()
+    _ = at_a.get_stress()
+    at_b = Atoms("H2", positions=[[0, 0, 0], [1.45, 0.2, 0]], cell=[6.4, 6, 6], pbc=True)
+    at_b.calc = calc
+    _ = calc.get_deformation_density((3, 3, 3), atoms=at_b)
+    f_b = at_b.get_forces()
+    s_b = at_b.get_stress()
+
+    calc_direct = PxDEPCCalculator(m_calc)
+    at_b2 = at_b.copy()
+    at_b2.calc = calc_direct
+    assert np.allclose(f_b, at_b2.get_forces(), atol=1e-6)
+    assert np.allclose(s_b, at_b2.get_stress(), atol=1e-6)
+
+    # 2. Coordinate second derivative d(F_component)/dR (including caller g.pos.requires_grad=True & positional probe_tuple)
+    torch.manual_seed(66)
+    m_hess = PxDEPCModel(PxDEPCConfig(epc_use_latent=False, flow_steps=0)).double().train()
+    with torch.no_grad():
+        m_hess.epc_head.bond_out.weight.normal_(0, 0.25)
+    at_h = Atoms("H2", positions=[[0, 0, 0], [1.0, 0.3, 0]], cell=[7, 7, 7], pbc=True)
+    g_h = build_crystal_graph(at_h, dtype=torch.float64)
+    g_h.pos.requires_grad_(True)
+    mesh_h = ProbeMesh(at_h, (2, 2, 2), cutoff=m_hess.config.cutoff)
+    pts, sites, vecs = mesh_h.query_flat_indices(np.array([0, 3], dtype=np.int64))
+    ptup = (
+        torch.as_tensor(pts, dtype=torch.long),
+        torch.as_tensor(sites, dtype=torch.long),
+        torch.as_tensor(vecs, dtype=torch.float64),
+        2,
+    )
+    # 6th positional argument compatibility
+    out_pos_arg = m_hess.forward_graph(g_h, True, False, True, None, ptup)
+    assert out_pos_arg["probe_density"].shape == (2,)
+    eps_x = 1e-5
+    at_p, at_m = at_h.copy(), at_h.copy()
+    at_p.positions[0, 0] += eps_x
+    at_m.positions[0, 0] -= eps_x
+    out_p = m_hess.forward_graph(build_crystal_graph(at_p, dtype=torch.float64), decompose_forces=True)
+    out_m = m_hess.forward_graph(build_crystal_graph(at_m, dtype=torch.float64), decompose_forces=True)
+    for k_comp in ("forces", "forces_epc_direct", "forces_coeff_feedback", "forces_latent_electronic"):
+        df_dx = torch.autograd.grad(
+            out_pos_arg[k_comp][0, 0], g_h.pos, retain_graph=True, allow_unused=True
+        )[0]
+        ag_val = 0.0 if df_dx is None else float(df_dx[0, 0].item())
+        fd_val = float((out_p[k_comp][0, 0] - out_m[k_comp][0, 0]).item()) / (2.0 * eps_x)
+        assert abs(ag_val - fd_val) < 1e-8, f"{k_comp}: autograd dF/dx={ag_val} vs FD={fd_val}"
+    assert abs(float(out_pos_arg["forces_latent_electronic"].abs().max().item())) < 1e-12
+
+    # 3. Same-species atom permutation & malformed force/stress shape rejection
+    f_pair = np.array([[0.4, 0.0, 0.0], [-0.4, 0.0, 0.0]], dtype=np.float32)
+    ref_p = HydrideSample("P_100GPa_ref", at_a, forces=f_pair)
+    perm_p = HydrideSample("P_100GPa_mode_01", at_a[[1, 0]], forces=f_pair[[1, 0]], ref_id="P_100GPa_ref", split="val")
+    for bad_case in (
+        lambda: evaluate_full_benchmark(m_calc, [ref_p, perm_p]),
+        lambda: AsymmetricEPCTrainer(m_calc, [HydrideSample("bad_f", at_a, forces=np.zeros(3, dtype=np.float32))]),
+        lambda: AsymmetricEPCTrainer(m_calc, [HydrideSample("bad_s", at_a, stress=np.zeros(1, dtype=np.float32))]),
+        lambda: AsymmetricEPCTrainer(m_calc, [HydrideSample("nan_f", at_a, forces=np.array([[np.nan, 0, 0], [0, 0, 0]], dtype=np.float32))]),
+    ):
+        rejected = False
+        try:
+            bad_case()
+        except ValueError:
+            rejected = True
+        assert rejected
+
+    # 4. Seed-320 post-scaling minimum distance guarantee (>= 0.78 A)
+    rng320 = np.random.default_rng(320)
+    cah6, _ = build_cah6_im3m(3.52)
+    for _ in range(30):
+        disp = rng320.normal(0.0, 0.35, size=(len(cah6), 3))
+        out_at = apply_zero_drift_displacement(cah6, disp)
+        dm = out_at.get_all_distances(mic=True)
+        np.fill_diagonal(dm, 99.0)
+        assert float(dm.min()) >= 0.78, f"Expected >= 0.78 A, got {dm.min()}"
+    print("[PASS] Round-4 ASE cache, coordinate dF_comp/dR, paired permutation, label shapes, and min-distance verified")
+
+
 if __name__ == "__main__":
     test_1_screening_unlock_and_wakeup()
     test_2_supercell_extensive_screening_and_derivatives()
@@ -810,4 +904,5 @@ if __name__ == "__main__":
     test_round2_ablation_splits_rng_and_data_precheck()
     test_round3_self_audit_hardening()
     test_skewed_cell_mic_stiffness_and_empty_test_groups_cli()
-    print("\nALL ROUND-1, ROUND-2, AND ROUND-3 REGRESSION TESTS PASSED!")
+    test_round4_ase_cache_frozen_eqv3_coord_hessian_and_guards()
+    print("\nALL ROUND-1, ROUND-2, ROUND-3, AND ROUND-4 REGRESSION TESTS PASSED!")

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 import hashlib
+import os
 from pathlib import Path
 from typing import Any
 
@@ -112,6 +113,7 @@ class PxDEPCModel(nn.Module):
             eden_yaml_sha256=_sha256_file(eden_yaml_path),
         )
         self._config_overrides: dict[str, tuple[Any, Any]] = {}
+        self._loaded_eqv3_finetuned_keys: set[str] = set()
 
         if self.config.backbone_type == "eqv3":
             if eqv3_checkpoint is None:
@@ -263,21 +265,30 @@ class PxDEPCModel(nn.Module):
         else:
             if hasattr(self.backbone, "potcar_ref"):
                 payload["potcar_ref"] = self.backbone.potcar_ref.state_dict()
-            if self.config.eqv3_train_mode != "frozen":
+            if hasattr(self.backbone, "model"):
                 trainable_names = {
                     name
                     for name, p in self.backbone.model.named_parameters()
                     if p.requires_grad
                 }
-                payload["eqv3_finetuned"] = {
-                    k: v.detach().cpu()
-                    for k, v in self.backbone.model.state_dict().items()
-                    if k in trainable_names or self.config.eqv3_train_mode == "full"
-                }
+                keep_keys = set(self._loaded_eqv3_finetuned_keys) | trainable_names
+                if keep_keys or self.config.eqv3_train_mode == "full":
+                    payload["eqv3_finetuned"] = {
+                        k: v.detach().cpu()
+                        for k, v in self.backbone.model.state_dict().items()
+                        if k in keep_keys or self.config.eqv3_train_mode == "full"
+                    }
         if extra:
             payload.update(extra)
-        Path(path).parent.mkdir(parents=True, exist_ok=True)
-        torch.save(payload, Path(path))
+        target = Path(path)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        tmp_target = target.with_name(f".{target.name}.tmp.{os.getpid()}")
+        try:
+            torch.save(payload, tmp_target)
+            os.replace(tmp_target, target)
+        finally:
+            if tmp_target.exists():
+                tmp_target.unlink(missing_ok=True)
 
     def load_epc_checkpoint(
         self,
@@ -287,23 +298,28 @@ class PxDEPCModel(nn.Module):
         verify_provenance: bool = True,
     ):
         state = torch.load(Path(path), map_location="cpu", weights_only=True)
+        for req_mod in ("bridge", "decoder", "epc_head"):
+            if req_mod not in state:
+                raise ValueError(f"Checkpoint {path} is missing required '{req_mod}' state_dict.")
         saved_cfg = state.get("config")
         if isinstance(saved_cfg, dict):
+            # Materialize full config with defaults so legacy v0.1.0 checkpoints (which omitted
+            # newer fields like `epc_use_latent=True`) are still checked against model semantics!
+            effective_saved_cfg = asdict(PxDEPCConfig(**saved_cfg))
             mismatches: dict[str, tuple[Any, Any]] = {}
             for key in FORWARD_CONFIG_KEYS:
-                if key in saved_cfg:
-                    expected = saved_cfg[key]
-                    actual = getattr(self.config, key, None)
-                    if expected != actual:
-                        mismatches[key] = (expected, actual)
+                expected = effective_saved_cfg[key]
+                actual = getattr(self.config, key, None)
+                if expected != actual:
+                    mismatches[key] = (expected, actual)
             # Architecture-structural keys can never be silently overridden
             for arch_key in ("backbone_type", "decoder_type", "width", "flow_channels", "epc_hidden_dim", "use_odd"):
                 if arch_key in mismatches:
                     exp_v, act_v = mismatches[arch_key]
                     raise ValueError(
                         f"Checkpoint architecture mismatch on '{arch_key}': checkpoint requires "
-                        f"{exp_v!r} (saved config: backbone_type={saved_cfg.get('backbone_type')!r}, "
-                        f"decoder_type={saved_cfg.get('decoder_type')!r}), but model was initialized "
+                        f"{exp_v!r} (saved config: backbone_type={effective_saved_cfg.get('backbone_type')!r}, "
+                        f"decoder_type={effective_saved_cfg.get('decoder_type')!r}), but model was initialized "
                         f"with {act_v!r}. Use `PxDEPCModel.from_checkpoint(path, eqv3_checkpoint=..., "
                         f"eden_yaml_path=...)` or supply a matching `PxDEPCConfig`."
                     )
@@ -349,10 +365,12 @@ class PxDEPCModel(nn.Module):
                 raise ValueError(
                     f"Checkpoint {path} contains no 'dos_head' weights while model has enable_dos_head=True."
                 )
-        if (
-            isinstance(self.backbone, StandaloneDualParityBackbone)
-            and "standalone_backbone" in state
-        ):
+        if isinstance(self.backbone, StandaloneDualParityBackbone):
+            if "standalone_backbone" not in state:
+                raise ValueError(
+                    f"Checkpoint {path} is missing required 'standalone_backbone' weights "
+                    "for backbone_type='standalone'."
+                )
             self.backbone.load_state_dict(state["standalone_backbone"], strict=True)
         else:
             if "potcar_ref" in state and hasattr(self.backbone, "potcar_ref"):
@@ -365,6 +383,7 @@ class PxDEPCModel(nn.Module):
                     raise ValueError(
                         f"Unexpected fine-tuned EqV3 parameter keys in {path}: {unexpected_eq[:5]}"
                     )
+                self._loaded_eqv3_finetuned_keys.update(state["eqv3_finetuned"].keys())
 
     def forward_graph(
         self,
@@ -373,17 +392,20 @@ class PxDEPCModel(nn.Module):
         compute_stress: bool = False,
         decompose_forces: bool = False,
         flow_steps: int | None = None,
-        disable_screening: bool = False,
         probe_tuple: tuple[torch.Tensor, torch.Tensor, torch.Tensor, int] | None = None,
+        *,
+        disable_screening: bool = False,
     ) -> dict[str, torch.Tensor]:
         """Run closed-loop forward + conservative force/stress autograd on a crystal graph."""
         if decompose_forces:
             compute_forces = True
-        need_geom_grad = compute_forces or compute_stress
-        enable_grad = self.training or need_geom_grad
         pos = graph.pos
         cell = graph.cell
-        if need_geom_grad:
+        caller_pos_grad = bool(pos.requires_grad)
+        need_geom_grad = compute_forces or compute_stress or caller_pos_grad
+        enable_grad = self.training or need_geom_grad
+        keep_higher_grad = self.training or caller_pos_grad
+        if need_geom_grad and not caller_pos_grad:
             pos = pos.clone().detach().requires_grad_(True)
         strain_raw = (
             torch.zeros((3, 3), dtype=pos.dtype, device=pos.device, requires_grad=True)
@@ -464,11 +486,11 @@ class PxDEPCModel(nn.Module):
                 if compute_stress and strain_raw is not None:
                     grad_targets.append(strain_raw)
 
-                retain = self.training or decompose_forces
+                retain = keep_higher_grad or decompose_forces
                 grads = torch.autograd.grad(
                     e_tot,
                     grad_targets,
-                    create_graph=self.training,
+                    create_graph=keep_higher_grad,
                     retain_graph=retain,
                 )
                 if compute_forces:
@@ -485,17 +507,12 @@ class PxDEPCModel(nn.Module):
                 # Exact chain-rule force attribution:
                 #   F_tot = F_base + F_epc_direct + F_coeff_feedback
                 #           + F_screen_feedback + F_latent_electronic
-                # where:
-                #   - F_coeff_feedback == -sum_J (dE_tot / dc_rho_J) * (dc_rho_J / dR_I)
-                #     is strictly 0 whenever dE_tot / dc_rho == 0 (no hidden-state leakage).
-                #   - F_electronic_joint == F_tot - F_base - F_epc_direct
-                #     is the total joint electronic response across coeff, screening, and latents.
                 if e_base.requires_grad:
                     gb = torch.autograd.grad(
                         e_base,
                         pos,
                         retain_graph=True,
-                        create_graph=self.training,
+                        create_graph=keep_higher_grad,
                         allow_unused=True,
                     )[0]
                     f_base = -gb if gb is not None else torch.zeros_like(pos)
@@ -507,7 +524,7 @@ class PxDEPCModel(nn.Module):
                         e_tot,
                         coeff,
                         retain_graph=True,
-                        create_graph=self.training,
+                        create_graph=keep_higher_grad,
                         allow_unused=True,
                     )[0]
                 else:
@@ -516,9 +533,9 @@ class PxDEPCModel(nn.Module):
                     gc = torch.autograd.grad(
                         coeff,
                         pos,
-                        grad_outputs=dE_dc if self.training else dE_dc.detach(),
+                        grad_outputs=dE_dc if keep_higher_grad else dE_dc.detach(),
                         retain_graph=True,
-                        create_graph=self.training,
+                        create_graph=keep_higher_grad,
                         allow_unused=True,
                     )[0]
                     f_coeff_fb = -gc if gc is not None else torch.zeros_like(pos)
@@ -539,11 +556,11 @@ class PxDEPCModel(nn.Module):
                         e_screen,
                         scr_vars,
                         retain_graph=True,
-                        create_graph=self.training,
+                        create_graph=keep_higher_grad,
                         allow_unused=True,
                     )
                     scr_active = [
-                        (v, g if self.training else g.detach())
+                        (v, g if keep_higher_grad else g.detach())
                         for v, g in zip(scr_vars, dE_dscr)
                         if g is not None
                     ]
@@ -555,18 +572,19 @@ class PxDEPCModel(nn.Module):
                         pos,
                         grad_outputs=[x[1] for x in scr_active],
                         retain_graph=True,
-                        create_graph=self.training,
+                        create_graph=keep_higher_grad,
                         allow_unused=True,
                     )[0]
                     f_screen_fb = -gs if gs is not None else torch.zeros_like(pos)
                 else:
                     f_screen_fb = torch.zeros_like(pos)
 
-                # For explicit geometric derivative F_epc_direct = -d(E_epc + E_screen)/dR_explicit
-                # holding electronic tensors fixed w.r.t. R_explicit while keeping their parameter
-                # computation graphs live w.r.t. theta (so second derivatives d(F_component)/d(theta)
-                # match finite differences across EVERY force component, not just total forces!):
-                pos_explicit = pos.detach().clone().requires_grad_(True)
+                # Use an attached intermediate coordinate node `pos_explicit = pos.clone()`!
+                # Because `coeff` and `screen_info` were already computed upstream of `pos_explicit`,
+                # differentiating w.r.t. `pos_explicit` takes the exact partial derivative w.r.t. the
+                # explicit geometric slot ONLY, while keeping `pos_explicit` attached to `pos` AND `theta`
+                # so second derivatives d(F_epc_direct)/d(pos) AND d(F_epc_direct)/d(theta) are BOTH exact!
+                pos_explicit = pos.clone() if pos.requires_grad else pos.detach().clone().requires_grad_(True)
                 pos_exp_def, cell_exp_def, _, cyclic_vec_exp = graph.deformed_geometry(
                     pos=pos_explicit, cell=cell, strain_raw=strain_raw
                 )
@@ -590,16 +608,20 @@ class PxDEPCModel(nn.Module):
                         pos_def=pos_exp_def,
                         cell_def=cell_exp_def,
                     )["energy"]
-                g_explicit = torch.autograd.grad(
-                    e_epc_explicit + e_scr_explicit,
-                    pos_explicit,
-                    retain_graph=self.training,
-                    create_graph=self.training,
-                    allow_unused=True,
-                )[0]
-                f_epc_direct = (
-                    -g_explicit if g_explicit is not None else torch.zeros_like(pos)
-                )
+                e_exp_tot = e_epc_explicit + e_scr_explicit
+                if e_exp_tot.requires_grad:
+                    g_explicit = torch.autograd.grad(
+                        e_exp_tot,
+                        pos_explicit,
+                        retain_graph=keep_higher_grad,
+                        create_graph=keep_higher_grad,
+                        allow_unused=True,
+                    )[0]
+                    f_epc_direct = (
+                        -g_explicit if g_explicit is not None else torch.zeros_like(pos)
+                    )
+                else:
+                    f_epc_direct = torch.zeros_like(pos)
                 f_tot = out["forces"]
                 f_joint_elec = f_tot - f_base - f_epc_direct
                 f_latent_elec = f_joint_elec - f_coeff_fb - f_screen_fb
@@ -691,6 +713,9 @@ class PxDEPCCalculator(Calculator):
         if properties is None:
             properties = self.implemented_properties
         super().calculate(atoms, properties, system_changes)
+        # Clear any stale properties (e.g. forces/stress from a previous geometry when only
+        # energy/coeff is requested by `get_deformation_density`) so ASE never serves stale cache!
+        self.results = {}
 
         self.model.eval()
         graph = build_crystal_graph(
@@ -760,7 +785,8 @@ class PxDEPCCalculator(Calculator):
         if target_atoms is None:
             raise RuntimeError("Attach atoms (or pass `atoms=...`) before requesting deformation density")
         if self.check_state(target_atoms) or "coeff" not in self.results:
-            self.calculate(target_atoms, properties=["energy"])
+            self.reset()
+            self.get_property("energy", target_atoms)
         coeff = self.results.get("coeff")
         return self.model.predict_grid_density(
             self.atoms, grid_shape=grid_shape, coeff=coeff, dtype=self.dtype

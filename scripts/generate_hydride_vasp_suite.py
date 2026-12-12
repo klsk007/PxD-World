@@ -215,17 +215,43 @@ def concatenate_potcar(species_order: list[str], potcar_dir: Path, dest: Path):
     dest.write_bytes(b"".join(chunks))
 
 
-def apply_zero_drift_displacement(atoms: Atoms, disp: np.ndarray) -> Atoms:
+def apply_zero_drift_displacement(
+    atoms: Atoms, disp: np.ndarray, min_dist_A: float = 0.78
+) -> Atoms:
     out = atoms.copy()
     # Subtract center-of-position drift so acoustic translation is zero
     d = disp - disp.mean(axis=0, keepdims=True)
     out.positions = out.positions + d
-    # Check minimum MIC distance remains safe (> 0.78 A) for hard PAW spheres
-    dmat = out.get_all_distances(mic=True)
-    np.fill_diagonal(dmat, 99.0)
-    if dmat.min() < 0.78:
-        scale = 0.78 / max(dmat.min(), 1e-3)
-        out.positions = atoms.positions + d / scale
+
+    def _min_mic_dist(at: Atoms) -> float:
+        if len(at) < 2:
+            return float("inf")
+        dm = at.get_all_distances(mic=True)
+        np.fill_diagonal(dm, float("inf"))
+        return float(dm.min())
+
+    # Check minimum MIC distance remains safe (>= min_dist_A) for hard PAW spheres
+    if _min_mic_dist(out) < min_dist_A:
+        eq_min = _min_mic_dist(atoms)
+        if eq_min < min_dist_A:
+            raise ValueError(
+                f"Equilibrium structure already violates min_dist_A={min_dist_A} A (min={eq_min:.6f} A)"
+            )
+        target_A = min(min_dist_A + 5e-4, 0.5 * (min_dist_A + eq_min))
+        lo, hi = 0.0, 1.0
+        for _ in range(28):
+            mid = 0.5 * (lo + hi)
+            out.positions = atoms.positions + mid * d
+            if _min_mic_dist(out) >= target_A:
+                lo = mid
+            else:
+                hi = mid
+        out.positions = atoms.positions + lo * d
+        final_min = _min_mic_dist(out)
+        if final_min < min_dist_A:
+            raise RuntimeError(
+                f"Post-scaling minimum MIC distance {final_min:.6f} A still < {min_dist_A} A"
+            )
     return out
 
 

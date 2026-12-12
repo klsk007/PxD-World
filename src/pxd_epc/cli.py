@@ -45,7 +45,12 @@ def train_main(argv: list[str] | None = None):
         default=None,
         help="EqV3 backbone fine-tuning scope (defaults to 'frozen' for new runs, or saved config on --resume-ckpt)",
     )
-    ap.add_argument("--flow-steps", type=int, default=2)
+    ap.add_argument(
+        "--flow-steps",
+        type=int,
+        default=None,
+        help="FlowRefiner ODE steps (defaults to 2 for new runs, or saved config on --resume-ckpt)",
+    )
     ap.add_argument("--epochs", type=int, default=30)
     ap.add_argument("--probes", type=int, default=1024)
     ap.add_argument("--bridge-lr", type=float, default=1e-4)
@@ -58,23 +63,28 @@ def train_main(argv: list[str] | None = None):
         raise ValueError("Specify at most one of --pxd-weights (upstream Bridge warm-start) or --resume-ckpt (full PxD-EPC checkpoint).")
 
     if args.resume_ckpt:
-        overrides = {"eqv3_train_mode": args.eqv3_mode} if args.eqv3_mode is not None else None
+        overrides: dict[str, object] = {}
+        if args.eqv3_mode is not None:
+            overrides["eqv3_train_mode"] = args.eqv3_mode
+        if args.flow_steps is not None:
+            overrides["flow_steps"] = int(args.flow_steps)
         model = PxDEPCModel.from_checkpoint(
             args.resume_ckpt,
             eqv3_checkpoint=args.eqv3,
             eden_yaml_path=args.eden_yaml,
             reinit_dead_screening=args.reinit_dead_screening,
-            config_overrides=overrides,
+            config_overrides=overrides or None,
             device=args.device,
         )
         print(
             f"Resumed full PxD-EPC checkpoint {args.resume_ckpt} "
-            f"(reinit_dead_screening={args.reinit_dead_screening}, eqv3_mode={model.config.eqv3_train_mode})",
+            f"(reinit_dead_screening={args.reinit_dead_screening}, "
+            f"eqv3_mode={model.config.eqv3_train_mode}, flow_steps={model.config.flow_steps})",
             flush=True,
         )
     else:
         cfg = PxDEPCConfig(
-            flow_steps=args.flow_steps,
+            flow_steps=2 if args.flow_steps is None else int(args.flow_steps),
             backbone_type="eqv3" if args.eqv3 else "standalone",
             eqv3_train_mode=args.eqv3_mode or "frozen",
             decoder_type="edengnn" if args.eden_yaml else "native",
@@ -101,7 +111,7 @@ def train_main(argv: list[str] | None = None):
 
     if args.metrics_out:
         Path(args.metrics_out).write_text(
-            json.dumps(history, indent=2), encoding="utf-8"
+            json.dumps(history, indent=2, allow_nan=False), encoding="utf-8"
         )
     print(f"Saved best PxD-EPC checkpoint to {args.output}", flush=True)
 
@@ -217,7 +227,9 @@ def predict_main(argv: list[str] | None = None):
             report["electron_count_diff"] = float(int_nelect - pot_nelect)
 
     if args.json_out:
-        Path(args.json_out).write_text(json.dumps(report, indent=2), encoding="utf-8")
+        Path(args.json_out).write_text(
+            json.dumps(report, indent=2, allow_nan=False), encoding="utf-8"
+        )
     print(
         f"E_tot={report['energy_eV']:.6f} eV (dE_epc={report['energy_epc_eV']:.6f}, "
         f"E_scr={report['energy_screen_eV']:.6f}) | P={hydrostatic_p_gpa:.2f} GPa | "

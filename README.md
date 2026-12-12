@@ -25,7 +25,7 @@ Differentiating $E_{\mathrm{tot}}(\mathbf{R})$ analytically with respect to atom
 
 $$\mathbf{F}_I = -\frac{\partial E_{\mathrm{tot}}}{\partial \mathbf{R}_I} = \mathbf{F}_{\mathrm{base}, I} - \left.\frac{\partial (\Delta E_{\mathrm{epc}} + E_{\mathrm{screen}})}{\partial \mathbf{R}_I}\right|_{\mathbf{c}_\rho} - \sum_{J} \underbrace{\frac{\partial (\Delta E_{\mathrm{epc}} + E_{\mathrm{screen}})}{\partial \mathbf{c}_{\rho, J}}}_{\text{Effective local potential } V_{\mathrm{eff}, J}} \cdot \underbrace{\frac{\partial \mathbf{c}_{\rho, J}(\mathbf{R})}{\partial \mathbf{R}_I}}_{\text{Charge-density phonon response}}$$
 
-### Key Modules (`src/pxd_epc/`, `v0.1.1`)
+### Key Modules (`src/pxd_epc/`, `v0.1.2`)
 
 - **`graph.py` (`DifferentiableCrystalGraph`, `ProbeMesh` & `minimum_image_displacement`)**:
   Autograd-connected periodic neighbor graphs with deterministic edge ordering, exact wrapped-atom Euclidean `ProbeMesh` cutoff search in arbitrary triclinic lattices, and unimodular **LLL-reduced Voronoi minimum-image displacement** (`minimum_image_displacement`) avoiding skewed-cell fractional-rounding errors.
@@ -38,7 +38,7 @@ $$\mathbf{F}_I = -\frac{\partial E_{\mathrm{tot}}}{\partial \mathbf{R}_I} = \mat
 - **`epc_functional.py` (`EPCFunctionalHead` & `FermiDOSHead`)**:
   Constructs strictly $O(3)$-invariant on-site multipole reorganization spectra and **directional bond-projected multipole couplings** $B_{IJ, c, \ell} = \sum_m c_{J, c, \ell m} Y_{\ell m}(\hat{\mathbf{r}}_{IJ})$ (with optional `epc_use_latent=False` pure density-multipole mode), alongside an optional Fermi-level DOS head $N(E_F)$.
 - **`model.py` (`PxDEPCModel` & `PxDEPCCalculator`)**:
-  Drop-in ASE `Calculator` compatible with **`phonopy`**, **`python-sscha`**, and high-pressure enthalpy relaxation, featuring automatic geometry-change cache invalidation on `get_deformation_density()`, counterfactual `disable_screening=True` evaluation, `PxDEPCModel.from_checkpoint(...)` with full 14-field forward-config & SHA-256 provenance verification, and **exact VJP force attribution** (`decompose_forces=True`, with exact second derivatives $\partial\mathbf{F}_{\mathrm{comp}}/\partial\theta$) separating `forces_coeff_feedback` ($-\sum_J \frac{\partial E}{\partial \mathbf{c}_{\rho,J}}\frac{\mathrm{d}\mathbf{c}_{\rho,J}}{\mathrm{d}\mathbf{R}_I}$), `forces_screen_feedback`, `forces_latent_electronic`, and `forces_epc_direct`.
+  Drop-in ASE `Calculator` compatible with **`phonopy`**, **`python-sscha`**, and high-pressure enthalpy relaxation, featuring full stale-property cache clearing across partial density/force queries (`get_deformation_density()`), counterfactual `disable_screening=True` evaluation, `PxDEPCModel.from_checkpoint(...)` with full 14-field forward-config (including legacy default expansion & frozen `eqv3_finetuned` preservation) and SHA-256 provenance verification, and **exact VJP force attribution** (`decompose_forces=True`, with exact second derivatives $\partial\mathbf{F}_{\mathrm{comp}}/\partial\theta$ and $\partial\mathbf{F}_{\mathrm{comp}}/\partial\mathbf{R}$) separating `forces_coeff_feedback` ($-\sum_J \frac{\partial E}{\partial \mathbf{c}_{\rho,J}}\frac{\mathrm{d}\mathbf{c}_{\rho,J}}{\mathrm{d}\mathbf{R}_I}$), `forces_screen_feedback`, `forces_latent_electronic`, and `forces_epc_direct`.
 - **`vasp_io.py` & `trainer.py` (`AsymmetricEPCTrainer`)**:
   Native support for high-pressure hard-PAW `POTCAR`s (`H_h`, `La`, `Y_sv`, `Ca_sv`) SAD subtraction, force-consistent electronic free energy (`TOTEN`) extraction, strict `OUTCAR`/`CHGCAR`/multi-frame manifest prechecks, strict `train / val / test` split isolation & decoupled shuffle/probe RNG streams, unbiased with-replacement voxel importance sampling, and **same-parameter bidirectional paired perturbation training** ($\mathcal{L}_\rho + \mathcal{L}_{\Delta\rho} + \mathcal{L}_{\Delta F}$).
 
@@ -81,11 +81,11 @@ python tests/test_pxd_epc_physics.py
 python tests/test_codex_review_fixes.py
 ```
 
-Verifies (`13/13` tests):
-- Exact step-0 warm-start identity (`ΔE_epc = 0`, `E_screen = 0`, `F == F_base`, `h_1 == h_0`), from-scratch screening wake-up, and upstream `PxD-Bridge` vs. full `PxD-EPC` checkpoint guards;
+Verifies (`14/14` tests):
+- Exact step-0 warm-start identity (`ΔE_epc = 0`, `E_screen = 0`, `F == F_base`, `h_1 == h_0`), from-scratch screening wake-up, frozen `eqv3_finetuned` preservation, and upstream `PxD-Bridge` vs. full `PxD-EPC` checkpoint guards;
 - Supercell-extensive screened electrostatics (`1×` through `65×` supercells and small-cutoff boundary continuity to `< 10⁻¹² eV/cell`), plus full $O(3)$ equivariance ($SO(3)$ rotation, spatial inversion, atom permutation);
-- Analytical vs. central finite-difference forces (`max_err < 1e-7 eV/Å`), Voigt virial stress (`max_err < 1e-7 eV/Å³`), and active-screening 5-pathway force-component parameter derivatives (`d(F_comp)/d(theta)` to `< 1e-8`);
-- Exact triclinic `ProbeMesh` cutoffs, LLL-reduced Voronoi minimum-image secant stiffness, unbiased importance sampling, same-parameter symmetric paired losses, non-force partial-label gradients, and `train / val / test` group-holdout safety.
+- Analytical vs. central finite-difference forces (`max_err < 1e-7 eV/Å`), Voigt virial stress (`max_err < 1e-7 eV/Å³`), and active-screening 5-pathway force-component parameter & coordinate derivatives (`d(F_comp)/d(theta)` and `d(F_comp)/dR` to `< 1e-8`);
+- Exact triclinic `ProbeMesh` cutoffs, LLL-reduced Voronoi minimum-image secant stiffness & identical-species paired atom-permutation detection, label shape/finiteness prechecks, unbiased importance sampling, same-parameter symmetric paired losses, non-force partial-label gradients, and `train / val / test` group-holdout safety.
 
 ### 2. Asymmetric Fine-Tuning on Hydride VASP Datasets
 

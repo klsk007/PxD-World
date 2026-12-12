@@ -334,7 +334,9 @@ def build_fresh_model(args) -> PxDEPCModel:
 
 
 def strip_chgcar_targets(
-    samples: list[HydrideSample], keep_dos: bool = True
+    samples: list[HydrideSample],
+    keep_dos: bool = True,
+    drop_unsupervised_train: bool = False,
 ) -> list[HydrideSample]:
     """Remove only CHGCAR deformation density targets from training split for single-variable CHGCAR ablation."""
     stripped = []
@@ -344,6 +346,13 @@ def strip_chgcar_targets(
             sc.deform_density = None
             if not keep_dos:
                 sc.dos_ef = None
+            if drop_unsupervised_train and (
+                sc.energy is None
+                and sc.forces is None
+                and sc.stress is None
+                and sc.dos_ef is None
+            ):
+                continue
         stripped.append(sc)
     return stripped
 
@@ -430,13 +439,17 @@ def main():
     )
     results: dict[str, object] = dict(partition_summary=partition_summary)
 
-    # Arm 0: Pretrained Zero-Shot
+    # Arm 0: Pretrained Zero-Shot (or uninitialized standalone baseline if no --eqv3 / --pxd-weights supplied)
     if 0 in selected_arms:
-        print("\n=== [Arm 0/3] Evaluating Zero-Shot Pretrained Model ===", flush=True)
+        print("\n=== [Arm 0/3] Evaluating Zero-Shot Baseline ===", flush=True)
         m0 = build_fresh_model(args)
-        results["0_zero_shot"] = evaluate_full_benchmark(m0, samples, eval_split=eval_target_split)
-        (out_dir / "res_arm0.json").write_text(json.dumps(results["0_zero_shot"], indent=2), encoding="utf-8")
-        print("Zero-shot summary:", json.dumps(results["0_zero_shot"], indent=2), flush=True)
+        arm0_res = evaluate_full_benchmark(m0, samples, eval_split=eval_target_split)
+        arm0_res["is_pretrained_zero_shot"] = bool(args.eqv3 or args.pxd_weights)
+        results["0_zero_shot"] = arm0_res
+        (out_dir / "res_arm0.json").write_text(
+            json.dumps(results["0_zero_shot"], indent=2, allow_nan=False), encoding="utf-8"
+        )
+        print("Zero-shot summary:", json.dumps(results["0_zero_shot"], indent=2, allow_nan=False), flush=True)
         del m0
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
@@ -478,12 +491,21 @@ def main():
             select_metric=args.select_metric,
         )
         ckpt1 = out_dir / "arm1_eqv3_only.pt"
-        tr1 = AsymmetricEPCTrainer(model=m1, samples=strip_chgcar_targets(samples, keep_dos=False), config=cfg1)
+        samples_arm1 = strip_chgcar_targets(
+            samples, keep_dos=False, drop_unsupervised_train=True
+        )
+        tr1 = AsymmetricEPCTrainer(model=m1, samples=samples_arm1, config=cfg1)
         hist1 = tr1.fit(save_path=ckpt1)
         res1 = _finalize_arm(m1, ckpt1, hist1, t1)
         results["1_eqv3_only"] = res1
-        (out_dir / "res_arm1.json").write_text(json.dumps(res1, indent=2), encoding="utf-8")
-        print("Arm 1 (`eqv3_only`) summary:", json.dumps({k: v for k, v in res1.items() if k != "epoch_history"}, indent=2), flush=True)
+        (out_dir / "res_arm1.json").write_text(
+            json.dumps(res1, indent=2, allow_nan=False), encoding="utf-8"
+        )
+        print(
+            "Arm 1 (`eqv3_only`) summary:",
+            json.dumps({k: v for k, v in res1.items() if k != "epoch_history"}, indent=2, allow_nan=False),
+            flush=True,
+        )
         del m1, tr1
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
@@ -507,12 +529,21 @@ def main():
             select_metric=args.select_metric,
         )
         ckpt2 = out_dir / "arm2_epc_no_chgcar.pt"
-        tr2 = AsymmetricEPCTrainer(model=m2, samples=strip_chgcar_targets(samples, keep_dos=True), config=cfg2)
+        samples_arm2 = strip_chgcar_targets(
+            samples, keep_dos=True, drop_unsupervised_train=True
+        )
+        tr2 = AsymmetricEPCTrainer(model=m2, samples=samples_arm2, config=cfg2)
         hist2 = tr2.fit(save_path=ckpt2)
         res2 = _finalize_arm(m2, ckpt2, hist2, t2)
         results["2_epc_no_chgcar"] = res2
-        (out_dir / "res_arm2.json").write_text(json.dumps(res2, indent=2), encoding="utf-8")
-        print("Arm 2 (`epc_no_chgcar`) summary:", json.dumps({k: v for k, v in res2.items() if k != "epoch_history"}, indent=2), flush=True)
+        (out_dir / "res_arm2.json").write_text(
+            json.dumps(res2, indent=2, allow_nan=False), encoding="utf-8"
+        )
+        print(
+            "Arm 2 (`epc_no_chgcar`) summary:",
+            json.dumps({k: v for k, v in res2.items() if k != "epoch_history"}, indent=2, allow_nan=False),
+            flush=True,
+        )
         del m2, tr2
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
@@ -540,15 +571,21 @@ def main():
         hist3 = tr3.fit(save_path=ckpt3)
         res3 = _finalize_arm(m3, ckpt3, hist3, t3)
         results["3_pxd_epc_full"] = res3
-        (out_dir / "res_arm3.json").write_text(json.dumps(res3, indent=2), encoding="utf-8")
-        print("Arm 3 (`pxd_epc_full`) summary:", json.dumps({k: v for k, v in res3.items() if k != "epoch_history"}, indent=2), flush=True)
+        (out_dir / "res_arm3.json").write_text(
+            json.dumps(res3, indent=2, allow_nan=False), encoding="utf-8"
+        )
+        print(
+            "Arm 3 (`pxd_epc_full`) summary:",
+            json.dumps({k: v for k, v in res3.items() if k != "epoch_history"}, indent=2, allow_nan=False),
+            flush=True,
+        )
 
     out_json = (
         out_dir / "ablation_results.json"
         if len(selected_arms) > 1
         else out_dir / f"ablation_arm_{'_'.join(map(str, sorted(selected_arms)))}.json"
     )
-    out_json.write_text(json.dumps(results, indent=2), encoding="utf-8")
+    out_json.write_text(json.dumps(results, indent=2, allow_nan=False), encoding="utf-8")
     print(f"\nSELECTED ARMS {sorted(selected_arms)} COMPLETE in {time.perf_counter() - t0:.1f}s -> {out_json}", flush=True)
 
 

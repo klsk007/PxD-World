@@ -361,13 +361,39 @@ def load_samples_from_manifest(manifest_path: str | Path) -> list[HydrideSample]
                 if nelect is None:
                     nelect = pot_nelect
             elif item.get("deform_npz"):
-                deform_rho = np.load(base_dir / item["deform_npz"])[
-                    "deformation_density"
-                ].astype(np.float32)
+                with np.load(base_dir / item["deform_npz"]) as npz_data:
+                    deform_rho = npz_data["deformation_density"].astype(np.float32)
+                    if nelect is None and "nelect" in npz_data:
+                        nelect = float(np.asarray(npz_data["nelect"]).item())
                 if deform_rho.shape != total_rho.shape:
                     raise ValueError(
                         f"Sample {sid!r}: deform_npz shape {deform_rho.shape} != CHGCAR shape {total_rho.shape}"
                     )
+                chg_vol = abs(float(np.linalg.det(chg_atoms.cell.array)))
+                chg_nelect = chg_vol * float(np.mean(total_rho, dtype=np.float64))
+                if nelect is None:
+                    if not math.isfinite(chg_nelect) or chg_nelect <= 1e-3:
+                        raise ValueError(
+                            f"Sample {sid!r}: 'chgcar' + 'deform_npz' omitted 'nelect', and CHGCAR "
+                            f"integrated valence electron count ({chg_nelect:.6f}) is not positive; "
+                            "specify 'nelect' explicitly in the manifest."
+                        )
+                    nelect = chg_nelect
+                else:
+                    ne_val = float(nelect)
+                    if not math.isfinite(ne_val) or ne_val <= 0.0:
+                        raise ValueError(
+                            f"Sample {sid!r}: invalid explicit nelect={nelect!r}; expected finite > 0"
+                        )
+                    if (
+                        math.isfinite(chg_nelect)
+                        and chg_nelect > 1e-3
+                        and abs(ne_val - chg_nelect) > max(0.25, 0.05 * ne_val)
+                    ):
+                        raise ValueError(
+                            f"Sample {sid!r}: explicit nelect={ne_val:.6f} disagrees with CHGCAR "
+                            f"integrated valence electrons ({chg_nelect:.6f})"
+                        )
             else:
                 raise ValueError(
                     f"Sample {sid} specifies 'chgcar' without 'potcar' (needed for hard-PAW SAD)"
@@ -765,14 +791,34 @@ class AsymmetricEPCTrainer:
             raise RuntimeError(
                 f"Sample {sid!r} produced a loss without trainable gradients (check supervision labels and frozen modules)"
             )
+        loss_val = float(loss.detach().item())
+        if not math.isfinite(loss_val):
+            raise RuntimeError(
+                f"Sample {sid!r} produced a non-finite loss ({loss_val}); aborting backward pass."
+            )
         self.optimizer.zero_grad(set_to_none=True)
         loss.backward()
+        for p_name, p in self.model.named_parameters():
+            if p.grad is not None and not bool(torch.isfinite(p.grad).all().item()):
+                self.optimizer.zero_grad(set_to_none=True)
+                raise RuntimeError(
+                    f"Non-finite gradient detected in parameter {p_name!r} on sample {sid!r}; "
+                    "aborting optimizer step before parameter update."
+                )
         if self.cfg.grad_clip > 0.0:
-            torch.nn.utils.clip_grad_norm_(self.model.parameters(), self.cfg.grad_clip)
+            grad_norm = torch.nn.utils.clip_grad_norm_(
+                self.model.parameters(), self.cfg.grad_clip
+            )
+            if not bool(torch.isfinite(grad_norm).all().item()):
+                self.optimizer.zero_grad(set_to_none=True)
+                raise RuntimeError(
+                    f"Non-finite total gradient norm ({float(grad_norm.item())}) on sample {sid!r}; "
+                    "aborting optimizer step."
+                )
         self.optimizer.step()
         self.scheduler.step()
 
-        metrics["loss"] = float(loss.detach().item())
+        metrics["loss"] = loss_val
         return metrics
 
     def evaluate_split(
@@ -858,6 +904,11 @@ class AsymmetricEPCTrainer:
             summary = {k: float(np.mean(v)) for k, v in ep_stats.items()}
             summary["epoch"] = float(ep)
             val_metrics = self.evaluate_validation()
+            for m_key, m_val in (*summary.items(), *val_metrics.items()):
+                if not math.isfinite(float(m_val)):
+                    raise RuntimeError(
+                        f"Non-finite metric {m_key!r}={m_val} at epoch {ep}; refusing checkpoint update."
+                    )
             summary.update(val_metrics)
             history.append(summary)
             if val_metrics:

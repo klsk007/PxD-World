@@ -894,6 +894,131 @@ def test_round4_ase_cache_frozen_eqv3_coord_hessian_and_guards():
     print("[PASS] Round-4 ASE cache, coordinate dF_comp/dR, paired permutation, label shapes, and min-distance verified")
 
 
+def test_round5_cutoff_continuity_nelect_in_place_load_and_guards():
+    """Round-5 audit: last-edge 4.0 A continuity, CHGCAR+deform_npz nelect integral, stripped ref_id cleanup, in-place load reset, DOS integrity, NaN-grad guard, and VASP COMPLETE invalidation."""
+    import contextlib
+    import io
+    import json
+    import sys
+    from unittest.mock import patch
+    from torch import nn
+    from ase.io import write as ase_write
+
+    repo_root = Path(__file__).resolve().parents[1]
+    if str(repo_root / "scripts") not in sys.path:
+        sys.path.insert(0, str(repo_root / "scripts"))
+    from pxd_epc.trainer import load_samples_from_manifest
+    from pxd_epc.vasp_io import write_chgcar
+    from run_hydride_ablation import evaluate_full_benchmark, strip_chgcar_targets
+
+    # 1. Last-edge cutoff boundary continuity (3.999999 A -> 4.000001 A, edges 2 -> 0)
+    torch.manual_seed(20)
+    m_cut = PxDEPCModel().double().eval()
+    e_vals = []
+    for d in (3.999999, 4.000001):
+        at_c = Atoms("H2", positions=[[0, 0, 0], [d, 0, 0]], cell=[12.0] * 3, pbc=True)
+        o_c = m_cut.forward_graph(build_crystal_graph(at_c, dtype=torch.float64), compute_stress=True)
+        e_vals.append(float(o_c["energy"].item()))
+    assert abs(e_vals[0] - e_vals[1]) < 1e-12, f"Cutoff jump: {e_vals[0]} vs {e_vals[1]}"
+
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp)
+        # 2. CHGCAR + deform_npz implicit nelect inferred from CHGCAR integral (9.0 vs 4 atoms for SH3)
+        sh3 = Atoms("SH3", positions=[[0, 0, 0], [1.35, 0, 0], [0, 1.35, 0.1], [0.13, 0.1, 1.3]], cell=[6.0] * 3, pbc=True)
+        write_chgcar(t / "CHGCAR", sh3, np.full((4, 4, 4), 9.0 / sh3.get_volume()))
+        np.savez(t / "rho.npz", deformation_density=np.zeros((4, 4, 4)))
+        mf_imp = t / "imp.json"
+        mf_imp.write_text(json.dumps([dict(id="S", chgcar="CHGCAR", deform_npz="rho.npz", split="val")]), encoding="utf-8")
+        mf_exp = t / "exp.json"
+        mf_exp.write_text(json.dumps([dict(id="S", chgcar="CHGCAR", deform_npz="rho.npz", split="val", nelect=9.0)]), encoding="utf-8")
+        s_imp = load_samples_from_manifest(mf_imp)
+        s_exp = load_samples_from_manifest(mf_exp)
+        assert abs(float(s_imp[0].nelect) - 9.0) < 1e-5
+        m_eval = PxDEPCModel().eval()
+        r_imp = evaluate_full_benchmark(m_eval, s_imp)
+        r_exp = evaluate_full_benchmark(m_eval, s_exp)
+        assert abs(r_imp["E_rho_pct"] / r_exp["E_rho_pct"] - 1.0) < 1e-5
+
+        # 3. Stripping density-only reference frame clears orphaned ref_id in Arm 1/2
+        at_h2 = Atoms("H2", positions=[[0, 0, 0], [1.0, 0, 0]], cell=[6.0] * 3, pbc=True)
+        s_ref = HydrideSample("A_ref", at_h2, deform_density=np.zeros((3, 3, 3), dtype=np.float32), nelect=2.0)
+        s_disp = HydrideSample("A_mode_01", at_h2, forces=np.array([[0.2, 0, 0], [-0.2, 0, 0]], dtype=np.float32), ref_id="A_ref")
+        stripped = strip_chgcar_targets([s_ref, s_disp], keep_dos=False, drop_unsupervised_train=True)
+        assert [s.sample_id for s in stripped] == ["A_mode_01"] and stripped[0].ref_id is None
+
+        # 4. In-place load_epc_checkpoint restores base EqV3 weights when new ckpt omits eqv3_finetuned
+        class _ScalarStub(nn.Module):
+            def __init__(self, train_mode, **kwargs):
+                super().__init__()
+                self.model = nn.Linear(1, 1, bias=False)
+                nn.init.ones_(self.model.weight)
+                self.model.requires_grad_(train_mode != "frozen")
+
+        base_f = t / "base.bin"
+        base_f.write_bytes(b"stub")
+        p_a, p_b, p_c = t / "a.pt", t / "b.pt", t / "c.pt"
+        with patch("pxd_epc.model.EqV3DifferentiableBackbone", _ScalarStub):
+            ma = PxDEPCModel(PxDEPCConfig(backbone_type="eqv3", eqv3_train_mode="top_blocks"), eqv3_checkpoint=base_f)
+            with torch.no_grad():
+                ma.backbone.model.weight.fill_(2.0)
+            ma.save_checkpoint(p_a)
+            PxDEPCModel(PxDEPCConfig(backbone_type="eqv3", eqv3_train_mode="frozen"), eqv3_checkpoint=base_f).save_checkpoint(p_b)
+            mx = PxDEPCModel.from_checkpoint(p_a, eqv3_checkpoint=base_f, config_overrides={"eqv3_train_mode": "frozen"})
+            assert mx.backbone.model.weight.item() == 2.0
+            mx.load_epc_checkpoint(p_b)
+            assert mx.backbone.model.weight.item() == 1.0
+            mx.save_checkpoint(p_c)
+            mc = PxDEPCModel.from_checkpoint(p_c, eqv3_checkpoint=base_f, config_overrides={"eqv3_train_mode": "frozen"})
+            assert mc.backbone.model.weight.item() == 1.0
+
+        # 5. Missing dos_head must be rejected even when unrelated config_overrides={'flow_steps': 2} is supplied
+        p_full = t / "full.pt"
+        PxDEPCModel().save_checkpoint(p_full)
+        st_full = torch.load(p_full, weights_only=True, map_location="cpu")
+        p_no_dos = t / "no_dos.pt"
+        torch.save({k: v for k, v in st_full.items() if k != "dos_head"}, p_no_dos)
+        dos_rejected = False
+        try:
+            PxDEPCModel.from_checkpoint(p_no_dos, config_overrides={"flow_steps": 2})
+        except ValueError:
+            dos_rejected = True
+        assert dos_rejected
+
+        # 6. Non-finite gradient is caught BEFORE optimizer.step(), leaving weights clean and no corrupted file written
+        m_nan = PxDEPCModel()
+        tr_nan = AsymmetricEPCTrainer(
+            m_nan,
+            [HydrideSample("tr", at_h2, energy=-1.0, forces=np.array([[0.2, 0, 0], [-0.2, 0, 0]], dtype=np.float32))],
+            EPCTrainConfig(epochs=1),
+        )
+        m_nan.epc_head.bond_out.weight.register_hook(lambda g: torch.full_like(g, float("nan")))
+        bad_ckpt = t / "poison.pt"
+        nan_caught = False
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                tr_nan.fit(save_path=bad_ckpt)
+        except RuntimeError:
+            nan_caught = True
+        assert nan_caught and not bad_ckpt.exists()
+        assert all(bool(torch.isfinite(p).all().item()) for p in m_nan.parameters())
+
+        # 7. Regenerating VASP suite with new seed invalidates stale COMPLETE & GROUP_COMPLETE markers
+        import generate_hydride_vasp_suite as gen_suite
+
+        suite_dir = t / "suite"
+        pos_ex = suite_dir / "groups" / "H3S_140GPa" / "rattle_chg_01" / "POSCAR"
+        with patch.object(sys, "argv", ["generate_hydride_vasp_suite.py", "--out-dir", str(suite_dir), "--potcar-dir", str(t / "none"), "--seed", "20261211"]), contextlib.redirect_stdout(io.StringIO()):
+            gen_suite.main()
+        (pos_ex.parent / "COMPLETE").touch()
+        (pos_ex.parent.parent / "GROUP_COMPLETE").touch()
+        with patch.object(sys, "argv", ["generate_hydride_vasp_suite.py", "--out-dir", str(suite_dir), "--potcar-dir", str(t / "none"), "--seed", "320"]), contextlib.redirect_stdout(io.StringIO()):
+            gen_suite.main()
+        assert not (pos_ex.parent / "COMPLETE").exists()
+        assert not (pos_ex.parent.parent / "GROUP_COMPLETE").exists()
+
+    print("[PASS] Round-5 cutoff continuity, CHGCAR nelect, stripped ref_id, in-place load reset, DOS integrity, NaN-grad guard & marker invalidation verified")
+
+
 if __name__ == "__main__":
     test_1_screening_unlock_and_wakeup()
     test_2_supercell_extensive_screening_and_derivatives()
@@ -905,4 +1030,5 @@ if __name__ == "__main__":
     test_round3_self_audit_hardening()
     test_skewed_cell_mic_stiffness_and_empty_test_groups_cli()
     test_round4_ase_cache_frozen_eqv3_coord_hessian_and_guards()
-    print("\nALL ROUND-1, ROUND-2, ROUND-3, AND ROUND-4 REGRESSION TESTS PASSED!")
+    test_round5_cutoff_continuity_nelect_in_place_load_and_guards()
+    print("\nALL ROUND-1 THROUGH ROUND-5 REGRESSION TESTS PASSED!")

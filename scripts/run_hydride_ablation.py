@@ -338,8 +338,15 @@ def strip_chgcar_targets(
     keep_dos: bool = True,
     drop_unsupervised_train: bool = False,
 ) -> list[HydrideSample]:
-    """Remove only CHGCAR deformation density targets from training split for single-variable CHGCAR ablation."""
-    stripped = []
+    """Remove only CHGCAR deformation density targets from training split for single-variable CHGCAR ablation.
+
+    When `drop_unsupervised_train=True`, any training frame left without supervised labels after stripping
+    density (and optional DOS) is excluded from optimizer updates, and any `ref_id` pointing to such an
+    excluded density-only reference frame is cleared within the stripped training list (since neither
+    `Delta_F` nor `Delta_rho` paired supervision exists against a mechanical-label-free reference).
+    """
+    stripped: list[HydrideSample] = []
+    dropped_train_ids: set[str] = set()
     for s in samples:
         sc = copy.copy(s)
         if sc.split == "train":
@@ -352,8 +359,14 @@ def strip_chgcar_targets(
                 and sc.stress is None
                 and sc.dos_ef is None
             ):
+                dropped_train_ids.add(sc.sample_id)
                 continue
         stripped.append(sc)
+
+    if dropped_train_ids:
+        for sc in stripped:
+            if sc.ref_id in dropped_train_ids:
+                sc.ref_id = None
     return stripped
 
 
@@ -497,6 +510,7 @@ def main():
         tr1 = AsymmetricEPCTrainer(model=m1, samples=samples_arm1, config=cfg1)
         hist1 = tr1.fit(save_path=ckpt1)
         res1 = _finalize_arm(m1, ckpt1, hist1, t1)
+        res1["active_train_ids"] = list(tr1.train_ids)
         results["1_eqv3_only"] = res1
         (out_dir / "res_arm1.json").write_text(
             json.dumps(res1, indent=2, allow_nan=False), encoding="utf-8"
@@ -535,6 +549,7 @@ def main():
         tr2 = AsymmetricEPCTrainer(model=m2, samples=samples_arm2, config=cfg2)
         hist2 = tr2.fit(save_path=ckpt2)
         res2 = _finalize_arm(m2, ckpt2, hist2, t2)
+        res2["active_train_ids"] = list(tr2.train_ids)
         results["2_epc_no_chgcar"] = res2
         (out_dir / "res_arm2.json").write_text(
             json.dumps(res2, indent=2, allow_nan=False), encoding="utf-8"
@@ -570,6 +585,7 @@ def main():
         tr3 = AsymmetricEPCTrainer(model=m3, samples=samples, config=cfg3)
         hist3 = tr3.fit(save_path=ckpt3)
         res3 = _finalize_arm(m3, ckpt3, hist3, t3)
+        res3["active_train_ids"] = list(tr3.train_ids)
         results["3_pxd_epc_full"] = res3
         (out_dir / "res_arm3.json").write_text(
             json.dumps(res3, indent=2, allow_nan=False), encoding="utf-8"

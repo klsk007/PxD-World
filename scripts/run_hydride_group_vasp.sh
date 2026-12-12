@@ -9,7 +9,41 @@ GROUP_NAME="$2"
 NP="${NP:-16}"
 
 GDIR="${SUITE_DIR}/groups/${GROUP_NAME}"
-[[ ! -e "${GDIR}/GROUP_COMPLETE" ]] || exit 0
+
+is_sub_complete() {
+    local d="$1"
+    [[ -f "${d}/COMPLETE" ]] || return 1
+    local cur_sha
+    cur_sha=$(sha256sum "${d}/POSCAR" | awk '{print $1}')
+    local recorded
+    recorded=$(tr -d '[:space:]' < "${d}/COMPLETE" 2>/dev/null || true)
+    if [[ -n "${recorded}" ]]; then
+        [[ "${recorded}" == "${cur_sha}" ]] || return 1
+    elif [[ -f "${d}/POSCAR_SHA256" ]]; then
+        [[ "$(tr -d '[:space:]' < "${d}/POSCAR_SHA256")" == "${cur_sha}" ]] || return 1
+    fi
+    return 0
+}
+
+mark_sub_complete() {
+    local d="$1"
+    sha256sum "${d}/POSCAR" | awk '{print $1}' > "${d}/COMPLETE"
+}
+
+if [[ -e "${GDIR}/GROUP_COMPLETE" ]]; then
+    all_valid=1
+    for chk_sub in ref mode_01 mode_02 mode_03 rattle_chg_01 rattle_chg_02 rattle_chg_03 \
+                   sscha_force_01 sscha_force_02 sscha_force_03 sscha_force_04 sscha_force_05 sscha_force_06; do
+        if ! is_sub_complete "${GDIR}/${chk_sub}"; then
+            all_valid=0
+            break
+        fi
+    done
+    if [[ "${all_valid}" -eq 1 ]]; then
+        exit 0
+    fi
+    rm -f "${GDIR}/GROUP_COMPLETE"
+fi
 
 source /etc/profile.d/modules.sh
 module load mkl mpi vasp.6.3.2_intel
@@ -44,13 +78,13 @@ PY
 
 # 1. Equilibrium reference
 cd "${GDIR}/ref"
-if [[ ! -e COMPLETE ]]; then
+if ! is_sub_complete "${GDIR}/ref"; then
     mpirun -np "${NP}" vasp_std > vasp.stdout 2> vasp.stderr
     grep -q 'aborting loop because EDIFF is reached' OUTCAR
     grep -q 'General timing and accounting' OUTCAR
     test -s CHGCAR
     clean_and_gzip "${GDIR}/ref"
-    touch COMPLETE
+    mark_sub_complete "${GDIR}/ref"
 fi
 
 dims=$(grep -m 1 'dimension x,y,z NGXF=' "${GDIR}/ref/OUTCAR" | awk '{for(i=1;i<=NF;i++){if($i~/NGXF=/) nx=$(i+1); if($i~/NGYF=/) ny=$(i+1); if($i~/NGZF=/) nz=$(i+1)} print nx, ny, nz}')
@@ -60,7 +94,7 @@ echo "[${GROUP_NAME}] Locked reference FFT grid: NGXF=${nx} NGYF=${ny} NGZF=${nz
 # 2. Matched-grid CHGCAR + DOSCAR perturbations
 for sub in mode_01 mode_02 mode_03 rattle_chg_01 rattle_chg_02 rattle_chg_03; do
     cd "${GDIR}/${sub}"
-    if [[ ! -e COMPLETE ]]; then
+    if ! is_sub_complete "${GDIR}/${sub}"; then
         grep -vE '^NG[XYZ]F\s*=' INCAR > INCAR.tmp
         printf "NGXF = %s\nNGYF = %s\nNGZF = %s\n" "${nx}" "${ny}" "${nz}" >> INCAR.tmp
         mv INCAR.tmp INCAR
@@ -69,19 +103,19 @@ for sub in mode_01 mode_02 mode_03 rattle_chg_01 rattle_chg_02 rattle_chg_03; do
         grep -q 'General timing and accounting' OUTCAR
         test -s CHGCAR
         clean_and_gzip "${GDIR}/${sub}" "${nx}" "${ny}" "${nz}"
-        touch COMPLETE
+        mark_sub_complete "${GDIR}/${sub}"
     fi
 done
 
 # 3. Force/stress-only SSCHA rattles (LCHARG=.FALSE.)
 for sub in sscha_force_01 sscha_force_02 sscha_force_03 sscha_force_04 sscha_force_05 sscha_force_06; do
     cd "${GDIR}/${sub}"
-    if [[ ! -e COMPLETE ]]; then
+    if ! is_sub_complete "${GDIR}/${sub}"; then
         mpirun -np "${NP}" vasp_std > vasp.stdout 2> vasp.stderr
         grep -q 'aborting loop because EDIFF is reached' OUTCAR
         grep -q 'General timing and accounting' OUTCAR
         clean_and_gzip "${GDIR}/${sub}"
-        touch COMPLETE
+        mark_sub_complete "${GDIR}/${sub}"
     fi
 done
 

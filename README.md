@@ -25,7 +25,7 @@ Differentiating $E_{\mathrm{tot}}(\mathbf{R})$ analytically with respect to atom
 
 $$\mathbf{F}_I = -\frac{\partial E_{\mathrm{tot}}}{\partial \mathbf{R}_I} = \mathbf{F}_{\mathrm{base}, I} - \left.\frac{\partial (\Delta E_{\mathrm{epc}} + E_{\mathrm{screen}})}{\partial \mathbf{R}_I}\right|_{\mathbf{c}_\rho} - \sum_{J} \underbrace{\frac{\partial (\Delta E_{\mathrm{epc}} + E_{\mathrm{screen}})}{\partial \mathbf{c}_{\rho, J}}}_{\text{Effective local potential } V_{\mathrm{eff}, J}} \cdot \underbrace{\frac{\partial \mathbf{c}_{\rho, J}(\mathbf{R})}{\partial \mathbf{R}_I}}_{\text{Charge-density phonon response}}$$
 
-### Key Modules (`src/pxd_epc/`, `v0.1.2`)
+### Key Modules (`src/pxd_epc/`, `v0.1.3`)
 
 - **`graph.py` (`DifferentiableCrystalGraph`, `ProbeMesh` & `minimum_image_displacement`)**:
   Autograd-connected periodic neighbor graphs with deterministic edge ordering, exact wrapped-atom Euclidean `ProbeMesh` cutoff search in arbitrary triclinic lattices, and unimodular **LLL-reduced Voronoi minimum-image displacement** (`minimum_image_displacement`) avoiding skewed-cell fractional-rounding errors.
@@ -81,7 +81,7 @@ python tests/test_pxd_epc_physics.py
 python tests/test_codex_review_fixes.py
 ```
 
-Verifies (`14/14` tests):
+Verifies (`15/15` tests):
 - Exact step-0 warm-start identity (`ΔE_epc = 0`, `E_screen = 0`, `F == F_base`, `h_1 == h_0`), from-scratch screening wake-up, frozen `eqv3_finetuned` preservation, and upstream `PxD-Bridge` vs. full `PxD-EPC` checkpoint guards;
 - Supercell-extensive screened electrostatics (`1×` through `65×` supercells and small-cutoff boundary continuity to `< 10⁻¹² eV/cell`), plus full $O(3)$ equivariance ($SO(3)$ rotation, spatial inversion, atom permutation);
 - Analytical vs. central finite-difference forces (`max_err < 1e-7 eV/Å`), Voigt virial stress (`max_err < 1e-7 eV/Å³`), and active-screening 5-pathway force-component parameter & coordinate derivatives (`d(F_comp)/d(theta)` and `d(F_comp)/dR` to `< 1e-8`);

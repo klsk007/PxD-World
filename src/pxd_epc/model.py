@@ -114,6 +114,8 @@ class PxDEPCModel(nn.Module):
         )
         self._config_overrides: dict[str, tuple[Any, Any]] = {}
         self._loaded_eqv3_finetuned_keys: set[str] = set()
+        self._base_eqv3_state: dict[str, torch.Tensor] = {}
+        self._base_potcar_ref_state: dict[str, torch.Tensor] = {}
 
         if self.config.backbone_type == "eqv3":
             if eqv3_checkpoint is None:
@@ -125,6 +127,16 @@ class PxDEPCModel(nn.Module):
                 train_mode=self.config.eqv3_train_mode,
                 unfreeze_top_k=self.config.eqv3_unfreeze_top_k,
             )
+            if hasattr(self.backbone, "model"):
+                self._base_eqv3_state = {
+                    k: v.detach().cpu().clone()
+                    for k, v in self.backbone.model.state_dict().items()
+                }
+            if hasattr(self.backbone, "potcar_ref"):
+                self._base_potcar_ref_state = {
+                    k: v.detach().cpu().clone()
+                    for k, v in self.backbone.potcar_ref.state_dict().items()
+                }
         else:
             self.backbone = StandaloneDualParityBackbone(
                 channels=128, cutoff=self.config.cutoff
@@ -278,6 +290,26 @@ class PxDEPCModel(nn.Module):
                         for k, v in self.backbone.model.state_dict().items()
                         if k in keep_keys or self.config.eqv3_train_mode == "full"
                     }
+        for mod_key in (
+            "bridge",
+            "decoder",
+            "epc_head",
+            "dos_head",
+            "standalone_backbone",
+            "potcar_ref",
+            "eqv3_finetuned",
+        ):
+            mod_sd = payload.get(mod_key)
+            if isinstance(mod_sd, dict):
+                for t_key, t_val in mod_sd.items():
+                    if (
+                        isinstance(t_val, torch.Tensor)
+                        and (t_val.is_floating_point() or t_val.is_complex())
+                        and not bool(torch.isfinite(t_val).all().item())
+                    ):
+                        raise RuntimeError(
+                            f"Refusing to save checkpoint {path}: non-finite tensor '{mod_key}.{t_key}'."
+                        )
         if extra:
             payload.update(extra)
         target = Path(path)
@@ -302,6 +334,7 @@ class PxDEPCModel(nn.Module):
             if req_mod not in state:
                 raise ValueError(f"Checkpoint {path} is missing required '{req_mod}' state_dict.")
         saved_cfg = state.get("config")
+        effective_saved_cfg: dict[str, Any] | None = None
         if isinstance(saved_cfg, dict):
             # Materialize full config with defaults so legacy v0.1.0 checkpoints (which omitted
             # newer fields like `epc_use_latent=True`) are still checked against model semantics!
@@ -358,10 +391,15 @@ class PxDEPCModel(nn.Module):
                 ref.reset_field_injection_parameters()
         self.decoder.load_state_dict(state["decoder"], strict=True)
         self.epc_head.load_state_dict(state["epc_head"], strict=True)
+        saved_had_dos = (
+            bool(effective_saved_cfg.get("enable_dos_head", True))
+            if effective_saved_cfg is not None
+            else True
+        )
         if self.dos_head is not None:
             if "dos_head" in state:
                 self.dos_head.load_state_dict(state["dos_head"], strict=True)
-            elif not allow_config_override:
+            elif saved_had_dos or not allow_config_override:
                 raise ValueError(
                     f"Checkpoint {path} contains no 'dos_head' weights while model has enable_dos_head=True."
                 )
@@ -373,17 +411,24 @@ class PxDEPCModel(nn.Module):
                 )
             self.backbone.load_state_dict(state["standalone_backbone"], strict=True)
         else:
-            if "potcar_ref" in state and hasattr(self.backbone, "potcar_ref"):
-                self.backbone.potcar_ref.load_state_dict(state["potcar_ref"], strict=True)
-            if "eqv3_finetuned" in state and hasattr(self.backbone, "model"):
-                _, unexpected_eq = self.backbone.model.load_state_dict(
-                    state["eqv3_finetuned"], strict=False
-                )
-                if unexpected_eq:
-                    raise ValueError(
-                        f"Unexpected fine-tuned EqV3 parameter keys in {path}: {unexpected_eq[:5]}"
+            if hasattr(self.backbone, "potcar_ref"):
+                if "potcar_ref" in state:
+                    self.backbone.potcar_ref.load_state_dict(state["potcar_ref"], strict=True)
+                elif self._base_potcar_ref_state:
+                    self.backbone.potcar_ref.load_state_dict(self._base_potcar_ref_state, strict=True)
+            if hasattr(self.backbone, "model"):
+                if self._base_eqv3_state:
+                    self.backbone.model.load_state_dict(self._base_eqv3_state, strict=True)
+                self._loaded_eqv3_finetuned_keys.clear()
+                if "eqv3_finetuned" in state:
+                    _, unexpected_eq = self.backbone.model.load_state_dict(
+                        state["eqv3_finetuned"], strict=False
                     )
-                self._loaded_eqv3_finetuned_keys.update(state["eqv3_finetuned"].keys())
+                    if unexpected_eq:
+                        raise ValueError(
+                            f"Unexpected fine-tuned EqV3 parameter keys in {path}: {unexpected_eq[:5]}"
+                        )
+                    self._loaded_eqv3_finetuned_keys.update(state["eqv3_finetuned"].keys())
 
     def forward_graph(
         self,

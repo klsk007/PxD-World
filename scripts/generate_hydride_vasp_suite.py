@@ -24,6 +24,7 @@ Methfessel-Paxton k-point sampling (`ISMEAR = 1`, `SIGMA = 0.20`).
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -324,11 +325,21 @@ def main():
             configs.append((f"sscha_force_{f_i:02d}", at_f, False, split))
 
         group_runs = []
+        group_inputs_changed = False
         for c_name, at_c, want_chg, split in configs:
             c_dir = g_dir / c_name
             c_dir.mkdir(parents=True, exist_ok=True)
-            ase_write(str(c_dir / "POSCAR"), at_c, format="vasp", direct=True, vasp5=True)
-            (c_dir / "INCAR").write_text(make_incar(write_chgcar=want_chg), encoding="ascii")
+            poscar_path = c_dir / "POSCAR"
+            incar_path = c_dir / "INCAR"
+            old_poscar = poscar_path.read_bytes() if poscar_path.is_file() else None
+            ase_write(str(poscar_path), at_c, format="vasp", direct=True, vasp5=True)
+            new_poscar = poscar_path.read_bytes()
+            poscar_sha = hashlib.sha256(new_poscar).hexdigest()
+            incar_path.write_text(make_incar(write_chgcar=want_chg), encoding="ascii")
+            (c_dir / "POSCAR_SHA256").write_text(poscar_sha + "\n", encoding="ascii")
+            if old_poscar is not None and old_poscar != new_poscar:
+                (c_dir / "COMPLETE").unlink(missing_ok=True)
+                group_inputs_changed = True
             if shared_potcar.is_file():
                 target_pot = c_dir / "POTCAR"
                 if target_pot.exists() or target_pot.is_symlink():
@@ -351,9 +362,13 @@ def main():
                 write_chgcar=want_chg,
                 split=split,
                 ref_id=(f"{g_name}_ref" if c_name != "ref" else None),
+                poscar_sha256=poscar_sha,
             )
             group_runs.append(entry)
             suite_meta.append(entry)
+
+        if group_inputs_changed:
+            (g_dir / "GROUP_COMPLETE").unlink(missing_ok=True)
 
         (g_dir / "group_runs.json").write_text(
             json.dumps(group_runs, indent=2), encoding="utf-8"

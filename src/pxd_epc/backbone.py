@@ -261,8 +261,17 @@ class _EquivariantInteractionBlock(nn.Module):
         center, neighbor = edge_index
 
         if edge_index.shape[1] == 0:
-            s_upd = self.scalar_mlp(x[:, :, 0]).unsqueeze(-1)
-            return torch.cat([x[:, :, :1] + s_upd, x[:, :, 1:]], dim=-1)
+            parts = []
+            for ell in range(5):
+                sl = slice(ell * ell, (ell + 1) ** 2)
+                x_l = x[:, :, sl]
+                x_self = self.self_linears[ell](x_l.transpose(1, 2)).transpose(1, 2)
+                if ell == 0:
+                    upd = x_l + self.scalar_mlp(x_self.squeeze(-1)).unsqueeze(-1)
+                else:
+                    upd = x_l + 0.5 * x_self
+                parts.append(upd)
+            return torch.cat(parts, dim=-1)
 
         dist = (vec_cyclic.square().sum(dim=-1) + 1e-24).sqrt()
         env = 0.5 * (1.0 + torch.cos(math.pi * (dist / self.cutoff).clamp(max=1.0)))

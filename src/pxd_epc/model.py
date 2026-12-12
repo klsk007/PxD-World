@@ -121,26 +121,7 @@ class PxDEPCModel(nn.Module):
         self.dos_head = (
             FermiDOSHead(n_shells=3, l_max=6) if self.config.enable_dos_head else None
         )
-        self.wannier_head: Any = None
         self.to(self.dev)
-
-    def attach_wannier_head(
-        self,
-        basis_spec,
-        tb_cutoff: float = 5.8,
-        n_rbf: int = 12,
-        edge_hidden: int = 96,
-    ):
-        """Attach an O(3)-equivariant Wannier Hamiltonian head to this `PxDEPCModel`."""
-        from .wannier_epw import EquivariantWannierHead
-
-        self.wannier_head = EquivariantWannierHead(
-            basis_spec=basis_spec,
-            tb_cutoff=tb_cutoff,
-            n_rbf=n_rbf,
-            edge_hidden=edge_hidden,
-        ).to(self.dev)
-        return self.wannier_head
 
     def load_pxd_bridge_checkpoint(self, ckpt_path: str | Path) -> dict[str, Any]:
         """Warm-start Bridge (and EdenGNN decoder if active) from a PxD-Bridge / Flow checkpoint.
@@ -174,14 +155,6 @@ class PxDEPCModel(nn.Module):
         )
         if self.dos_head is not None:
             payload["dos_head"] = self.dos_head.state_dict()
-        if self.wannier_head is not None:
-            payload["wannier_head"] = self.wannier_head.state_dict()
-            payload["wannier_meta"] = dict(
-                basis_spec=self.wannier_head.basis_spec.to_dict(),
-                tb_cutoff=self.wannier_head.tb_cutoff,
-                n_rbf=self.wannier_head.n_rbf,
-                edge_hidden=self.wannier_head.edge_mlp[0].out_features,
-            )
         if isinstance(self.backbone, StandaloneDualParityBackbone):
             payload["standalone_backbone"] = self.backbone.state_dict()
         else:
@@ -210,17 +183,6 @@ class PxDEPCModel(nn.Module):
         self.epc_head.load_state_dict(state["epc_head"], strict=True)
         if self.dos_head is not None and "dos_head" in state:
             self.dos_head.load_state_dict(state["dos_head"], strict=True)
-        if "wannier_head" in state and "wannier_meta" in state:
-            from .wannier_epw import WannierBasisSpec
-
-            wmeta = state["wannier_meta"]
-            self.attach_wannier_head(
-                basis_spec=WannierBasisSpec.from_dict(wmeta["basis_spec"]),
-                tb_cutoff=float(wmeta.get("tb_cutoff", 5.8)),
-                n_rbf=int(wmeta.get("n_rbf", 12)),
-                edge_hidden=int(wmeta.get("edge_hidden", 96)),
-            )
-            self.wannier_head.load_state_dict(state["wannier_head"], strict=True)
         if (
             isinstance(self.backbone, StandaloneDualParityBackbone)
             and "standalone_backbone" in state
@@ -383,41 +345,6 @@ class PxDEPCModel(nn.Module):
                 out["forces_density_feedback"] = f_tot - f_base - f_epc_direct
 
         return out
-
-    @torch.no_grad()
-    def predict_wannier_hr(
-        self,
-        atoms: Atoms,
-        r_vectors: np.ndarray | None = None,
-        dtype: torch.dtype = torch.float32,
-    ) -> tuple[np.ndarray, np.ndarray, torch.Tensor]:
-        """Predict real-space O(3)-equivariant Wannier Hamiltonian (r_vecs, deg, h_r)."""
-        if self.wannier_head is None:
-            raise RuntimeError("Call `attach_wannier_head(...)` or load a Wannier checkpoint first.")
-        from .wannier_epw import enumerate_lattice_r_vectors
-
-        self.eval()
-        self.wannier_head.eval()
-        if r_vectors is None:
-            r_vecs, deg = enumerate_lattice_r_vectors(
-                atoms.cell.array, cutoff=self.wannier_head.tb_cutoff
-            )
-        else:
-            r_vecs = np.asarray(r_vectors, dtype=np.int64)
-            deg = np.ones(len(r_vecs), dtype=np.float64)
-        graph = build_crystal_graph(
-            atoms, cutoff=self.config.cutoff, device=self.dev, dtype=dtype
-        )
-        res = self.forward_graph(graph, compute_forces=False, compute_stress=False)
-        h_r = self.wannier_head(
-            res["h_1"],
-            res["flow_info"]["s_1"],
-            graph.z,
-            graph.pos,
-            graph.cell,
-            r_vecs,
-        )
-        return r_vecs, deg, h_r
 
     @torch.no_grad()
     def predict_grid_density(

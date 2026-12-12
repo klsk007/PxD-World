@@ -39,8 +39,6 @@ $$\mathbf{F}_I = -\frac{\partial E_{\mathrm{tot}}}{\partial \mathbf{R}_I} = \mat
   Drop-in ASE `Calculator` compatible with **`phonopy`**, **`python-sscha`**, and high-pressure enthalpy relaxation, featuring built-in **Hellmann–Feynman force decomposition** (`decompose_forces=True`) to isolate $\mathbf{F}_{\mathrm{density\_feedback}}$ from frozen-density geometric forces.
 - **`vasp_io.py` & `trainer.py` (`AsymmetricEPCTrainer`)**:
   Native support for high-pressure hard-PAW `POTCAR`s (`H_h`, `La`, `Y_sv`, `Ca_sv`) SAD subtraction, VASP5 `CHGCAR(.gz)` export, `DOSCAR` $N(E_F)$ parsing, and **asymmetric dataset training**—combining thousands of lightweight `(E, F, stress)` AIMD/SSCHA frames with 50–300 paired phonon-displaced `CHGCAR`s ($\mathcal{L}_\rho + \mathcal{L}_{\Delta\rho} + \mathcal{L}_{\Delta F}$).
-- **`wannier_epw.py` (`EquivariantWannierHead` & Pure-GPU `PxD-EPW` Engine, `v0.2.0`)**:
-  Predicts real-space atom-projected Wannier Hamiltonians $H_{mn}(\mathbf{R})$ up to $f$-shells ($\ell \in \{0, 1, 2, 3\}$) in Wannier90's zero-iteration Löwdin symmetric-orthonormalized spherical-harmonic gauge (`num_iter = 0`, zero spread-minimization gauge drift across phonon & SSCHA displacements), with exact conjugate-$\mathbf{R}$ Hermiticity $H(+\mathbf{R}) = H(-\mathbf{R})^\top$, VASP `mlwf.F` `[-0.5, 0.5)` lattice-shift unwrapping (`canonicalize_vasp_hr_to_poscar`), differentiable Bloch `eigh` band/velocity solver, and pure-GPU calculation of Eliashberg $\alpha^2 F(\omega)$, $\lambda$, $\omega_{\log}$, strong-coupling Allen–Dynes $T_c$, and temperature-dependent EPC electrical conductivity $\boldsymbol{\sigma}(T)$ / resistivity $\rho(T)$.
 
 ---
 
@@ -70,33 +68,6 @@ Evaluated across **117 VASP 6.3.2 hard-PAW (`H_h`, `S_h`, `Ca_sv`, `La`; `ENCUT 
 
 ---
 
-## $O(3)$-Equivariant Wannier-EPW Benchmark: Superconducting $T_c$ & EPC Electrical Conductivity (`v0.2.0`)
-
-Built a **63-structure megabar zero-iteration (`num_iter = 0`) Löwdin Wannier90 Hamiltonian + `EIGENVAL` dataset** from our converged VASP 6.6.0 (`VASP2WANNIER90`) `CHGCAR.gz` densities (`45` train / `18` blind displaced test structures; archived in [`benchmarks/hydride_wannier_epw/wannier_epw_results.json`](benchmarks/hydride_wannier_epw/wannier_epw_results.json)):
-
-- **Zero-iteration (`num_iter = 0`) Wannier90 reference fidelity vs. independent 151-point high-symmetry DFT band paths** (`[E_F - 4.0, E_F + 2.5]` eV, zero fitted shifts):
-  - $Im\bar{3}m\text{-}\mathrm{CaH_6}$ (`Ca: s;p;d`, `H: s`, `exclude_bands = 1-8`, `30` WFs): **`5.35–8.24 meV` MAE** (`min_phonon_mode_gauge_corr = 0.9980`);
-  - $Im\bar{3}m\text{-}\mathrm{H_3S}$ (`S: s;p;d`, `H: s`, `24` WFs): **`11.00–12.14 meV` MAE** on $6^3$ grid (`3.54 meV` on $8^3$ grid; `min_phonon_mode_gauge_corr = 0.9988`);
-  - $Fm\bar{3}m\text{-}\mathrm{LaH_{10}}$ (`La: s;p;d;f`, `H: s`, `exclude_bands = 1`, `26` WFs): **`15.23–16.83 meV` MAE** (`min_phonon_mode_gauge_corr = 0.9984`; unwrapping VASP `mlwf.F` `[-0.5, 0.5)` trial-center folding elevates large-amplitude SSCHA rattle gauge correlation from `0.8126` to **`0.9995`**).
-- **`PxD-ERC-Wannier-Hyd81` Blind ML Hamiltonian & Deformation-Potential Accuracy (18 unseen `mode_03` + `rattle_chg_03` crystals)**:
-  - **Phonon / SSCHA Deformation-Potential $\Delta H(\mathbf{R})$ MAE**: **`6.71 meV`** overall (**`6.20 meV`** on $\mathrm{H_3S}$, **`6.98 meV`** on $\mathrm{CaH_6}$, **`6.94 meV`** on $\mathrm{LaH_{10}}$);
-  - **Active-Shell Real-Space $H(\mathbf{R})$ MAE**: **`31.70 meV`** (`19.38 meV` on $\mathrm{LaH_{10}}$, `21.81 meV` on $\mathrm{CaH_6}$, `53.92 meV` on $\mathrm{H_3S}$);
-  - **Held-Out Near-$E_F$ Bloch Band MAE vs. Raw VASP DFT**: **`196.4 meV`** across strong thermal rattles (**`89.6 meV`** on $\mathrm{LaH_{10}}$ blind rattles; **`62.2–86.8 meV`** on $\mathrm{LaH_{10}}$ 151-point high-symmetry DFT paths).
-
-### Pure-GPU `PxD-EPW` Superconductivity & Normal-State EPC Transport (`22×22×22` / `18×18×18` $\mathbf{k}$-Mesh)
-
-| Hydride Phase | Cell Sampling | $\lambda_{\mathrm{epc}}$ | $\omega_{\log}$ (`meV`) | **$T_c^{\mathrm{AD}}(\mu^*=0.10)$ (`K`)** | Exp. / DFT-EPW Ref. $T_c$ | $\sigma_{\mathrm{epc}}(100\ \mathrm{K})$ (`S/m`) | $\sigma_{\mathrm{epc}}(300\ \mathrm{K})$ (`S/m`) | $\rho_{\mathrm{epc}}(300\ \mathrm{K})$ (`μΩ·cm`) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **$\mathrm{CaH_6}$ (`185 GPa`)** | `14`-atom ($\Gamma+H$) | **`1.95` – `2.21`** | **`114.3` – `120.6`** | **`233.7` – `247.9 K`** | `215 K` (exp.) / `220–235 K` | `2.66 × 10⁹` | `1.67 × 10⁸` | **`0.60` – `0.99`** |
-| **$\mathrm{CaH_6}$ (`215 GPa`)** | `14`-atom ($\Gamma+H$) | **`2.13`** | **`116.4`** | **`245.7 K`** | `200–235 K` | — | `7.04 × 10⁷` | **`1.42`** |
-| **$\mathrm{H_3S}$ (`175 GPa`)** | `8`-atom ($\Gamma+H$, harm.) | **`1.79` – `1.88`** | **`65.7` – `73.6`** | **`127.6` – `134.3 K`** | `190–203 K` *(SSCHA anharm.)* | `5.42 × 10⁸` | `3.98 × 10⁷` | **`2.51` – `5.38`** |
-| **$\mathrm{H_3S}$ (`210 GPa`)** | `8`-atom ($\Gamma+H$, harm.) | **`1.18`** | **`79.3`** | **`88.9 K`** | `~170–185 K` *(SSCHA anharm.)* | — | `1.03 × 10⁸` | **`0.97`** |
-| **$\mathrm{LaH_{10}}$ (`195 GPa`)** | `11`-atom (prim. $\Gamma$-only) | `8.63` *(harm. soft)* | `75.0` | `448.2 K` *(prim. $\Gamma$-only)* | `250 K` *(SSCHA full-$\mathbf{q}$)* | `4.20 × 10⁹` | `1.61 × 10⁸` | **`0.57` – `0.62`** |
-
-> **Scope & Physical Notes**: `compute_epw_tc_and_conductivity` evaluates harmonic dynamical matrices and $\partial H/\partial\mathbf{u}$ directly from closed-loop `PxD-EPC` + `EquivariantWannierHead` on GPU (`~30–80 s` per phase). In 2-formula-unit BCC cells ($\mathrm{CaH_6}$), folded $\Gamma+H$ modes already match experimental and full-grid EPW $T_c$ (`233.7 K` vs. `215–235 K`); in 1-formula-unit primitive FCC $\mathrm{LaH_{10}}$, $\mathbf{q}=\Gamma$-only harmonic optical softening (`~20–30 meV` before SSCHA quantum hardening) overweights $1/\omega_\nu^2$ in $\lambda$, and in $\mathrm{H_3S}$ harmonic H-bond softening lowers $\omega_{\log}$ relative to anharmonic SSCHA phonons—passing `supercell=(2, 2, 2)` (or pairing `PxDEPCCalculator` with `python-sscha` anharmonic centroids) unfolds finite-$\mathbf{q}$ zone-boundary phonons directly.
-
----
-
 ## Quick Verification & Usage
 
 ### 1. Run Physics & Equivariance Test Suite
@@ -104,7 +75,6 @@ Built a **63-structure megabar zero-iteration (`num_iter = 0`) Löwdin Wannier90
 ```bash
 pip install -e .
 python tests/test_pxd_epc_physics.py
-python tests/test_wannier_epw.py
 ```
 
 Verifies:
@@ -162,27 +132,12 @@ f_epc_fb = atoms.calc.results["forces_density_feedback"]  # -sum_J (dE/dc_J)(dc_
 deform_rho = atoms.calc.get_deformation_density((64, 64, 64))
 ```
 
-### 5. Pure-GPU `PxD-EPW` Superconducting $T_c$ & EPC Electrical Conductivity $\sigma(T)$
-
-```bash
-pxd-epw POSCAR_CaH6_185GPa \
-  --ckpt checkpoints/PxD-ERC-Wannier-Hyd81.pt \
-  --eqv3 omat24_gradient.pt \
-  --eden-yaml eden-readout.yaml \
-  --fermi 8.8251 \
-  --kmesh 18 18 18 \
-  --temps 100 150 200 250 300 \
-  --hr-out predicted_wannier90_hr.dat \
-  --json-out epw_cah6_185gpa.json
-```
-
 ---
 
 ## Checkpoints & SHA-256
 
 | Checkpoint | Training Set (`Hyd81`) | Size | SHA-256 |
 | :--- | :--- | :---: | :--- |
-| **[`checkpoints/PxD-ERC-Wannier-Hyd81.pt`](checkpoints/PxD-ERC-Wannier-Hyd81.pt)** ([Release `v0.2.0`](https://github.com/klsk007/PxD-EPC/releases/tag/v0.2.0)) | **Unified `PxD-EPC` + $O(3)$-Equivariant Wannier-EPW Head** (`Hyd81` + 63 zero-iteration `H/S/Ca/La` `s,p,d,f` Wannier90 Hamiltonians & `EIGENVAL` spectra) | `29.48 MiB` | `7b127f7f31fdfedc9135aac1da7cceefb8876396b417be5f7c6c697e62012524` |
 | **[`checkpoints/PxD-ERC-Hyd81.pt`](checkpoints/PxD-ERC-Hyd81.pt)** ([Release `v0.1.0`](https://github.com/klsk007/PxD-EPC/releases/tag/v0.1.0)) | **81 megabar VASP hard-PAW structures** (`H3S`, `CaH6`, `LaH10`, 140–225 GPa; 45 paired `CHGCAR+DOSCAR+OUTCAR` + 36 SSCHA force/stress frames) | `28.84 MiB` | `7494d6157fbb6a30b3112aa79ee26e4c3f1214ac931a314765d9b94ef900932d` |
 | Upstream base EqV3 encoder (`omat24_gradient.pt`) | OMat24 (>100M energies/forces/stresses) | `115.7 MiB` | `1c4b9139c1a14094ed724c3addd584ce07afaf0032e1ec77490d2c60ed8b8a2b` |
 

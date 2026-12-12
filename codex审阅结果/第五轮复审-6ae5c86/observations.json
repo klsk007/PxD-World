@@ -1,0 +1,139 @@
+{
+  "environment": {
+    "commit": "6ae5c86219bfb098337c8aabce7b9ed50c2572df",
+    "python": "3.12.3",
+    "torch": "2.12.1+cpu",
+    "e3nn": "0.5.9",
+    "numpy": "2.4.4",
+    "ase": "3.29.0"
+  },
+  "stale_checkpoint": {
+    "rejection": "Sample 'val': invalid forces label (shape=(2, 3), finite=False); expected finite (2, 3)",
+    "checkpoint_unchanged": true,
+    "published_result": false
+  },
+  "sample_checks": {
+    "error": "ValueError",
+    "detail": "Sample 'bad-shapes': invalid forces label (shape=(3,), finite=True); expected finite (2, 3)"
+  },
+  "pairs": {
+    "identity": {
+      "disp_norm_A": 0.0,
+      "k_mode_dft_eV_A2": null,
+      "k_mode_pred_eV_A2": null,
+      "delta_force_mae_meV_A": 0.0
+    },
+    "permuted": {
+      "rejection": "Paired identical-species atom ordering mismatch between sample 'A_100GPa_mode_03' and ref_id='A_100GPa_ref' for Z=1 (diagonal MIC sum d^2=2.000000 A^2 vs optimal assignment 0.000000 A^2)"
+    },
+    "changed_cell_same_cartesian": {
+      "rejection": "Paired lattice mismatch between sample 'A_100GPa_mode_03' and ref_id='A_100GPa_ref' (max |d_cell| = 1.000000 A > 1e-3 A; paired Delta_F and fixed-voxel Delta_rho require matching unit-cell lattice vectors)"
+    }
+  },
+  "selection": {
+    "force": {
+      "without_rho": 1,
+      "with_rho": 1
+    },
+    "joint": {
+      "without_rho": 2,
+      "with_rho": 2
+    }
+  },
+  "derivatives": {
+    "external_dFx_dx": -0.3607192607661264,
+    "step_A": 1e-05,
+    "forces": {
+      "value_eV_A": -0.43351068331925047,
+      "internal_dFx_dx": -0.3607192607661264,
+      "central_difference": -0.3607192597565589
+    },
+    "forces_epc_direct": {
+      "value_eV_A": -0.1791894638594448,
+      "internal_dFx_dx": 0.6593780637391637,
+      "central_difference": 0.6593780635527624
+    },
+    "forces_coeff_feedback": {
+      "value_eV_A": -0.061819930517415564,
+      "internal_dFx_dx": 0.09577333712789679,
+      "central_difference": 0.0957733372285857
+    },
+    "forces_latent_electronic": {
+      "value_eV_A": -1.5265566588595902e-16,
+      "internal_dFx_dx": 4.996003610813204e-16,
+      "central_difference": -2.6020852139652103e-11
+    }
+  },
+  "eqv3_scalar_stub": {
+    "initial": 1.0,
+    "after_loading_frozen": 2.0,
+    "frozen_has_eqv3_finetuned": true,
+    "after_resave_and_restore": 2.0,
+    "cli_requested": {
+      "mode": "frozen",
+      "flow_steps": 4
+    },
+    "cli_got": {
+      "mode": "frozen",
+      "flow_steps": 4,
+      "trainable": false
+    }
+  },
+  "legacy": {
+    "error": "ValueError",
+    "detail": "Checkpoint forward-config mismatch (epc_use_latent: saved=True vs model=False). Use `PxDEPCModel.from_checkpoint(path, ...)` to preserve exact forward semantics, or pass `allow_config_override=True` to override intentionally."
+  },
+  "hyd81_storage_shells": {
+    "archive_sha256": "7494d6157fbb6a30b3112aa79ee26e4c3f1214ac931a314765d9b94ef900932d",
+    "saved_keys": 45,
+    "saved_elements": 4363937,
+    "top_blocks": {
+      "identical_after_load": 45,
+      "keys_resaved": 45,
+      "identical_resaved": 45
+    },
+    "frozen": {
+      "identical_after_load": 45,
+      "keys_resaved": 45,
+      "identical_resaved": 45
+    }
+  },
+  "isolated_atom": {
+    "normal": [
+      [
+        -0.0,
+        -0.0,
+        -0.0
+      ]
+    ],
+    "decomposed": [
+      [
+        -0.0,
+        -0.0,
+        -0.0
+      ]
+    ]
+  },
+  "distances": {
+    "20261211": {
+      "n": 117,
+      "min_A": 0.8737641426336628,
+      "below_078_A": {}
+    },
+    "320": {
+      "n": 117,
+      "min_A": 0.7805000008011287,
+      "below_078_A": {}
+    }
+  },
+  "skew": {
+    "ase_and_enumeration_disp_A": 2.9740880955344955,
+    "ase_and_enumeration_k_eV_A2": 0.1831501831501831,
+    "repo_disp_A": 2.9740880955344955,
+    "repo_k_eV_A2": 0.18315018315018314
+  },
+  "groups": {
+    "--test-groups": "rejected: 2",
+    "--test-groups B_100GPa": "test"
+  }
+}

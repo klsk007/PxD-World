@@ -1,0 +1,72 @@
+{
+  "density": {
+    "integrated_electrons": 8.999999463558199,
+    "implicit": {
+      "nelect": 4.0,
+      "error_pct": 231.92781060934075
+    },
+    "explicit": {
+      "nelect": 9.0,
+      "error_pct": 103.07902693748478
+    },
+    "ratio": 2.25
+  },
+  "references": {
+    "before_strip": "accepted",
+    "1": "Sample 'A_mode_01' references missing ref_id='A_ref'",
+    "2": "Sample 'A_mode_01' references missing ref_id='A_ref'"
+  },
+  "serial": {
+    "load_A": 2.0,
+    "fresh_B": 1.0,
+    "in_place_B_after_A": 2.0,
+    "after_resave": 2.0
+  },
+  "missing": {
+    "dos_head_default": "Checkpoint dos_head.pt contains no 'dos_head' weights while model has enable_dos_head=True.",
+    "dos_head_override": [
+      1.2278958559036255,
+      1.2737873792648315
+    ],
+    "standalone_backbone_default": "Checkpoint standalone_backbone.pt is missing required 'standalone_backbone' weights for backbone_type='standalone'.",
+    "standalone_backbone_override": "Checkpoint standalone_backbone.pt is missing required 'standalone_backbone' weights for backbone_type='standalone'."
+  },
+  "bad_gradient": {
+    "normal": {
+      "loss": 0.39261627197265625,
+      "nonfinite_tensors": {
+        "bridge": 0,
+        "standalone_backbone": 0,
+        "epc_head": 0
+      }
+    },
+    "injected": {
+      "loss": 0.39261627197265625,
+      "nonfinite_tensors": {
+        "bridge": 172,
+        "standalone_backbone": 57,
+        "epc_head": 11
+      }
+    }
+  },
+  "suite": {
+    "20261211": {
+      "split": {
+        "train": 81,
+        "val": 36
+      },
+      "example_sha256": "e1abffecda9900fe63f558ffb17fd8281b794180a57b700405ddd2a02bacca22",
+      "example_complete": false,
+      "group_complete": false
+    },
+    "320": {
+      "split": {
+        "train": 81,
+        "val": 36
+      },
+      "example_sha256": "8a19f752800fa76b75e1f048c3a25beb46a88921a7229b54ece7bd2dc633b6e7",
+      "example_complete": true,
+      "group_complete": true
+    }
+  }
+}

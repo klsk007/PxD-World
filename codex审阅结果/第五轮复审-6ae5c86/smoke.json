@@ -1,0 +1,105 @@
+{
+  "ase": {
+    "fresh": {
+      "F0x_eV_A": 0.24902477860450745,
+      "Sxx_eV_A3": 0.0013834709534421563,
+      "density_diff_from_fresh": 0.0
+    },
+    "before_move": [
+      0.2036898136138916,
+      0.0009430084028281271
+    ],
+    "density_first": {
+      "F0x_eV_A": 0.24902477860450745,
+      "Sxx_eV_A3": 0.0013834709534421563,
+      "density_diff_from_fresh": 0.0
+    },
+    "reset_first": {
+      "F0x_eV_A": 0.24902477860450745,
+      "Sxx_eV_A3": 0.0013834709534421563,
+      "density_diff_from_fresh": 0.0
+    },
+    "forces_first": {
+      "F0x_eV_A": 0.24902477860450745,
+      "Sxx_eV_A3": 0.0013834709534421563,
+      "density_diff_from_fresh": 0.0
+    },
+    "decomposed_density_first": {
+      "F0x_eV_A": 0.24902477860450745,
+      "Sxx_eV_A3": 0.0013834709534421563,
+      "density_diff_from_fresh": 0.0
+    }
+  },
+  "cli": {
+    "train_epoch": 1,
+    "forces_shape": [
+      2,
+      3
+    ],
+    "stress_shape": [
+      6
+    ],
+    "density_shape": [
+      5,
+      5,
+      5
+    ],
+    "density_finite": true,
+    "max_force_sum_error_eV_A": 0.0,
+    "test_null_rejected": "Sample 'test': invalid forces label (shape=(2, 3), finite=False); expected finite (2, 3)"
+  },
+  "active": {
+    "on": {
+      "E_screen_eV": 0.46053384008260956,
+      "external": 7.411477303528293,
+      "forces": {
+        "dFx_dx": 7.411477303528293,
+        "fd": 7.4114772986355595
+      },
+      "forces_epc_direct": {
+        "dFx_dx": 0.29945199616805535,
+        "fd": 0.2994519960775044
+      },
+      "forces_latent_electronic": {
+        "dFx_dx": -9.992007221626409e-16,
+        "fd": 7.216449660063518e-11
+      }
+    },
+    "off": {
+      "E_screen_eV": 0.0,
+      "external": -0.389092502325845,
+      "forces": {
+        "dFx_dx": -0.389092502325845,
+        "fd": -0.3890925018373847
+      },
+      "forces_epc_direct": {
+        "dFx_dx": -1.1769840221070793,
+        "fd": -1.1769840218629062
+      },
+      "forces_latent_electronic": {
+        "dFx_dx": 6.661338147750939e-16,
+        "fd": -1.214306433183765e-12
+      }
+    },
+    "old_positional": {
+      "energy": -0.2952940535895361,
+      "screening": 0.46053384008260956,
+      "got_density": true
+    },
+    "keyword": {
+      "energy": -0.2952940535895361,
+      "screening": 0.46053384008260956,
+      "got_density": true
+    }
+  },
+  "Hyd81": {
+    "nonzero_elements": {
+      "flow_refiner.hartree.q_proj.weight": 0,
+      "flow_refiner.hartree.p_proj.weight": 0,
+      "flow_refiner.phi_to_ctx.weight": 0,
+      "flow_refiner.field_to_1o.weight": 0
+    },
+    "backbone": "eqv3",
+    "decoder": "edengnn"
+  }
+}

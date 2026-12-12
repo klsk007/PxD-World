@@ -1,0 +1,51 @@
+{
+  "partition": {
+    "eval_target_split": "test",
+    "counts": {
+      "train": 2,
+      "val": 2,
+      "test": 2
+    },
+    "train_ids": [
+      "A_100GPa_ref",
+      "A_100GPa_mode_01"
+    ],
+    "val_ids": [
+      "B_110GPa_ref",
+      "B_110GPa_mode_01"
+    ],
+    "test_ids": [
+      "C_120GPa_ref",
+      "C_120GPa_mode_01"
+    ]
+  },
+  "arms": {
+    "0": {
+      "eval_split": "test",
+      "n": 2,
+      "paired": 1,
+      "pretrained": false
+    },
+    "1": {
+      "eval_split": "test",
+      "n": 2,
+      "paired": 1,
+      "epoch": 1,
+      "checkpoint_sha_match": true
+    },
+    "2": {
+      "eval_split": "test",
+      "n": 2,
+      "paired": 1,
+      "epoch": 1,
+      "checkpoint_sha_match": true
+    },
+    "3": {
+      "eval_split": "test",
+      "n": 2,
+      "paired": 1,
+      "epoch": 1,
+      "checkpoint_sha_match": true
+    }
+  }
+}

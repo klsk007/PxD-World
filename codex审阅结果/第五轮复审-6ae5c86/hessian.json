@@ -1,0 +1,61 @@
+{
+  "trimer": {
+    "edges": 16,
+    "E_screen_eV": -0.008080347703396829,
+    "max_asymmetry": 4.440892098500626e-16,
+    "max_translation_sum": 5.551115123125783e-16,
+    "max_component_sum_error": 3.3306690738754696e-16,
+    "max_abs_dF_dR": {
+      "forces": 0.7822386115593828,
+      "forces_base": 0.7349581508240073,
+      "forces_epc_direct": 1.004779176207449,
+      "forces_coeff_feedback": 0.02700158472957807,
+      "forces_screen_feedback": 0.517784140912818,
+      "forces_latent_electronic": 0.03119790021248897
+    },
+    "fd_errors": {
+      "0.0001": {
+        "forces": 1.5984350520970025e-07,
+        "forces_base": 3.127177172768114e-08,
+        "forces_epc_direct": 9.583223126163887e-08,
+        "forces_coeff_feedback": 3.6586804141869322e-09,
+        "forces_screen_feedback": 9.226558267405593e-08,
+        "forces_latent_electronic": 3.476803178692478e-09
+      },
+      "1e-05": {
+        "forces": 1.6242343026107164e-09,
+        "forces_base": 3.0668023676128087e-10,
+        "forces_epc_direct": 9.62008472882303e-10,
+        "forces_coeff_feedback": 3.563670886164161e-11,
+        "forces_screen_feedback": 9.32808053022427e-10,
+        "forces_latent_electronic": 3.1285449925144704e-11
+      }
+    }
+  },
+  "last_edge": {
+    "3.9999": {
+      "edges": 2,
+      "energy": -0.14660700371656277,
+      "energy_base": -0.14660700371656277,
+      "F0x": -8.207320806347543e-07
+    },
+    "3.999999": {
+      "edges": 2,
+      "energy": -0.14660700375759533,
+      "energy_base": -0.14660700375759533,
+      "F0x": -8.207318245297816e-09
+    },
+    "4.000001": {
+      "edges": 0,
+      "energy": -0.25143740945680443,
+      "energy_base": -0.25143740945680443,
+      "F0x": -0.0
+    },
+    "4.0001": {
+      "edges": 0,
+      "energy": -0.25143740945680443,
+      "energy_base": -0.25143740945680443,
+      "F0x": -0.0
+    }
+  }
+}

@@ -14,6 +14,7 @@ from .graph import build_crystal_graph
 from .model import EV_A3_TO_GPA, PxDEPCConfig, PxDEPCModel
 from .trainer import AsymmetricEPCTrainer, EPCTrainConfig, load_samples_from_manifest
 from .vasp_io import compute_sad_from_potcar, write_chgcar
+from .wannier_epw import compute_epw_tc_and_conductivity, write_wannier90_hr
 
 
 def train_main(argv: list[str] | None = None):
@@ -157,5 +158,64 @@ def predict_main(argv: list[str] | None = None):
         f"E_tot={report['energy_eV']:.6f} eV (dE_epc={report['energy_epc_eV']:.6f}, "
         f"E_scr={report['energy_screen_eV']:.6f}) | P={hydrostatic_p_gpa:.2f} GPa | "
         f"k_TF={report['k_tf_invA']:.3f} A^-1",
+        flush=True,
+    )
+
+
+def epw_main(argv: list[str] | None = None):
+    ap = argparse.ArgumentParser(
+        description="Pure-GPU PxD-EPW superconducting T_c, Eliashberg alpha^2F(w), and EPC electrical conductivity sigma(T)"
+    )
+    ap.add_argument("structure", help="Input POSCAR / CIF / VASP structure")
+    ap.add_argument("--ckpt", required=True, help="Trained PxD-ERC-Wannier checkpoint (.pt)")
+    ap.add_argument("--fermi", type=float, required=True, help="Fermi energy E_F in eV")
+    ap.add_argument("--eqv3", default=None, help="EqV3 checkpoint if backbone_type='eqv3'")
+    ap.add_argument("--eden-yaml", default=None, help="eden-readout.yaml if decoder_type='edengnn'")
+    ap.add_argument("--kmesh", nargs=3, type=int, default=[14, 14, 14], metavar=("KX", "KY", "KZ"))
+    ap.add_argument("--supercell", nargs=3, type=int, default=[1, 1, 1], metavar=("SX", "SY", "SZ"))
+    ap.add_argument("--temps", nargs="+", type=float, default=[100.0, 200.0, 300.0])
+    ap.add_argument("--smearing", type=float, default=0.25, help="Fermi-surface Gaussian smearing (eV)")
+    ap.add_argument("--hr-out", default=None, help="Optional path to export predicted wannier90_hr.dat")
+    ap.add_argument("--json-out", default=None, help="Optional JSON output file")
+    ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    args = ap.parse_args(argv)
+
+    raw_state = torch.load(args.ckpt, map_location="cpu", weights_only=True)
+    cfg = PxDEPCConfig(**raw_state["config"])
+    model = PxDEPCModel(
+        config=cfg,
+        eqv3_checkpoint=args.eqv3,
+        eden_yaml_path=args.eden_yaml,
+        device=args.device,
+    )
+    model.load_epc_checkpoint(args.ckpt)
+    if model.wannier_head is None:
+        raise RuntimeError(f"Checkpoint {args.ckpt} does not contain a trained EquivariantWannierHead.")
+
+    atoms = ase_read(args.structure)
+    if args.hr_out:
+        r_v, deg_v, hr_t = model.predict_wannier_hr(atoms)
+        write_wannier90_hr(args.hr_out, r_v, deg_v, hr_t.detach().cpu().numpy())
+
+    report = compute_epw_tc_and_conductivity(
+        model,
+        model.wannier_head,
+        atoms,
+        fermi_eV=args.fermi,
+        k_mesh=tuple(args.kmesh),
+        supercell=tuple(args.supercell),
+        temperatures_K=tuple(args.temps),
+        fs_smearing_eV=args.smearing,
+    )
+    if args.json_out:
+        Path(args.json_out).write_text(json.dumps(report, indent=2), encoding="utf-8")
+
+    tc10 = report["superconductivity"]["mu_star_0.10"]
+    tr_last = report["epc_conductivity_vs_T"][-1]
+    print(
+        f"lambda={tc10['lambda_epc']:.3f} | omega_log={tc10['omega_log_meV']:.1f} meV | "
+        f"T_c(mu*=0.10)={tc10['tc_allen_dynes_K']:.1f} K | "
+        f"sigma({tr_last['temperature_K']:.0f}K)={tr_last['sigma_isotropic_S_m']:.3e} S/m | "
+        f"rho({tr_last['temperature_K']:.0f}K)={tr_last['resistivity_uOhm_cm']:.2f} uOhm*cm",
         flush=True,
     )

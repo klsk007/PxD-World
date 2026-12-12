@@ -562,7 +562,18 @@ class ScreenedEquivariantFlowRefiner(nn.Module):
         )
         return center, neighbor, rbf, env_norm, sh
 
-    def velocity(self, h_t, t_scalar, h_0, s_0, z, pos_def, cell_def, geom_cache):
+    def velocity(
+        self,
+        h_t,
+        t_scalar,
+        h_0,
+        s_0,
+        z,
+        pos_def,
+        cell_def,
+        geom_cache,
+        disable_screening: bool = False,
+    ):
         dtype = h_t.dtype
         scale = self.scale.to(dtype)
         center, neighbor, rbf, env_norm, sh = geom_cache
@@ -574,15 +585,20 @@ class ScreenedEquivariantFlowRefiner(nn.Module):
         ds = s_t - s_0
 
         # Long-range metallic screened electrostatic feedback (Phi_I: 0e, E_I: 1o)
-        elec = self.hartree(h_t, s_t, pos_def, cell_def)
-        phi_scaled = 3.0 * torch.asinh(elec["phi"].unsqueeze(-1) / 3.0)
-        field_scaled = soft_guard(elec["field_cyclic"].unsqueeze(1), limit=10.0)  # (N, 1, 3)
+        if disable_screening:
+            phi_inj = h_t.new_zeros((n_atoms, 64))
+            field_scaled = None
+        else:
+            elec = self.hartree(h_t, s_t, pos_def, cell_def)
+            phi_scaled = 3.0 * torch.asinh(elec["phi"].unsqueeze(-1) / 3.0)
+            phi_inj = self.phi_to_ctx(phi_scaled)
+            field_scaled = soft_guard(elec["field_cyclic"].unsqueeze(1), limit=10.0)  # (N, 1, 3)
 
         node_in = torch.cat(
             [s_t, ds, self.z_embed(z), t_emb.unsqueeze(0).expand(n_atoms, -1)],
             dim=-1,
         )
-        ctx = self.node_mlp(node_in) + self.phi_to_ctx(phi_scaled)
+        ctx = self.node_mlp(node_in) + phi_inj
 
         edge_in = torch.cat([rbf, t_emb.unsqueeze(0).expand(n_edges, -1)], dim=-1)
         radial = self.radial_mlp(edge_in)
@@ -626,7 +642,7 @@ class ScreenedEquivariantFlowRefiner(nn.Module):
             local = project_channels(self.self_val[str(idx)], g_t) + project_channels(
                 self.anchor_val[str(idx)], dg
             )
-            if ell == 1 and p == -1:
+            if ell == 1 and p == -1 and field_scaled is not None:
                 # Inject reciprocal-space screened electric field E_I into polar 1o channel
                 local = local + project_channels(self.field_to_1o, field_scaled)
 
@@ -650,6 +666,7 @@ class ScreenedEquivariantFlowRefiner(nn.Module):
         edge: torch.Tensor,
         vec: torch.Tensor,
         n_steps: int | None = None,
+        disable_screening: bool = False,
     ) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
         steps = self.n_steps if n_steps is None else int(n_steps)
         s_0 = self.std_scalar(h_0, z)
@@ -664,13 +681,29 @@ class ScreenedEquivariantFlowRefiner(nn.Module):
             for k in range(steps):
                 t_k = h_0.new_tensor(k * dt)
                 v1 = self.velocity(
-                    h, t_k, h_0, s_0, z, pos_def, cell_def, geom_cache
+                    h,
+                    t_k,
+                    h_0,
+                    s_0,
+                    z,
+                    pos_def,
+                    cell_def,
+                    geom_cache,
+                    disable_screening=disable_screening,
                 )
                 if self.solver == "heun":
                     h_pred = h + dt * v1
                     t_next = h_0.new_tensor((k + 1) * dt)
                     v2 = self.velocity(
-                        h_pred, t_next, h_0, s_0, z, pos_def, cell_def, geom_cache
+                        h_pred,
+                        t_next,
+                        h_0,
+                        s_0,
+                        z,
+                        pos_def,
+                        cell_def,
+                        geom_cache,
+                        disable_screening=disable_screening,
                     )
                     v_step = 0.5 * (v1 + v2)
                 else:
@@ -679,7 +712,21 @@ class ScreenedEquivariantFlowRefiner(nn.Module):
                 velocities.append(v_step)
 
         s_final = self.std_scalar(h, z)
-        screening_out = self.hartree(h, s_final, pos_def, cell_def)
+        if disable_screening:
+            _, _, k_tf = self.hartree.readout_multipoles(h, s_final)
+            z_q = h.new_zeros(len(z))
+            z_p = h.new_zeros((len(z), 3))
+            screening_out = dict(
+                energy=h.sum() * 0.0,
+                phi=z_q,
+                field_cart=z_p,
+                field_cyclic=z_p,
+                k_tf=k_tf,
+                charges=z_q,
+                dipoles_cart=z_p,
+            )
+        else:
+            screening_out = self.hartree(h, s_final, pos_def, cell_def)
         info = dict(
             h_0=h_0,
             s_0=s_0,
@@ -744,13 +791,21 @@ class ScreenedFlowBridge(nn.Module):
         edge: torch.Tensor,
         vec: torch.Tensor,
         flow_steps: int | None = None,
+        disable_screening: bool = False,
     ) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
         f_nat, f_odd = self.readout(x2, x4, x7, x2_odd, x4_odd, x7_odd)
         geom = self.moments(f_nat, z, edge, vec)
         base_h = self.bridge(f_nat, f_odd, geom, z)
         h_0 = self.branch(base_h, z, edge, vec)
         h_1, info = self.flow_refiner(
-            h_0, z, pos_def, cell_def, edge, vec, n_steps=flow_steps
+            h_0,
+            z,
+            pos_def,
+            cell_def,
+            edge,
+            vec,
+            n_steps=flow_steps,
+            disable_screening=disable_screening,
         )
         return h_1, info
 

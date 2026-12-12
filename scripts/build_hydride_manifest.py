@@ -43,14 +43,27 @@ def main():
             rec["potcar"] = str(g_dir / "POTCAR")
         manifest.append(rec)
 
+    # Ensure no perturbation record carries a dangling ref_id whose reference run failed to complete
+    valid_ids = {rec["id"] for rec in manifest}
+    filtered = []
+    dangling = 0
+    for rec in manifest:
+        if rec["ref_id"] is not None and rec["ref_id"] not in valid_ids:
+            dangling += 1
+            skipped += 1
+            continue
+        filtered.append(rec)
+    manifest = filtered
+
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     n_train = sum(1 for x in manifest if x["split"] == "train")
     n_val = sum(1 for x in manifest if x["split"] == "val")
+    n_test = sum(1 for x in manifest if x["split"] == "test")
     n_chg = sum(1 for x in manifest if "chgcar" in x)
     print(
-        f"Wrote {len(manifest)} completed VASP records (train={n_train}, val={n_val}, "
-        f"with_chgcar={n_chg}, skipped={skipped}) -> {out_path}",
+        f"Wrote {len(manifest)} completed VASP records (train={n_train}, val={n_val}, test={n_test}, "
+        f"with_chgcar={n_chg}, skipped={skipped}, dangling_ref={dangling}) -> {out_path}",
         flush=True,
     )
 

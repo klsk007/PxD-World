@@ -580,6 +580,138 @@ def test_round2_ablation_splits_rng_and_data_precheck():
     print("[PASS] Round-2 Items 1, 2, 3, 4: Group holdout, RNG/frozen-flow isolation, and data prechecks verified")
 
 
+def test_round3_self_audit_hardening():
+    """Round-3 self-audit: calculator cache invalidation, active-screening 5-way dF/dw, counterfactual switch, and I/O guards."""
+    import json
+    from ase.io import write as ase_write
+    from pxd_epc import PxDEPCCalculator
+    from pxd_epc.trainer import load_samples_from_manifest
+    from pxd_epc.vasp_io import read_doscar_fermi_dos
+
+    # 1. Active screening + flow_steps=2 + epc_use_latent=False: all 5 force components match FD w.r.t. q_proj!
+    torch.manual_seed(303)
+    m = PxDEPCModel(PxDEPCConfig(flow_steps=2, epc_use_latent=False)).double().train()
+    ref = m.bridge.flow_refiner
+    with torch.no_grad():
+        ref.hartree.q_proj.weight.normal_(0.0, 0.25)
+        ref.hartree.p_proj.weight.normal_(0.0, 0.25)
+        for p in ref.out_proj.values():
+            p.weight.normal_(0.0, 0.15)
+        m.epc_head.bond_out.weight.normal_(0.0, 0.25)
+
+    atoms = Atoms("SH", positions=[[0.0, 0.0, 0.0], [1.45, 0.25, -0.1]], cell=[4.2, 4.2, 4.2], pbc=True)
+    g = build_crystal_graph(atoms, dtype=torch.float64)
+
+    # Counterfactual disable_screening=True turns off both intermediate field injection & E_screen
+    out_on = m.forward_graph(g, compute_forces=True, decompose_forces=True, disable_screening=False)
+    out_off = m.forward_graph(g, compute_forces=True, decompose_forces=True, disable_screening=True)
+    assert abs(float(out_on["energy_screen"].item())) > 1e-4
+    assert abs(float(out_off["energy_screen"].item())) == 0.0
+    assert float(out_off["forces_screen_feedback"].abs().max().item()) == 0.0
+    assert float((out_on["forces"] - out_off["forces"]).abs().max().item()) > 1e-4
+
+    # Check d(F_component)/d(q_proj.weight[0, 3]) against central finite difference
+    wq = ref.hartree.q_proj.weight
+    j_idx = 3
+    comp_keys = (
+        "forces",
+        "forces_epc_direct",
+        "forces_coeff_feedback",
+        "forces_screen_feedback",
+        "forces_latent_electronic",
+    )
+    ag_q = {}
+    for k in comp_keys:
+        gr = torch.autograd.grad(out_on[k][0, 0], wq, retain_graph=True, allow_unused=True)[0]
+        ag_q[k] = 0.0 if gr is None else float(gr.flatten()[j_idx].item())
+    assert abs(ag_q["forces_latent_electronic"]) < 1e-13
+
+    w0, eps = float(wq.flatten()[j_idx].item()), 1e-6
+    fd_q = {}
+    for sgn in (+1.0, -1.0):
+        with torch.no_grad():
+            wq.view(-1)[j_idx] = w0 + sgn * eps
+        o_s = m.forward_graph(g, compute_forces=True, decompose_forces=True)
+        fd_q[sgn] = {k: float(o_s[k][0, 0].item()) for k in comp_keys}
+    with torch.no_grad():
+        wq.view(-1)[j_idx] = w0
+    for k in comp_keys:
+        fd_val = (fd_q[1.0][k] - fd_q[-1.0][k]) / (2.0 * eps)
+        assert abs(ag_q[k] - fd_val) < 1e-8, f"Active screening d({k})/d(q_proj): ag={ag_q[k]} vs fd={fd_val}"
+
+    # 2. PxDEPCCalculator.get_deformation_density invalidates stale coeff when atoms is mutated
+    m.eval()
+    calc = PxDEPCCalculator(m, dtype=torch.float64)
+    at_mut = atoms.copy()
+    at_mut.calc = calc
+    _ = at_mut.get_potential_energy()
+    rho1 = calc.get_deformation_density((6, 6, 6), atoms=at_mut)
+    at_mut.positions[1, 0] += 0.35
+    rho2 = calc.get_deformation_density((6, 6, 6), atoms=at_mut)
+    rho2_direct = m.predict_grid_density(at_mut, (6, 6, 6), dtype=torch.float64)
+    assert not np.allclose(rho1, rho2)
+    assert np.allclose(rho2, rho2_direct, atol=1e-6)
+
+    # 3. Paired lattice mismatch, all-frozen trainer, bogus bridge ckpt, multi-frame manifest & DOSCAR guards
+    at_bigcell = atoms.copy()
+    at_bigcell.set_cell([5.0, 5.0, 5.0], scale_atoms=False)
+    s_ref = HydrideSample("r0", atoms, forces=np.zeros((2, 3), dtype=np.float32))
+    s_bad_cell = HydrideSample("r1", at_bigcell, forces=np.zeros((2, 3), dtype=np.float32), ref_id="r0")
+    rejected_cell = False
+    try:
+        AsymmetricEPCTrainer(PxDEPCModel(), [s_ref, s_bad_cell], EPCTrainConfig())
+    except ValueError:
+        rejected_cell = True
+    assert rejected_cell
+
+    m_all_frozen = PxDEPCModel()
+    m_all_frozen.requires_grad_(False)
+    rejected_frozen = False
+    try:
+        AsymmetricEPCTrainer(m_all_frozen, [s_ref], EPCTrainConfig())
+    except ValueError:
+        rejected_frozen = True
+    assert rejected_frozen
+
+    with tempfile.TemporaryDirectory() as tmp:
+        tdir = Path(tmp)
+        bogus_pt = tdir / "bogus.pt"
+        torch.save({"unrelated_key": torch.ones(3)}, bogus_pt)
+        rejected_bogus = False
+        try:
+            PxDEPCModel().load_pxd_bridge_checkpoint(bogus_pt)
+        except ValueError:
+            rejected_bogus = True
+        assert rejected_bogus
+
+        # Multi-frame trajectory illegally paired with single-frame dos_ef
+        traj_file = tdir / "traj.extxyz"
+        ase_write(str(traj_file), [atoms, at_mut])
+        mf_bad = tdir / "mf_bad.json"
+        mf_bad.write_text(
+            json.dumps([dict(id="traj", outcar="traj.extxyz", frame=":", dos_ef=1.2)]),
+            encoding="utf-8",
+        )
+        rejected_mf = False
+        try:
+            load_samples_from_manifest(mf_bad)
+        except ValueError:
+            rejected_mf = True
+        assert rejected_mf
+
+        # Truncated DOSCAR guard
+        bad_dos = tdir / "DOSCAR"
+        bad_dos.write_text("h1\nh2\nh3\nh4\nh5\n 10.0 -10.0 100 5.0 1.0\n 0.0 1.0 1.0\n", encoding="ascii")
+        rejected_dos = False
+        try:
+            read_doscar_fermi_dos(bad_dos)
+        except ValueError:
+            rejected_dos = True
+        assert rejected_dos
+
+    print("[PASS] Round-3 self-audit: active-screening 5-way dF/dw, calculator cache refresh, and I/O guards verified")
+
+
 if __name__ == "__main__":
     test_1_screening_unlock_and_wakeup()
     test_2_supercell_extensive_screening_and_derivatives()
@@ -588,4 +720,5 @@ if __name__ == "__main__":
     test_9_10_exact_probemesh_unbiased_sampling_and_cli_guards()
     test_round2_electrostatics_derivatives_and_loading()
     test_round2_ablation_splits_rng_and_data_precheck()
-    print("\nALL ROUND-1 AND ROUND-2 CODEX REVIEW REGRESSION TESTS PASSED!")
+    test_round3_self_audit_hardening()
+    print("\nALL ROUND-1, ROUND-2, AND ROUND-3 SELF-AUDIT REGRESSION TESTS PASSED!")

@@ -175,8 +175,24 @@ def compute_sad_from_potcar(
         )
         return sad, float(nelect)
 
+    seen_z: set[int] = set()
+    for z, _, _ in blocks:
+        if z in seen_z:
+            raise ValueError(
+                f"POTCAR {potcar_path} contains multiple distinct PAW blocks for Z={z} "
+                f"({chemical_symbols[z]}), which cannot be mapped uniquely when atoms are not "
+                "ordered in matching contiguous species blocks."
+            )
+        seen_z.add(z)
+
     splines = {z: sp for z, _, sp in blocks}
     zvals = {z: zv for z, zv, _ in blocks}
+    missing_z = sorted({int(z) for z in nums if int(z) not in zvals})
+    if missing_z:
+        miss_str = ", ".join(f"{chemical_symbols[z]}(Z={z})" for z in missing_z)
+        raise ValueError(
+            f"POTCAR {potcar_path} is missing PAW dataset(s) for structure element(s): {miss_str}"
+        )
     nelect = sum(zvals[int(z)] for z in nums)
     sad = atomic_superposition(atoms.cell.array, frac, nums, shape, splines)
     return sad, float(nelect)
@@ -343,8 +359,15 @@ def read_doscar_fermi_dos(doscar_path: str | Path) -> float:
     if len(lines) < 7:
         raise ValueError(f"Invalid VASP DOSCAR: {doscar_path}")
     header = lines[5].split()
+    if len(header) < 4:
+        raise ValueError(f"Malformed DOSCAR header line in {doscar_path}: {lines[5]!r}")
     nedos = int(header[2])
     e_fermi = float(header[3])
+    if nedos <= 0 or len(lines) < 6 + nedos:
+        raise ValueError(
+            f"Truncated VASP DOSCAR {doscar_path}: expected {nedos} DOS rows after line 6, "
+            f"found {max(0, len(lines) - 6)}"
+        )
 
     energies, total_dos = [], []
     for line in lines[6 : 6 + nedos]:
@@ -358,4 +381,9 @@ def read_doscar_fermi_dos(doscar_path: str | Path) -> float:
 
     e_arr = np.asarray(energies, dtype=np.float64)
     d_arr = np.asarray(total_dos, dtype=np.float64)
+    if e_fermi < e_arr[0] - 1e-4 or e_fermi > e_arr[-1] + 1e-4:
+        raise ValueError(
+            f"Fermi energy {e_fermi:.4f} eV lies outside DOSCAR energy window "
+            f"[{e_arr[0]:.4f}, {e_arr[-1]:.4f}] eV in {doscar_path}"
+        )
     return float(np.interp(e_fermi, e_arr, d_arr))

@@ -42,8 +42,8 @@ def train_main(argv: list[str] | None = None):
     ap.add_argument(
         "--eqv3-mode",
         choices=["frozen", "top_blocks", "full"],
-        default="frozen",
-        help="EqV3 backbone fine-tuning scope",
+        default=None,
+        help="EqV3 backbone fine-tuning scope (defaults to 'frozen' for new runs, or saved config on --resume-ckpt)",
     )
     ap.add_argument("--flow-steps", type=int, default=2)
     ap.add_argument("--epochs", type=int, default=30)
@@ -58,23 +58,25 @@ def train_main(argv: list[str] | None = None):
         raise ValueError("Specify at most one of --pxd-weights (upstream Bridge warm-start) or --resume-ckpt (full PxD-EPC checkpoint).")
 
     if args.resume_ckpt:
+        overrides = {"eqv3_train_mode": args.eqv3_mode} if args.eqv3_mode is not None else None
         model = PxDEPCModel.from_checkpoint(
             args.resume_ckpt,
             eqv3_checkpoint=args.eqv3,
             eden_yaml_path=args.eden_yaml,
             reinit_dead_screening=args.reinit_dead_screening,
+            config_overrides=overrides,
             device=args.device,
         )
         print(
             f"Resumed full PxD-EPC checkpoint {args.resume_ckpt} "
-            f"(reinit_dead_screening={args.reinit_dead_screening})",
+            f"(reinit_dead_screening={args.reinit_dead_screening}, eqv3_mode={model.config.eqv3_train_mode})",
             flush=True,
         )
     else:
         cfg = PxDEPCConfig(
             flow_steps=args.flow_steps,
             backbone_type="eqv3" if args.eqv3 else "standalone",
-            eqv3_train_mode=args.eqv3_mode,
+            eqv3_train_mode=args.eqv3_mode or "frozen",
             decoder_type="edengnn" if args.eden_yaml else "native",
         )
         model = PxDEPCModel(

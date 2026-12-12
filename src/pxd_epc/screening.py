@@ -47,6 +47,10 @@ class ScreenedHartreeLayer(nn.Module):
         init_k_tf: float = 1.25,
     ):
         super().__init__()
+        if smearing < 0.0:
+            raise ValueError(f"smearing must be >= 0, got {smearing}")
+        if init_k_tf <= 0.0:
+            raise ValueError(f"init_k_tf must be > 0, got {init_k_tf}")
         self.scalar_dim = scalar_dim
         self.vector_channels = vector_channels
         self.g_cutoff = float(g_cutoff)
@@ -242,6 +246,14 @@ class ScreenedHartreeLayer(nn.Module):
         cell_def: torch.Tensor,
     ) -> dict[str, torch.Tensor]:
         """Compute screened energy E_screen, site potential Phi_I (0e), and field E_I (1o)."""
+        n_sites = pos_def.shape[0]
+        if q.shape != (n_sites,) or p_cart.shape != (n_sites, 3):
+            raise ValueError(
+                f"Shape mismatch in solve_electrostatics: pos_def={tuple(pos_def.shape)}, "
+                f"q={tuple(q.shape)}, p_cart={tuple(p_cart.shape)}"
+            )
+        if cell_def.shape != (3, 3):
+            raise ValueError(f"Expected cell_def shape (3, 3), got {tuple(cell_def.shape)}")
         if self.g_cutoff <= 0.0:
             zero_e = (q.sum() + p_cart.sum() + k_tf) * 0.0
             return dict(

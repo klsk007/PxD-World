@@ -51,14 +51,27 @@ def find_periodic_neighbors(
     cell = np.asarray(cell, dtype=np.float64)
 
     try:
-        from vesin import NeighborList
+        if np.linalg.det(cell) > 0.0:
+            from vesin import NeighborList
 
-        indices, shifts = NeighborList(cutoff=float(cutoff), full_list=True).compute(
-            points=positions, box=cell, periodic=True, quantities="PS"
-        )
-        edge_index = np.asarray(indices.T, dtype=np.int64).copy()
-        cell_shifts = np.asarray(shifts, dtype=np.int64).copy()
-        return edge_index, cell_shifts
+            indices, shifts = NeighborList(cutoff=float(cutoff), full_list=True).compute(
+                points=positions, box=cell, periodic=True, quantities="PS"
+            )
+            centers = np.asarray(indices[:, 0], dtype=np.int64)
+            neighbors = np.asarray(indices[:, 1], dtype=np.int64)
+            orig_shifts = np.asarray(shifts, dtype=np.int64)
+            order = np.lexsort(
+                (
+                    orig_shifts[:, 2],
+                    orig_shifts[:, 1],
+                    orig_shifts[:, 0],
+                    neighbors,
+                    centers,
+                )
+            )
+            edge_index = np.vstack([centers[order], neighbors[order]]).astype(np.int64)
+            cell_shifts = orig_shifts[order].astype(np.int64)
+            return edge_index, cell_shifts
     except ImportError:
         pass
 

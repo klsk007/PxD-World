@@ -188,7 +188,18 @@ class PxDEPCModel(nn.Module):
                 f"Checkpoint {ckpt_path} contains PxD-EPC ScreenedHartreeLayer weights rather than "
                 "upstream PxD-Bridge weights; load it via `PxDEPCModel.from_checkpoint` or `load_epc_checkpoint`."
             )
+        if not isinstance(bridge_sd, dict) or not bridge_sd:
+            raise ValueError(f"Checkpoint {ckpt_path} does not contain valid PxD-Bridge state_dict tensors.")
         missing_b, unexpected_b = self.bridge.load_state_dict(bridge_sd, strict=False)
+        if unexpected_b:
+            raise ValueError(
+                f"Unexpected keys when loading PxD-Bridge checkpoint {ckpt_path}: {unexpected_b[:5]}"
+            )
+        core_missing = [k for k in missing_b if not k.startswith("flow_refiner.")]
+        if core_missing:
+            raise ValueError(
+                f"Checkpoint {ckpt_path} is missing core DualParityBridge parameters: {core_missing[:5]}"
+            )
         self.bridge.sync_flow_buffers()
 
         loaded_decoder = False
@@ -331,8 +342,13 @@ class PxDEPCModel(nn.Module):
                 ref.reset_field_injection_parameters()
         self.decoder.load_state_dict(state["decoder"], strict=True)
         self.epc_head.load_state_dict(state["epc_head"], strict=True)
-        if self.dos_head is not None and "dos_head" in state:
-            self.dos_head.load_state_dict(state["dos_head"], strict=True)
+        if self.dos_head is not None:
+            if "dos_head" in state:
+                self.dos_head.load_state_dict(state["dos_head"], strict=True)
+            elif not allow_config_override:
+                raise ValueError(
+                    f"Checkpoint {path} contains no 'dos_head' weights while model has enable_dos_head=True."
+                )
         if (
             isinstance(self.backbone, StandaloneDualParityBackbone)
             and "standalone_backbone" in state
@@ -342,7 +358,13 @@ class PxDEPCModel(nn.Module):
             if "potcar_ref" in state and hasattr(self.backbone, "potcar_ref"):
                 self.backbone.potcar_ref.load_state_dict(state["potcar_ref"], strict=True)
             if "eqv3_finetuned" in state and hasattr(self.backbone, "model"):
-                self.backbone.model.load_state_dict(state["eqv3_finetuned"], strict=False)
+                _, unexpected_eq = self.backbone.model.load_state_dict(
+                    state["eqv3_finetuned"], strict=False
+                )
+                if unexpected_eq:
+                    raise ValueError(
+                        f"Unexpected fine-tuned EqV3 parameter keys in {path}: {unexpected_eq[:5]}"
+                    )
 
     def forward_graph(
         self,
@@ -351,6 +373,7 @@ class PxDEPCModel(nn.Module):
         compute_stress: bool = False,
         decompose_forces: bool = False,
         flow_steps: int | None = None,
+        disable_screening: bool = False,
         probe_tuple: tuple[torch.Tensor, torch.Tensor, torch.Tensor, int] | None = None,
     ) -> dict[str, torch.Tensor]:
         """Run closed-loop forward + conservative force/stress autograd on a crystal graph."""
@@ -389,6 +412,7 @@ class PxDEPCModel(nn.Module):
                 graph.edge_index,
                 cyclic_vec,
                 flow_steps=flow_steps,
+                disable_screening=disable_screening,
             )
             coeff = self.decoder.coefficients(
                 h_1, graph.z, pos_def, graph.edge_index, cyclic_vec
@@ -466,22 +490,28 @@ class PxDEPCModel(nn.Module):
                 #     is strictly 0 whenever dE_tot / dc_rho == 0 (no hidden-state leakage).
                 #   - F_electronic_joint == F_tot - F_base - F_epc_direct
                 #     is the total joint electronic response across coeff, screening, and latents.
-                gb = torch.autograd.grad(
-                    e_base,
-                    pos,
-                    retain_graph=True,
-                    create_graph=self.training,
-                    allow_unused=True,
-                )[0]
-                f_base = -gb if gb is not None else torch.zeros_like(pos)
+                if e_base.requires_grad:
+                    gb = torch.autograd.grad(
+                        e_base,
+                        pos,
+                        retain_graph=True,
+                        create_graph=self.training,
+                        allow_unused=True,
+                    )[0]
+                    f_base = -gb if gb is not None else torch.zeros_like(pos)
+                else:
+                    f_base = torch.zeros_like(pos)
 
-                dE_dc = torch.autograd.grad(
-                    e_tot,
-                    coeff,
-                    retain_graph=True,
-                    create_graph=self.training,
-                    allow_unused=True,
-                )[0]
+                if e_tot.requires_grad and coeff.requires_grad:
+                    dE_dc = torch.autograd.grad(
+                        e_tot,
+                        coeff,
+                        retain_graph=True,
+                        create_graph=self.training,
+                        allow_unused=True,
+                    )[0]
+                else:
+                    dE_dc = None
                 if dE_dc is not None:
                     gc = torch.autograd.grad(
                         coeff,
@@ -496,22 +526,29 @@ class PxDEPCModel(nn.Module):
                     f_coeff_fb = torch.zeros_like(pos)
 
                 scr_vars = [
-                    screen_info["charges"],
-                    screen_info["dipoles_cart"],
-                    screen_info["k_tf"],
+                    v
+                    for v in (
+                        screen_info["charges"],
+                        screen_info["dipoles_cart"],
+                        screen_info["k_tf"],
+                    )
+                    if v.requires_grad
                 ]
-                dE_dscr = torch.autograd.grad(
-                    e_screen,
-                    scr_vars,
-                    retain_graph=True,
-                    create_graph=self.training,
-                    allow_unused=True,
-                )
-                scr_active = [
-                    (v, g if self.training else g.detach())
-                    for v, g in zip(scr_vars, dE_dscr)
-                    if g is not None
-                ]
+                if not disable_screening and e_screen.requires_grad and scr_vars:
+                    dE_dscr = torch.autograd.grad(
+                        e_screen,
+                        scr_vars,
+                        retain_graph=True,
+                        create_graph=self.training,
+                        allow_unused=True,
+                    )
+                    scr_active = [
+                        (v, g if self.training else g.detach())
+                        for v, g in zip(scr_vars, dE_dscr)
+                        if g is not None
+                    ]
+                else:
+                    scr_active = []
                 if scr_active:
                     gs = torch.autograd.grad(
                         [x[0] for x in scr_active],
@@ -543,13 +580,16 @@ class PxDEPCModel(nn.Module):
                     edge=graph.edge_index,
                     vec_cyclic=cyclic_vec_exp,
                 )
-                e_scr_explicit = self.bridge.flow_refiner.hartree.solve_electrostatics(
-                    q=screen_info["charges"],
-                    p_cart=screen_info["dipoles_cart"],
-                    k_tf=screen_info["k_tf"],
-                    pos_def=pos_exp_def,
-                    cell_def=cell_exp_def,
-                )["energy"]
+                if disable_screening:
+                    e_scr_explicit = e_epc_explicit * 0.0
+                else:
+                    e_scr_explicit = self.bridge.flow_refiner.hartree.solve_electrostatics(
+                        q=screen_info["charges"],
+                        p_cart=screen_info["dipoles_cart"],
+                        k_tf=screen_info["k_tf"],
+                        pos_def=pos_exp_def,
+                        cell_def=cell_exp_def,
+                    )["energy"]
                 g_explicit = torch.autograd.grad(
                     e_epc_explicit + e_scr_explicit,
                     pos_explicit,
@@ -713,9 +753,14 @@ class PxDEPCCalculator(Calculator):
                 out["forces_electronic_joint"].detach().cpu().numpy()
             )
 
-    def get_deformation_density(self, grid_shape: tuple[int, int, int]) -> np.ndarray:
-        if self.atoms is None:
-            raise RuntimeError("Attach atoms and run a calculation first")
+    def get_deformation_density(
+        self, grid_shape: tuple[int, int, int], atoms: Atoms | None = None
+    ) -> np.ndarray:
+        target_atoms = atoms if atoms is not None else self.atoms
+        if target_atoms is None:
+            raise RuntimeError("Attach atoms (or pass `atoms=...`) before requesting deformation density")
+        if self.check_state(target_atoms) or "coeff" not in self.results:
+            self.calculate(target_atoms, properties=["energy"])
         coeff = self.results.get("coeff")
         return self.model.predict_grid_density(
             self.atoms, grid_shape=grid_shape, coeff=coeff, dtype=self.dtype

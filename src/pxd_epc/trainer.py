@@ -124,6 +124,13 @@ def validate_samples_dataset(samples: list[HydrideSample]) -> None:
                 f"({s.atoms.get_chemical_formula()}, Z={s.atoms.numbers.tolist()}) cannot pair with "
                 f"ref_id={s.ref_id!r} ({rs.atoms.get_chemical_formula()}, Z={rs.atoms.numbers.tolist()})"
             )
+        if not np.allclose(s.atoms.cell.array, rs.atoms.cell.array, atol=1e-3):
+            max_dc = float(np.max(np.abs(s.atoms.cell.array - rs.atoms.cell.array)))
+            raise ValueError(
+                f"Paired lattice mismatch between sample {s.sample_id!r} and ref_id={s.ref_id!r} "
+                f"(max |d_cell| = {max_dc:.6f} A > 1e-3 A; paired Delta_F and fixed-voxel Delta_rho "
+                "require matching unit-cell lattice vectors)"
+            )
         if (
             s.deform_density is not None
             and rs.deform_density is not None
@@ -223,6 +230,10 @@ def load_samples_from_manifest(manifest_path: str | Path) -> list[HydrideSample]
             frames = read_vasp_trajectory_frames(
                 tpath, index=frame_idx, force_consistent_energy=force_consistent
             )
+            if not frames:
+                raise ValueError(
+                    f"Sample {sid!r}: zero trajectory frames parsed from {tpath} (frame={frame_idx!r})"
+                )
             if len(frames) == 1:
                 fr = frames[0]
                 atoms = fr["atoms"]
@@ -233,6 +244,16 @@ def load_samples_from_manifest(manifest_path: str | Path) -> list[HydrideSample]
                 if stress is None:
                     stress = fr["stress"]
             else:
+                single_only_keys = [
+                    k
+                    for k in ("chgcar", "deform_npz", "doscar", "dos_ef", "structure", "energy", "forces", "stress")
+                    if item.get(k) is not None
+                ]
+                if single_only_keys:
+                    raise ValueError(
+                        f"Sample {sid!r}: multi-frame trajectory ({len(frames)} frames) cannot attach "
+                        f"single-structure field(s) {single_only_keys}"
+                    )
                 for f_i, fr in enumerate(frames):
                     samples.append(
                         HydrideSample(
@@ -241,6 +262,8 @@ def load_samples_from_manifest(manifest_path: str | Path) -> list[HydrideSample]
                             energy=fr["energy"],
                             forces=fr["forces"],
                             stress=fr["stress"],
+                            nelect=float(item["nelect"]) if item.get("nelect") is not None else float(len(fr["atoms"])),
+                            ref_id=ref_id,
                             split=split,
                         )
                     )
@@ -469,18 +492,22 @@ class AsymmetricEPCTrainer:
                 ):
                     self.anchors.append((p, p.detach().clone()))
 
-        param_groups = [
+        raw_groups = [
             dict(params=[p for p in self.model.bridge.parameters() if p.requires_grad], lr=self.cfg.bridge_lr),
             dict(params=[p for p in self.model.decoder.parameters() if p.requires_grad], lr=self.cfg.decoder_lr),
             dict(params=[p for p in self.model.epc_head.parameters() if p.requires_grad], lr=self.cfg.epc_lr),
         ]
         if self.model.dos_head is not None:
-            param_groups.append(
+            raw_groups.append(
                 dict(params=[p for p in self.model.dos_head.parameters() if p.requires_grad], lr=self.cfg.epc_lr)
             )
         bb_params = [p for p in self.model.backbone.parameters() if p.requires_grad]
         if bb_params:
-            param_groups.append(dict(params=bb_params, lr=self.cfg.backbone_lr))
+            raw_groups.append(dict(params=bb_params, lr=self.cfg.backbone_lr))
+
+        param_groups = [g for g in raw_groups if g["params"]]
+        if not param_groups:
+            raise ValueError("AsymmetricEPCTrainer requires at least one trainable parameter (all requires_grad=False)")
 
         self.optimizer = torch.optim.AdamW(param_groups, weight_decay=0.0)
         total_steps = max(1, self.cfg.epochs * len(self.train_ids))
@@ -626,7 +653,9 @@ class AsymmetricEPCTrainer:
             d_tgt = torch.tensor(raw.dos_ef, dtype=self.dtype, device=self.dev)
             l_dos = F.smooth_l1_loss(out["dos_ef"] / n_atoms, d_tgt / n_atoms, beta=0.05)
             loss = loss + self.cfg.dos_weight * l_dos
-            metrics["dos_mae"] = float((out["dos_ef"].detach() - d_tgt).abs().item())
+            d_abs = float((out["dos_ef"].detach() - d_tgt).abs().item())
+            metrics["dos_mae"] = d_abs
+            metrics["dos_mae_per_atom"] = d_abs / n_atoms
 
         # Exact same-parameter bidirectional paired supervision (live gradients through BOTH endpoints!)
         if ref_out is not None and ref_raw is not None:
@@ -664,6 +693,10 @@ class AsymmetricEPCTrainer:
 
     def step_sample(self, sid: str) -> dict[str, float]:
         loss, metrics = self.compute_sample_loss(sid)
+        if not loss.requires_grad:
+            raise RuntimeError(
+                f"Sample {sid!r} produced a loss without trainable gradients (check supervision labels and frozen modules)"
+            )
         self.optimizer.zero_grad(set_to_none=True)
         loss.backward()
         if self.cfg.grad_clip > 0.0:
@@ -720,6 +753,10 @@ class AsymmetricEPCTrainer:
                 err = (out["probe_density"].detach() - rho_tgt).abs().mean().item()
                 agg.setdefault(f"{prefix}_density_pct", []).append(
                     100.0 * raw.volume * err / nelect
+                )
+            if raw.dos_ef is not None and "dos_ef" in out:
+                agg.setdefault(f"{prefix}_dos_mae_per_atom", []).append(
+                    abs(float(out["dos_ef"].detach().item()) - raw.dos_ef) / n_atoms
                 )
 
         return {k: float(np.mean(v)) for k, v in agg.items()}
@@ -795,6 +832,10 @@ class AsymmetricEPCTrainer:
             else:
                 score = summary.get("loss", float("inf"))
 
+            if not math.isfinite(score):
+                raise RuntimeError(
+                    f"Non-finite checkpoint selection score at epoch {ep}: score={score}"
+                )
             if save_path is not None and score <= best_score:
                 best_score = score
                 self.model.save_checkpoint(save_path, extra=dict(epoch=ep, metrics=summary))

@@ -22,7 +22,12 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from .graph import DifferentiableCrystalGraph, ProbeMesh, build_crystal_graph
+from .graph import (
+    DifferentiableCrystalGraph,
+    ProbeMesh,
+    build_crystal_graph,
+    minimum_image_displacement,
+)
 from .model import PxDEPCModel
 from .vasp_io import (
     compute_sad_from_potcar,
@@ -75,9 +80,10 @@ def assert_structures_compatible(
             f"Sample {sample_id!r}: lattice mismatch between mechanical and CHGCAR structures "
             f"(max |d_cell| = {max_dc:.6f} A > {cell_atol} A)"
         )
-    dfrac = atoms_a.get_scaled_positions(wrap=False) - atoms_b.get_scaled_positions(wrap=False)
-    dfrac = dfrac - np.rint(dfrac)
-    dcart = np.linalg.norm(dfrac @ atoms_a.cell.array, axis=1)
+    u_mic = minimum_image_displacement(
+        atoms_a.positions, atoms_b.positions, atoms_a.cell.array
+    )
+    dcart = np.linalg.norm(u_mic, axis=1)
     max_dr = float(np.max(dcart)) if dcart.size else 0.0
     if max_dr > pos_atol:
         raise ValueError(

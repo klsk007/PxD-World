@@ -36,6 +36,92 @@ def validate_periodic_atoms(atoms: Atoms) -> Atoms:
     return atoms
 
 
+def _lll_reduce_basis_3d(
+    cell: np.ndarray, delta: float = 0.75, max_iter: int = 64
+) -> np.ndarray:
+    """Unimodular LLL lattice basis reduction on 3x3 row-vector lattice `cell` preserving Z^3."""
+    b = np.asarray(cell, dtype=np.float64).copy()
+    if b.shape != (3, 3) or abs(float(np.linalg.det(b))) < 1e-12:
+        raise ValueError("Cell must be an invertible 3x3 lattice matrix")
+
+    def gram_schmidt(mat: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        b_star = np.zeros_like(mat)
+        mu = np.zeros((3, 3), dtype=np.float64)
+        norm_sq = np.zeros(3, dtype=np.float64)
+        for i in range(3):
+            v = mat[i].copy()
+            for j in range(i):
+                denom = max(norm_sq[j], 1e-30)
+                mu[i, j] = float(np.dot(mat[i], b_star[j])) / denom
+                v = v - mu[i, j] * b_star[j]
+            b_star[i] = v
+            norm_sq[i] = float(np.dot(v, v))
+        return b_star, mu, norm_sq
+
+    k = 1
+    it = 0
+    _, mu, norm_sq = gram_schmidt(b)
+    while k < 3 and it < max_iter:
+        it += 1
+        for j in range(k - 1, -1, -1):
+            if abs(mu[k, j]) > 0.5:
+                q = float(np.rint(mu[k, j]))
+                b[k] = b[k] - q * b[j]
+                _, mu, norm_sq = gram_schmidt(b)
+        if norm_sq[k] >= (delta - mu[k, k - 1] ** 2) * norm_sq[k - 1]:
+            k += 1
+        else:
+            b[[k, k - 1]] = b[[k - 1, k]]
+            _, mu, norm_sq = gram_schmidt(b)
+            k = max(k - 1, 1)
+    return b
+
+
+def minimum_image_displacement(
+    pos_a: np.ndarray, pos_b: np.ndarray, cell: np.ndarray
+) -> np.ndarray:
+    """Exact Euclidean minimum-image displacement `u = pos_a - pos_b - n* @ cell` in skewed triclinic cells.
+
+    Avoids the skewed-cell failure of fractional rounding `(df - rint(df)) @ cell` (which wraps to
+    the skewed parallelepiped `[-0.5, 0.5)^3` instead of the Voronoi Wigner-Seitz cell and can flip
+    displacement directions and secant stiffness signs). Uses unimodular LLL lattice reduction
+    followed by an exact dual-basis Cauchy-Schwarz integer bounding-box search over `Z^3`.
+    """
+    pa = np.asarray(pos_a, dtype=np.float64)
+    pb = np.asarray(pos_b, dtype=np.float64)
+    single = pa.ndim == 1
+    if single:
+        pa = pa[None, :]
+        pb = pb[None, :]
+    if pa.shape != pb.shape or pa.ndim != 2 or pa.shape[1] != 3:
+        raise ValueError(
+            f"Expected matching (N, 3) position arrays, got {pa.shape} and {pb.shape}"
+        )
+    if pa.shape[0] == 0:
+        return np.empty((0, 3), dtype=np.float64)
+
+    a_red = _lll_reduce_basis_3d(cell)
+    inv_red = np.linalg.inv(a_red)
+    df_red = (pa - pb) @ inv_red
+    d0 = (df_red - np.rint(df_red)) @ a_red  # (N, 3)
+
+    r_max = float(np.max(np.linalg.norm(d0, axis=1)))
+    if r_max < 1e-15:
+        return d0[0] if single else d0
+
+    col_norms = np.linalg.norm(inv_red, axis=0)
+    ext = np.maximum(1, np.ceil(2.0 * r_max * col_norms + 1e-9).astype(int))
+    shifts = np.array(
+        list(product(*(range(-int(n), int(n) + 1) for n in ext))), dtype=np.float64
+    )  # (M, 3)
+    lat_vecs = shifts @ a_red  # (M, 3)
+    cands = d0[:, None, :] - lat_vecs[None, :, :]  # (N, M, 3)
+    dist_sq = np.einsum("nmk,nmk->nm", cands, cands)
+    best_idx = np.argmin(dist_sq, axis=1)
+    out = cands[np.arange(pa.shape[0]), best_idx]
+    return out[0] if single else out
+
+
 def find_periodic_neighbors(
     positions: np.ndarray, cell: np.ndarray, cutoff: float = 4.0
 ) -> tuple[np.ndarray, np.ndarray]:

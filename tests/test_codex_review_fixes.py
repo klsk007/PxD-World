@@ -712,6 +712,94 @@ def test_round3_self_audit_hardening():
     print("[PASS] Round-3 self-audit: active-screening 5-way dF/dw, calculator cache refresh, and I/O guards verified")
 
 
+def test_skewed_cell_mic_stiffness_and_empty_test_groups_cli():
+    """Verify exact Voronoi MIC stiffness in skewed triclinic cells and reject empty --test-groups CLI flags."""
+    import json
+    import os
+    import subprocess
+    import sys
+    from ase.geometry import find_mic
+    from ase.io import write as ase_write
+    from pxd_epc import minimum_image_displacement
+
+    repo_root = Path(__file__).resolve().parents[1]
+    if str(repo_root / "scripts") not in sys.path:
+        sys.path.insert(0, str(repo_root / "scripts"))
+    from run_hydride_ablation import evaluate_full_benchmark
+
+    # 1. Skewed cell where fractional rounding (df - rint(df)) @ cell flips displacement sign
+    #    and turns true +0.183 eV/A^2 restoring stiffness into negative (~ -0.172 eV/A^2)!
+    skew_cell = np.array([[3.0, 0.0, 0.0], [2.4, 1.8, 0.0], [0.0, 0.0, 3.0]], dtype=np.float64)
+    u_true_atom0 = np.array([1.1, -0.6, 0.0], dtype=np.float64)  # ||u|| = 1.253 A < 1.300 A (strict Voronoi MIC!)
+    eq_pos = np.array([[0.2, 0.3, 0.5], [1.6, 1.1, 1.5]], dtype=np.float64)
+    disp_pos = eq_pos.copy()
+    disp_pos[0] += u_true_atom0 + 3.0 * skew_cell[0] - 2.0 * skew_cell[1]  # also shifted by integer lattice vectors
+
+    u_got = minimum_image_displacement(disp_pos, eq_pos, skew_cell)
+    assert np.allclose(u_got[0], u_true_atom0, atol=1e-12), f"Got {u_got[0]} != {u_true_atom0}"
+    assert np.allclose(u_got[1], 0.0, atol=1e-12)
+
+    # Also cross-check extreme 10:1 sheared triclinic cell against ASE find_mic
+    extreme_cell = np.array([[2.1, 0.0, 0.0], [19.5, 0.65, 0.0], [-7.3, 4.1, 1.8]], dtype=np.float64)
+    rng = np.random.default_rng(202612)
+    raw_vecs = rng.normal(0.0, 2.5, size=(32, 3))
+    u_lll = minimum_image_displacement(raw_vecs, np.zeros_like(raw_vecs), extreme_cell)
+    u_ase, d_ase = find_mic(raw_vecs, extreme_cell, pbc=True)
+    assert np.allclose(np.linalg.norm(u_lll, axis=1), d_ase, atol=1e-12)
+
+    # End-to-end evaluate_full_benchmark secant stiffness sign check (+0.183 eV/A^2)
+    at_ref = Atoms("H2", positions=eq_pos, cell=skew_cell, pbc=True)
+    at_disp = Atoms("H2", positions=disp_pos, cell=skew_cell, pbc=True)
+    at_disp.wrap()
+    u_full = np.array([u_true_atom0, [0.0, 0.0, 0.0]], dtype=np.float64)
+    k_target = 0.183  # eV / A^2
+    df_restoring = (-k_target * u_full).astype(np.float32)
+    s_eq = HydrideSample("Skew_100GPa_ref", at_ref, forces=np.zeros((2, 3), dtype=np.float32), split="train")
+    s_md = HydrideSample("Skew_100GPa_mode_03", at_disp, forces=df_restoring, split="val", ref_id="Skew_100GPa_ref")
+    ev = evaluate_full_benchmark(PxDEPCModel(), [s_eq, s_md], eval_split="val")
+    k_dft_got = ev["optical_mode_decomposition"][0]["k_mode_dft_eV_A2"]
+    assert abs(k_dft_got - 0.183) < 1e-6, f"Expected +0.183 eV/A^2, got {k_dft_got}"
+
+    # 2. --test-groups (and --val-groups) without group names or with empty string MUST fail, never silently evaluate on val!
+    with tempfile.TemporaryDirectory() as tmp:
+        tdir = Path(tmp)
+        f0 = tdir / "f0.extxyz"
+        ase_write(str(f0), at_ref)
+        mf = tdir / "manifest.json"
+        mf.write_text(
+            json.dumps([
+                dict(id="A_100GPa_ref", split="train", structure="f0.extxyz", energy=-1.0),
+                dict(id="B_110GPa_ref", split="val", structure="f0.extxyz", energy=-1.0),
+            ]),
+            encoding="utf-8",
+        )
+        env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1")
+        env["PYTHONPATH"] = os.pathsep.join([str(repo_root / "src"), env.get("PYTHONPATH", "")])
+        for bad_args in (
+            ["--test-groups"],
+            ["--val-groups"],
+            ["--test-groups", ""],
+            ["--val-groups", "   "],
+        ):
+            cmd = [
+                sys.executable,
+                str(repo_root / "scripts" / "run_hydride_ablation.py"),
+                "--manifest",
+                str(mf),
+                "--out-dir",
+                str(tdir / "out"),
+                "--arms",
+                "0",
+                "--device",
+                "cpu",
+                *bad_args,
+            ]
+            proc = subprocess.run(cmd, env=env, capture_output=True, encoding="utf-8")
+            assert proc.returncode != 0, f"Expected failure for {bad_args}, but got exit_code=0!"
+
+    print(f"[PASS] Exact Voronoi MIC stiffness (k_dft=+{k_dft_got:.3f} eV/A^2) & empty --test-groups CLI rejection verified")
+
+
 if __name__ == "__main__":
     test_1_screening_unlock_and_wakeup()
     test_2_supercell_extensive_screening_and_derivatives()
@@ -721,4 +809,5 @@ if __name__ == "__main__":
     test_round2_electrostatics_derivatives_and_loading()
     test_round2_ablation_splits_rng_and_data_precheck()
     test_round3_self_audit_hardening()
-    print("\nALL ROUND-1, ROUND-2, AND ROUND-3 SELF-AUDIT REGRESSION TESTS PASSED!")
+    test_skewed_cell_mic_stiffness_and_empty_test_groups_cli()
+    print("\nALL ROUND-1, ROUND-2, AND ROUND-3 REGRESSION TESTS PASSED!")

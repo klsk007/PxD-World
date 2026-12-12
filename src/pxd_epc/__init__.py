@@ -13,7 +13,11 @@ __version__ = "0.1.0"
 
 from .epc_functional import EPCFunctionalHead, FermiDOSHead
 from .flow_epc import NativeMultipoleDecoder, ScreenedFlowBridge
-from .graph import DifferentiableCrystalGraph, build_crystal_graph
+from .graph import (
+    DifferentiableCrystalGraph,
+    build_crystal_graph,
+    minimum_image_displacement,
+)
 from .model import PxDEPCCalculator, PxDEPCConfig, PxDEPCModel
 from .screening import ScreenedHartreeLayer
 
@@ -21,6 +25,7 @@ __all__ = [
     "__version__",
     "DifferentiableCrystalGraph",
     "build_crystal_graph",
+    "minimum_image_displacement",
     "ScreenedHartreeLayer",
     "ScreenedFlowBridge",
     "NativeMultipoleDecoder",

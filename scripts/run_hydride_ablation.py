@@ -18,7 +18,12 @@ import time
 import numpy as np
 import torch
 
-from pxd_epc import PxDEPCConfig, PxDEPCModel, build_crystal_graph
+from pxd_epc import (
+    PxDEPCConfig,
+    PxDEPCModel,
+    build_crystal_graph,
+    minimum_image_displacement,
+)
 from pxd_epc.model import EV_A3_TO_GPA
 from pxd_epc.trainer import (
     AsymmetricEPCTrainer,
@@ -42,22 +47,29 @@ def _sample_group_name(sample_id: str) -> str:
 
 def apply_group_holdout(
     samples: list[HydrideSample],
-    val_groups: set[str],
+    val_groups: set[str] | None = None,
     test_groups: set[str] | None = None,
     repartition_all: bool = False,
 ) -> list[HydrideSample]:
     """Assign whole `(material_pressure)` groups to `val` / `test` safely.
 
     Safety guarantees:
-      1. Every requested group name in `val_groups` and `test_groups` MUST exist in `samples`.
-      2. `val_groups` and `test_groups` must be disjoint.
-      3. Existing `test` groups in the manifest can never be implicitly downgraded to `train` or `val`
+      1. At least one non-empty group must be requested across `val_groups` / `test_groups`.
+      2. Every requested group name in `val_groups` and `test_groups` MUST exist in `samples`.
+      3. `val_groups` and `test_groups` must be disjoint.
+      4. Existing `test` groups in the manifest can never be implicitly downgraded to `train` or `val`
          unless `repartition_all=True` is explicitly requested with a non-empty `test_groups`.
-      4. When `repartition_all=False` (the default), unspecified groups keep their manifest split
+      5. When `repartition_all=False` (the default), unspecified groups keep their manifest split
          instead of collapsing existing `val` or `test` splits into `train`.
     """
     val_groups = set(val_groups or set())
     test_groups = set(test_groups or set())
+    if not val_groups and not test_groups:
+        raise ValueError(
+            "apply_group_holdout requires at least one group name in `val_groups` or `test_groups`."
+        )
+    if any(not str(g).strip() for g in (val_groups | test_groups)):
+        raise ValueError("Group names in `val_groups` / `test_groups` must be non-empty strings.")
     overlap = val_groups & test_groups
     if overlap:
         raise ValueError(f"val_groups and test_groups overlap: {sorted(overlap)}")
@@ -204,12 +216,12 @@ def evaluate_full_benchmark(
                     f_jnt = out["forces_electronic_joint"].detach().cpu().numpy()
                     f_dir = out["forces_epc_direct"].detach().cpu().numpy()
 
-                    # Minimum-image displacement vector u = R - R_ref for finite-amplitude secant mode stiffness.
-                    # Undefined when ||u|| == 0 (identical geometry), which is skipped and counted explicitly.
+                    # Exact Voronoi Wigner-Seitz minimum-image displacement vector u = MIC(R - R_ref)
+                    # for finite-amplitude secant mode stiffness in arbitrary skewed triclinic cells.
                     ref_at = rc["atoms"]
-                    dfrac = s.atoms.get_scaled_positions(wrap=False) - ref_at.get_scaled_positions(wrap=False)
-                    dfrac -= np.rint(dfrac)
-                    u_vec = dfrac @ s.atoms.cell.array
+                    u_vec = minimum_image_displacement(
+                        s.atoms.positions, ref_at.positions, s.atoms.cell.array
+                    )
                     u_norm = float(np.linalg.norm(u_vec))
                     if u_norm > 1e-6:
                         u_hat = u_vec / u_norm
@@ -351,8 +363,8 @@ def main():
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--select-metric", default="force", choices=["force", "joint", "loss"], help="Uniform primary checkpoint selection metric across arms")
     ap.add_argument("--pure-coeff", action="store_true", help="Disable latent s_1/dh shortcut in EPCFunctionalHead")
-    ap.add_argument("--val-groups", nargs="*", default=None, help="Optional whole-group validation holdout (e.g. H3S_210GPa CaH6_215GPa)")
-    ap.add_argument("--test-groups", nargs="*", default=None, help="Optional whole-group blind test holdout")
+    ap.add_argument("--val-groups", nargs="+", default=None, help="Optional whole-group validation holdout (requires >=1 group, e.g. H3S_210GPa)")
+    ap.add_argument("--test-groups", nargs="+", default=None, help="Optional whole-group blind test holdout (requires >=1 group, e.g. LaH10_225GPa)")
     ap.add_argument("--repartition-all", action="store_true", help="Reassign all unspecified groups to 'train' when applying --val-groups/--test-groups")
     ap.add_argument(
         "--arms",
@@ -368,16 +380,28 @@ def main():
             f"Invalid --arms={args.arms!r}; specify a non-empty subset of {sorted(valid_arms)}."
         )
 
+    val_grp_set: set[str] | None = None
+    if args.val_groups is not None:
+        if not args.val_groups or any(not str(g).strip() for g in args.val_groups):
+            raise ValueError("--val-groups requires at least one non-empty group name.")
+        val_grp_set = {str(g).strip() for g in args.val_groups}
+
+    test_grp_set: set[str] | None = None
+    if args.test_groups is not None:
+        if not args.test_groups or any(not str(g).strip() for g in args.test_groups):
+            raise ValueError("--test-groups requires at least one non-empty group name.")
+        test_grp_set = {str(g).strip() for g in args.test_groups}
+
     t0 = time.perf_counter()
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     print(f"Loading hydride superconductor dataset from {args.manifest}...", flush=True)
     samples = load_samples_from_manifest(args.manifest)
-    if args.val_groups or args.test_groups:
+    if val_grp_set is not None or test_grp_set is not None:
         samples = apply_group_holdout(
             samples,
-            val_groups=set(args.val_groups or []),
-            test_groups=set(args.test_groups or []),
+            val_groups=val_grp_set,
+            test_groups=test_grp_set,
             repartition_all=args.repartition_all,
         )
     validate_samples_dataset(samples)
@@ -386,6 +410,10 @@ def main():
     test_ids = [s.sample_id for s in samples if s.split == "test"]
     if not train_ids:
         raise ValueError("Partition contains zero 'train' structures.")
+    if test_grp_set is not None and not test_ids:
+        raise ValueError("--test-groups was requested, but zero 'test' structures were selected.")
+    if val_grp_set is not None and not val_ids:
+        raise ValueError("--val-groups was requested, but zero 'val' structures were selected.")
     eval_target_split = "test" if test_ids else ("val" if val_ids else "train")
     print(
         f"Loaded {len(samples)} VASP structures "

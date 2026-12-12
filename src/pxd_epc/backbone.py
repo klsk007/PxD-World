@@ -72,7 +72,13 @@ class EqV3DifferentiableBackbone(nn.Module):
 
         self.a2g = calc.a2g
         self.normalizers = getattr(trainer, "normalizers", {}) or {}
+        for norm_mod in self.normalizers.values():
+            if hasattr(norm_mod, "to"):
+                norm_mod.to(self.dev)
         self.elementrefs = getattr(trainer, "elementrefs", {}) or {}
+        for ref_mod in self.elementrefs.values():
+            if hasattr(ref_mod, "to"):
+                ref_mod.to(self.dev)
         self.model = trainer._unwrapped_model.to(self.dev)
         # Outer PxDEPCModel differentiates total coupled energy E_tot = E_EqV3 + dE_epc + E_screen
         self.model.regress_forces = False
@@ -162,11 +168,20 @@ class EqV3DifferentiableBackbone(nn.Module):
                     e_raw = pred["energy"] if isinstance(pred, dict) else pred
                     if "energy" in self.normalizers:
                         e_raw = self.normalizers["energy"].denorm(e_raw)
+                    e_val = e_raw.reshape(()).to(pos_def.dtype)
                     if "energy" in self.elementrefs:
-                        e_ref = self.elementrefs["energy"](batch)
-                        e_raw = e_raw + e_ref.to(device=e_raw.device, dtype=e_raw.dtype)
-                    e_shift = self.potcar_ref(z).sum().to(e_raw.dtype)
-                    e_base = e_raw.reshape(()).to(pos_def.dtype) + e_shift.to(pos_def.dtype)
+                        ref_mod = self.elementrefs["energy"]
+                        if hasattr(ref_mod, "element_references"):
+                            tbl = ref_mod.element_references.to(
+                                device=pos_def.device, dtype=pos_def.dtype
+                            )
+                            e_val = e_val + tbl[z.long()].sum()
+                        else:
+                            e_val = ref_mod(e_raw.reshape(1, 1), batch).reshape(()).to(
+                                pos_def.dtype
+                            )
+                    e_shift = self.potcar_ref(z).sum().to(pos_def.dtype)
+                    e_base = e_val + e_shift
                 outputs.append(
                     tuple(states[depth].to(pos_def.dtype) for depth, _ in layers)
                 )

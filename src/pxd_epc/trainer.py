@@ -626,9 +626,22 @@ class AsymmetricEPCTrainer:
                 flush=True,
             )
 
-            score = val_metrics.get(
-                "val_force_mae", summary.get("loss", float("inf"))
-            ) + 0.1 * val_metrics.get("val_density_pct", 0.0)
+            has_train_rho = (
+                self.cfg.density_weight > 0.0 or self.cfg.delta_density_weight > 0.0
+            ) and any(
+                self.prepared[sid].mesh is not None for sid in self.train_ids
+            )
+            if "val_force_mae" in val_metrics:
+                # Balance meV/A force MAE with density % error only when density supervision is active
+                score = 1000.0 * val_metrics["val_force_mae"] + (
+                    4.0 * val_metrics.get("val_density_pct", 0.0)
+                    if has_train_rho
+                    else 0.0
+                )
+            elif has_train_rho and "val_density_pct" in val_metrics:
+                score = val_metrics["val_density_pct"]
+            else:
+                score = summary.get("loss", float("inf"))
             if save_path is not None and score <= best_score:
                 best_score = score
                 self.model.save_checkpoint(save_path, extra=dict(epoch=ep, metrics=summary))

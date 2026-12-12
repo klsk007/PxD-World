@@ -5,14 +5,17 @@ Builds 9 megabar pressure-phase groups across three canonical electron-phonon su
   2. Im-3m CaH6  (14-atom sodalite cell)  at a = 3.62, 3.52, 3.44 A (~150, 185, 215 GPa)
   3. Fm-3m LaH10 (11-atom primitive FCC)  at a = 5.18, 5.08, 4.99 A (~165, 195, 225 GPa)
 
-For each pressure group, generates:
-  - `ref/`: High-symmetry equilibrium reference (`LCHARG=.TRUE.`, `LORBIT=10`, `NEDOS=2001`)
-  - `mode_01..03/`: Systematic optical Kohn-anomaly / covalent H-bond softening mode scans
-    (`LCHARG=.TRUE.`, FFT grid `NGXF/NGYF/NGZF` locked to `ref/` at runtime)
-  - `rattle_chg_01..03/`: Multi-mode quantum-nuclear-scale random phonon displacements
-    (`LCHARG=.TRUE.`, locked FFT grid)
-  - `sscha_force_01..06/`: Larger-amplitude multi-mode SSCHA rattle configurations
-    (`LCHARG=.FALSE.`, lightweight force/stress/energy-only frames)
+For each pressure group (labeled by nominal target pressure from preset lattice constants;
+actual DFT hydrostatic pressure should be read from the converged `ref/OUTCAR`), generates:
+  - `ref/`: High-symmetry equilibrium reference (`Im-3m` #229 for H3S/CaH6; `Fm-3m` #225 for LaH10)
+  - `mode_01..03/`: Deterministic H-sublattice symmetry-breaking displacement amplitude scans
+    (`0.025, 0.055, 0.085 A`; unrelaxed spglib space groups: centrosymmetric `R-3m` #166 for H3S,
+    `P4/mmm` #123 for CaH6, and `P-1` #2 for LaH10; `LCHARG=.TRUE.`, locked FFT grid)
+  - `rattle_chg_01..03/`: Element-scaled zero-drift Gaussian random perturbations (`sigma_H : sigma_heavy = 1 : 0.28`)
+    with `CHGCAR` (`LCHARG=.TRUE.`, locked FFT grid)
+  - `sscha_force_01..06/`: Larger-amplitude element-scaled zero-drift Gaussian random perturbations
+    (legacy directory prefix `sscha_force_*`; note these are synthetic Gaussian random displacements
+    rather than covariance samples from a converged `python-sscha` ensemble; `LCHARG=.FALSE.`)
 
 Uses consistent hard PAW PBE pseudopotentials (`H_h`, `S_h`, `Ca_sv`, `La`) and dense metallic
 Methfessel-Paxton k-point sampling (`ISMEAR = 1`, `SIGMA = 0.20`).
@@ -37,8 +40,13 @@ POTCAR_MAP = {
 }
 
 
-def build_h3s_im3m(a: float) -> tuple[Atoms, np.ndarray]:
-    """8-atom conventional BCC Im-3m H3S (S2H6) + R3m optical H-bond off-centering eigenvector."""
+def build_h3s_im3m(a: float, polar_r3m: bool = False) -> tuple[Atoms, np.ndarray]:
+    """8-atom conventional BCC Im-3m H3S (S2H6) + H-bond off-centering displacement pattern.
+
+    By default (`polar_r3m=False`), the two BCC-related H triplets displace antiparallel,
+    yielding centrosymmetric `R-3m` (No. 166) under zero-drift static displacement. Setting
+    `polar_r3m=True` displaces both BCC H triplets co-directionally to break inversion (`R3m`, No. 160).
+    """
     cell = np.eye(3) * a
     # Order species contiguously: S (2), H (6)
     s_frac = [
@@ -59,19 +67,19 @@ def build_h3s_im3m(a: float) -> tuple[Atoms, np.ndarray]:
         cell=cell,
         pbc=True,
     )
-    # R3m covalent S-H-S bond-asymmetry optical mode (unit max-atom displacement norm)
+    sgn = 1.0 if polar_r3m else -1.0
     mode = np.zeros((8, 3), dtype=np.float64)
     mode[2] = [1.0, 0.0, 0.0]
     mode[3] = [0.0, 1.0, 0.0]
     mode[4] = [0.0, 0.0, 1.0]
-    mode[5] = [-1.0, 0.0, 0.0]
-    mode[6] = [0.0, -1.0, 0.0]
-    mode[7] = [0.0, 0.0, -1.0]
+    mode[5] = [sgn * 1.0, 0.0, 0.0]
+    mode[6] = [0.0, sgn * 1.0, 0.0]
+    mode[7] = [0.0, 0.0, sgn * 1.0]
     return atoms, mode
 
 
 def build_cah6_im3m(a: float) -> tuple[Atoms, np.ndarray]:
-    """14-atom conventional BCC Im-3m CaH6 sodalite clathrate + H4-ring breathing/Jahn-Teller mode."""
+    """14-atom conventional BCC Im-3m CaH6 sodalite clathrate + P4/mmm (No. 123) H-cage distortion pattern."""
     cell = np.eye(3) * a
     ca_frac = [
         [0.0, 0.0, 0.0],
@@ -115,7 +123,7 @@ def build_cah6_im3m(a: float) -> tuple[Atoms, np.ndarray]:
 
 
 def build_lah10_fm3m_prim(a_conv: float) -> tuple[Atoms, np.ndarray]:
-    """11-atom primitive FCC Fm-3m LaH10 H32 clathrate + C2/m optical H-cage distortion mode."""
+    """11-atom primitive FCC Fm-3m LaH10 H32 clathrate + P-1 (No. 2) low-symmetry H-cage distortion pattern."""
     prim_cell = 0.5 * a_conv * np.array(
         [[0.0, 1.0, 1.0], [1.0, 0.0, 1.0], [1.0, 1.0, 0.0]], dtype=np.float64
     )
@@ -301,10 +309,19 @@ def main():
                     target_pot.unlink()
                 target_pot.symlink_to("../POTCAR")
 
+            if c_name == "ref":
+                p_src = "equilibrium_reference"
+            elif c_name.startswith("mode_"):
+                p_src = "manual_symmetry_displacement_scan"
+            else:
+                p_src = "element_scaled_gaussian_random"
+            nom_p = int("".join(ch for ch in g_name.split("_")[1] if ch.isdigit()))
             entry = dict(
                 id=f"{g_name}_{c_name}",
                 group=g_name,
                 sub=c_name,
+                nominal_target_pressure_GPa=nom_p,
+                perturbation_source=p_src,
                 write_chgcar=want_chg,
                 split=split,
                 ref_id=(f"{g_name}_ref" if c_name != "ref" else None),

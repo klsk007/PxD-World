@@ -287,9 +287,17 @@ def write_chgcar(
 
 
 def read_vasp_trajectory_frames(
-    path: str | Path, index: str = ":"
+    path: str | Path,
+    index: str = ":",
+    force_consistent_energy: bool = True,
 ) -> list[dict[str, object]]:
-    """Parse VASP OUTCAR or vasprun.xml into dicts with (atoms, energy, forces, stress)."""
+    """Parse VASP OUTCAR or vasprun.xml into dicts with (atoms, energy, free_energy, energy_sigma0, forces, stress).
+
+    Under metallic smearing (e.g. Methfessel-Paxton `ISMEAR=1, SIGMA=0.20`), Hellmann-Feynman
+    forces are the exact analytical derivative of the electronic free energy (`TOTEN`,
+    `force_consistent=True`) rather than the `sigma -> 0` extrapolated energy. Both columns
+    are preserved, and `energy` defaults to `free_energy` when `force_consistent_energy=True`.
+    """
     frames = ase_read(str(path), index=index)
     if isinstance(frames, Atoms):
         frames = [frames]
@@ -297,10 +305,26 @@ def read_vasp_trajectory_frames(
     parsed = []
     for atoms in frames:
         rec: dict[str, object] = dict(atoms=atoms.copy())
+        e_sigma0 = None
+        e_free = None
         try:
-            rec["energy"] = float(atoms.get_potential_energy())
+            e_sigma0 = float(atoms.get_potential_energy(force_consistent=False))
         except Exception:
-            rec["energy"] = None
+            try:
+                e_sigma0 = float(atoms.get_potential_energy())
+            except Exception:
+                e_sigma0 = None
+        try:
+            e_free = float(atoms.get_potential_energy(force_consistent=True))
+        except Exception:
+            e_free = e_sigma0
+        rec["free_energy"] = e_free
+        rec["energy_sigma0"] = e_sigma0
+        rec["energy"] = (
+            e_free
+            if (force_consistent_energy and e_free is not None)
+            else e_sigma0
+        )
         try:
             rec["forces"] = np.asarray(atoms.get_forces(), dtype=np.float32)
         except Exception:

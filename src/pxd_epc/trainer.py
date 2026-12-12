@@ -45,11 +45,45 @@ class HydrideSample:
     nelect: float | None = None  # total valence electrons N_e
     dos_ef: float | None = None  # states / eV / unit cell
     ref_id: str | None = None  # optional equilibrium reference ID for paired Delta_rho / Delta_F
-    split: str = "train"  # "train" or "val"
+    split: str = "train"  # "train", "val", or "test"
 
     @property
     def volume(self) -> float:
         return abs(float(np.linalg.det(self.atoms.cell.array)))
+
+
+ALLOWED_SPLITS = ("train", "val", "test")
+_SPLIT_RANK = {"train": 0, "val": 1, "test": 2}
+
+
+def assert_structures_compatible(
+    atoms_a: Atoms,
+    atoms_b: Atoms,
+    sample_id: str,
+    cell_atol: float = 1e-3,
+    pos_atol: float = 1e-3,
+) -> None:
+    """Verify species sequence, lattice vectors, and periodic coordinates match between OUTCAR and CHGCAR."""
+    if len(atoms_a) != len(atoms_b) or not np.array_equal(atoms_a.numbers, atoms_b.numbers):
+        raise ValueError(
+            f"Sample {sample_id!r}: species/atom-count mismatch between mechanical and CHGCAR structures "
+            f"({atoms_a.get_chemical_formula()} vs {atoms_b.get_chemical_formula()})"
+        )
+    if not np.allclose(atoms_a.cell.array, atoms_b.cell.array, atol=cell_atol):
+        max_dc = float(np.max(np.abs(atoms_a.cell.array - atoms_b.cell.array)))
+        raise ValueError(
+            f"Sample {sample_id!r}: lattice mismatch between mechanical and CHGCAR structures "
+            f"(max |d_cell| = {max_dc:.6f} A > {cell_atol} A)"
+        )
+    dfrac = atoms_a.get_scaled_positions(wrap=False) - atoms_b.get_scaled_positions(wrap=False)
+    dfrac = dfrac - np.rint(dfrac)
+    dcart = np.linalg.norm(dfrac @ atoms_a.cell.array, axis=1)
+    max_dr = float(np.max(dcart)) if dcart.size else 0.0
+    if max_dr > pos_atol:
+        raise ValueError(
+            f"Sample {sample_id!r}: atomic position mismatch between mechanical and CHGCAR structures "
+            f"(max periodic displacement = {max_dr:.6f} A > {pos_atol} A)"
+        )
 
 
 @dataclass
@@ -124,7 +158,10 @@ def load_samples_from_manifest(manifest_path: str | Path) -> list[HydrideSample]
         if item.get("outcar") or item.get("vasprun"):
             tpath = base_dir / (item.get("outcar") or item.get("vasprun"))
             frame_idx = str(item.get("frame", "-1"))
-            frames = read_vasp_trajectory_frames(tpath, index=frame_idx)
+            force_consistent = bool(item.get("force_consistent_energy", True))
+            frames = read_vasp_trajectory_frames(
+                tpath, index=frame_idx, force_consistent_energy=force_consistent
+            )
             if len(frames) == 1:
                 fr = frames[0]
                 atoms = fr["atoms"]
@@ -155,6 +192,8 @@ def load_samples_from_manifest(manifest_path: str | Path) -> list[HydrideSample]
             chg_atoms, total_rho = read_chgcar(cpath)
             if atoms is None:
                 atoms = chg_atoms
+            else:
+                assert_structures_compatible(atoms, chg_atoms, sample_id=sid)
             if item.get("potcar"):
                 sad_rho, pot_nelect = compute_sad_from_potcar(
                     chg_atoms, total_rho.shape, base_dir / item["potcar"]
@@ -231,13 +270,14 @@ class _PreparedSample:
         rng: np.random.Generator,
         device: torch.device,
         dtype: torch.dtype,
+        custom_imp_probs: np.ndarray | None = None,
     ) -> tuple[
         np.ndarray,
         tuple[torch.Tensor, torch.Tensor, torch.Tensor, int],
         torch.Tensor,
         torch.Tensor,
     ]:
-        """Draw hybrid uniform + |Delta_rho|-importance voxels with unbiased HT weights."""
+        """Draw uniform or |Delta_rho|-importance voxels with exact unbiased importance weights."""
         assert self.mesh is not None and self.flat_deform is not None and self.imp_probs is not None
         n_tot = self.flat_deform.size
         k = min(int(n_probes), n_tot)
@@ -246,12 +286,14 @@ class _PreparedSample:
             idx = rng.choice(n_tot, size=k, replace=False)
             weights = np.ones(k, dtype=np.float32)
         else:
-            q_mix = (1.0 - imp_frac) * (1.0 / n_tot) + imp_frac * self.imp_probs
-            idx = rng.choice(n_tot, size=k, replace=(k > n_tot // 2), p=q_mix)
-            # Clipped Horvitz-Thompson inverse-probability weights for unbiased grid integral
-            ht = 1.0 / (n_tot * q_mix[idx])
-            weights = np.clip(ht, 0.1, 10.0).astype(np.float32)
-            weights /= weights.mean()
+            # Cap importance mixture at 0.95 so 1 / (N * q_i) <= 20 without biased clipping,
+            # and draw WITH replacement so 1 / (N * q_i) is strictly unbiased for every k >= 1.
+            imp_eff = min(float(imp_frac), 0.95)
+            base_probs = self.imp_probs if custom_imp_probs is None else custom_imp_probs
+            q_mix = (1.0 - imp_eff) * (1.0 / n_tot) + imp_eff * base_probs
+            q_mix = q_mix / q_mix.sum()
+            idx = rng.choice(n_tot, size=k, replace=True, p=q_mix)
+            weights = (1.0 / (n_tot * q_mix[idx])).astype(np.float32)
 
         pts, sites, vec_cyc = self.mesh.query_flat_indices(idx)
         probe_tuple = (
@@ -321,16 +363,44 @@ class AsymmetricEPCTrainer:
         self.prepared: dict[str, _PreparedSample] = {}
         self.train_ids: list[str] = []
         self.val_ids: list[str] = []
+        self.test_ids: list[str] = []
 
         for s in samples:
+            if s.sample_id in self.prepared:
+                raise ValueError(f"Duplicate sample_id in dataset: {s.sample_id!r}")
+            if s.split not in ALLOWED_SPLITS:
+                raise ValueError(
+                    f"Invalid split {s.split!r} on sample {s.sample_id!r}; "
+                    f"expected one of {ALLOWED_SPLITS}"
+                )
             prep = _PreparedSample(
                 s, cutoff=model.config.cutoff, device=self.dev, dtype=dtype
             )
             self.prepared[s.sample_id] = prep
-            if s.split == "val":
+            if s.split == "train":
+                self.train_ids.append(s.sample_id)
+            elif s.split == "val":
                 self.val_ids.append(s.sample_id)
             else:
-                self.train_ids.append(s.sample_id)
+                self.test_ids.append(s.sample_id)
+
+        # Validate ref_id existence, non-self reference, and zero cross-split label leakage
+        for s in samples:
+            if s.ref_id is not None:
+                if s.ref_id not in self.prepared:
+                    raise ValueError(
+                        f"Sample {s.sample_id!r} references missing ref_id={s.ref_id!r}"
+                    )
+                if s.ref_id == s.sample_id:
+                    raise ValueError(
+                        f"Sample {s.sample_id!r} cannot reference itself via ref_id"
+                    )
+                ref_split = self.prepared[s.ref_id].raw.split
+                if _SPLIT_RANK[ref_split] > _SPLIT_RANK[s.split]:
+                    raise ValueError(
+                        f"Cross-split label leakage: {s.split!r} sample {s.sample_id!r} "
+                        f"cannot reference {ref_split!r} sample {s.ref_id!r}"
+                    )
 
         if not self.train_ids:
             raise ValueError("Dataset contains zero training samples")
@@ -365,28 +435,8 @@ class AsymmetricEPCTrainer:
         self._epoch_ref_cache: dict[str, dict[str, torch.Tensor]] = {}
 
     def refresh_reference_cache(self):
-        """Cache detached (forces, coeff) for the distinct equilibrium references once per half-epoch."""
-        ref_ids = {
-            self.prepared[sid].raw.ref_id
-            for sid in self.train_ids
-            if self.prepared[sid].raw.ref_id in self.prepared
-        }
+        """Clear legacy reference cache (paired references are now evaluated live at current parameters)."""
         self._epoch_ref_cache.clear()
-        if not ref_ids:
-            return
-        self.model.eval()
-        for rid in ref_ids:
-            rprep = self.prepared[rid]
-            need_f = rprep.raw.forces is not None
-            rout = self.model.forward_graph(
-                rprep.graph,
-                compute_forces=need_f,
-                compute_stress=False,
-            )
-            entry: dict[str, torch.Tensor] = dict(coeff=rout["coeff"].detach())
-            if need_f:
-                entry["forces"] = rout["forces"].detach()
-            self._epoch_ref_cache[rid] = entry
 
     def _l2sp_loss(self) -> torch.Tensor:
         if not self.anchors or self.cfg.anchor_weight <= 0.0:
@@ -396,7 +446,10 @@ class AsymmetricEPCTrainer:
             acc = acc + (p - p0).square().mean()
         return self.cfg.anchor_weight * (acc / len(self.anchors))
 
-    def step_sample(self, sid: str) -> dict[str, float]:
+    def compute_sample_loss(
+        self, sid: str
+    ) -> tuple[torch.Tensor, dict[str, float]]:
+        """Compute total training loss and metrics for `sid`, evaluating paired `ref_id` live at identical parameters."""
         self.model.train()
         prep = self.prepared[sid]
         raw = prep.raw
@@ -404,61 +457,50 @@ class AsymmetricEPCTrainer:
         want_forces = raw.forces is not None
         want_stress = raw.stress is not None
 
+        ref_prep = (
+            self.prepared[raw.ref_id]
+            if (raw.ref_id is not None and raw.ref_id in self.prepared)
+            else None
+        )
+        ref_raw = ref_prep.raw if ref_prep is not None else None
+
+        paired_rho_active = (
+            ref_prep is not None
+            and prep.mesh is not None
+            and ref_prep.mesh is not None
+            and ref_prep.grid_shape == prep.grid_shape
+            and self.cfg.delta_density_weight > 0.0
+        )
+        paired_force_active = (
+            ref_prep is not None
+            and ref_raw is not None
+            and raw.forces is not None
+            and ref_raw.forces is not None
+            and len(ref_raw.atoms) == len(raw.atoms)
+            and self.cfg.delta_force_weight > 0.0
+        )
+
         voxel_idx = None
         probe_tuple = None
         rho_target = None
         rho_weights = None
         if prep.mesh is not None:
+            joint_imp = None
+            if (
+                paired_rho_active
+                and prep.imp_probs is not None
+                and ref_prep.imp_probs is not None
+            ):
+                joint_imp = 0.5 * (prep.imp_probs + ref_prep.imp_probs)
             voxel_idx, probe_tuple, rho_target, rho_weights = prep.sample_voxels(
                 n_probes=self.cfg.probes_per_step,
                 imp_frac=self.cfg.importance_fraction,
                 rng=self.rng,
                 device=self.dev,
                 dtype=self.dtype,
+                custom_imp_probs=joint_imp,
             )
 
-        # Retrieve paired equilibrium reference from fast epoch cache (eliminates 72 redundant EqV3 passes/epoch!)
-        ref_forces_detached = None
-        ref_rho_pred_detached = None
-        ref_rho_tgt = None
-        ref_volume = 1.0
-        if raw.ref_id is not None and raw.ref_id in self.prepared:
-            ref_prep = self.prepared[raw.ref_id]
-            ref_raw = ref_prep.raw
-            ref_volume = ref_raw.volume
-            cached_ref = self._epoch_ref_cache.get(raw.ref_id)
-            if cached_ref is None:
-                self.refresh_reference_cache()
-                cached_ref = self._epoch_ref_cache.get(raw.ref_id, {})
-
-            if (
-                voxel_idx is not None
-                and ref_prep.mesh is not None
-                and ref_prep.grid_shape == prep.grid_shape
-                and "coeff" in cached_ref
-            ):
-                ref_probe, ref_rho_tgt = ref_prep.query_fixed_voxels(
-                    voxel_idx, device=self.dev, dtype=self.dtype
-                )
-                r_pts, r_sites, r_vecs, r_cnt = ref_probe
-                with torch.no_grad():
-                    ref_rho_pred_detached = self.model.decoder.field(
-                        cached_ref["coeff"],
-                        ref_prep.graph.z,
-                        r_pts,
-                        r_sites,
-                        r_vecs,
-                        r_cnt,
-                    ).detach()
-
-            if (
-                raw.forces is not None
-                and ref_raw.forces is not None
-                and len(ref_raw.atoms) == len(raw.atoms)
-            ):
-                ref_forces_detached = cached_ref.get("forces")
-
-        self.model.train()
         out = self.model.forward_graph(
             prep.graph,
             compute_forces=want_forces,
@@ -466,13 +508,33 @@ class AsymmetricEPCTrainer:
             probe_tuple=probe_tuple,
         )
 
+        ref_out = None
+        ref_rho_tgt = None
+        ref_volume = ref_raw.volume if ref_raw is not None else 1.0
+        if ref_prep is not None and (paired_rho_active or paired_force_active):
+            ref_probe = None
+            if paired_rho_active and voxel_idx is not None:
+                ref_probe, ref_rho_tgt = ref_prep.query_fixed_voxels(
+                    voxel_idx, device=self.dev, dtype=self.dtype
+                )
+            ref_out = self.model.forward_graph(
+                ref_prep.graph,
+                compute_forces=paired_force_active,
+                compute_stress=False,
+                probe_tuple=ref_probe,
+            )
+
         loss = self._l2sp_loss() + flow_trajectory_loss(
             out["h_1"],
             out["flow_info"],
             straight_weight=self.cfg.flow_straight_weight,
             ke_weight=self.cfg.flow_ke_weight,
         )
-        metrics: dict[str, float] = {}
+        metrics: dict[str, float] = dict(
+            q_rms=float(out["charges"].detach().square().mean().sqrt().item()),
+            p_rms=float(out["dipoles_cart"].detach().square().mean().sqrt().item()),
+            screen_eV=float(out["energy_screen"].detach().item()),
+        )
 
         n_atoms = len(raw.atoms)
         if raw.energy is not None:
@@ -480,26 +542,25 @@ class AsymmetricEPCTrainer:
             l_e = F.smooth_l1_loss(out["energy"] / n_atoms, e_tgt / n_atoms, beta=0.02)
             loss = loss + self.cfg.energy_weight * l_e
             metrics["energy_mae_per_atom"] = float(
-                (out["energy"] - e_tgt).abs().item() / n_atoms
+                (out["energy"].detach() - e_tgt).abs().item() / n_atoms
             )
 
         if raw.forces is not None:
             f_tgt = torch.as_tensor(raw.forces, dtype=self.dtype, device=self.dev)
             l_f = F.smooth_l1_loss(out["forces"], f_tgt, beta=0.05)
             loss = loss + self.cfg.force_weight * l_f
-            metrics["force_mae"] = float((out["forces"] - f_tgt).abs().mean().item())
+            metrics["force_mae"] = float((out["forces"].detach() - f_tgt).abs().mean().item())
 
         if raw.stress is not None:
             s_tgt = torch.as_tensor(raw.stress, dtype=self.dtype, device=self.dev)
             l_s = F.smooth_l1_loss(out["stress"], s_tgt, beta=0.01)
             loss = loss + self.cfg.stress_weight * l_s
-            metrics["stress_mae"] = float((out["stress"] - s_tgt).abs().mean().item())
+            metrics["stress_mae"] = float((out["stress"].detach() - s_tgt).abs().mean().item())
 
         if rho_target is not None and rho_weights is not None:
             nelect = max(float(raw.nelect or n_atoms), 1.0)
             vol = raw.volume
             err = (out["probe_density"] - rho_target).abs()
-            # Percent of valence electron count N_e: 100 * V * mean(|delta_rho|) / N_e
             l_rho = (rho_weights * err).mean() * (vol / nelect)
             loss = loss + self.cfg.density_weight * l_rho
             metrics["density_pct"] = float(100.0 * l_rho.detach().item())
@@ -508,37 +569,44 @@ class AsymmetricEPCTrainer:
             d_tgt = torch.tensor(raw.dos_ef, dtype=self.dtype, device=self.dev)
             l_dos = F.smooth_l1_loss(out["dos_ef"] / n_atoms, d_tgt / n_atoms, beta=0.05)
             loss = loss + self.cfg.dos_weight * l_dos
-            metrics["dos_mae"] = float((out["dos_ef"] - d_tgt).abs().item())
+            metrics["dos_mae"] = float((out["dos_ef"].detach() - d_tgt).abs().item())
 
-        # Paired phonon-perturbation supervision (locks dc_rho/dR and dynamical matrix Delta F!)
-        if raw.ref_id is not None and raw.ref_id in self.prepared:
-            ref_raw = self.prepared[raw.ref_id].raw
+        # Exact same-parameter bidirectional paired supervision (live gradients through BOTH endpoints!)
+        if ref_out is not None and ref_raw is not None:
             if (
-                ref_rho_pred_detached is not None
+                paired_rho_active
+                and "probe_density" in ref_out
                 and ref_rho_tgt is not None
                 and rho_target is not None
                 and rho_weights is not None
             ):
                 nelect = max(float(raw.nelect or n_atoms), 1.0)
-                dq_pred = raw.volume * out["probe_density"] - ref_volume * ref_rho_pred_detached
+                dq_pred = (
+                    raw.volume * out["probe_density"]
+                    - ref_volume * ref_out["probe_density"]
+                )
                 dq_dft = raw.volume * rho_target - ref_volume * ref_rho_tgt
                 l_drho = (rho_weights * (dq_pred - dq_dft).abs()).mean() / nelect
                 loss = loss + self.cfg.delta_density_weight * l_drho
                 metrics["delta_density_pct"] = float(100.0 * l_drho.detach().item())
 
-            if ref_forces_detached is not None and raw.forces is not None and ref_raw.forces is not None:
+            if paired_force_active and "forces" in ref_out:
                 f_tgt = torch.as_tensor(raw.forces, dtype=self.dtype, device=self.dev)
                 f_ref_tgt = torch.as_tensor(
                     ref_raw.forces, dtype=self.dtype, device=self.dev
                 )
-                df_pred = out["forces"] - ref_forces_detached
+                df_pred = out["forces"] - ref_out["forces"]
                 df_dft = f_tgt - f_ref_tgt
                 l_df = F.smooth_l1_loss(df_pred, df_dft, beta=0.02)
                 loss = loss + self.cfg.delta_force_weight * l_df
                 metrics["delta_force_mae"] = float(
-                    (df_pred - df_dft).abs().mean().item()
+                    (df_pred.detach() - df_dft).abs().mean().item()
                 )
 
+        return loss, metrics
+
+    def step_sample(self, sid: str) -> dict[str, float]:
+        loss, metrics = self.compute_sample_loss(sid)
         self.optimizer.zero_grad(set_to_none=True)
         loss.backward()
         if self.cfg.grad_clip > 0.0:
@@ -549,10 +617,12 @@ class AsymmetricEPCTrainer:
         metrics["loss"] = float(loss.detach().item())
         return metrics
 
-    def evaluate_validation(self) -> dict[str, float]:
-        eval_ids = self.val_ids if self.val_ids else self.train_ids
+    def evaluate_split(
+        self, eval_ids: list[str], prefix: str = "val"
+    ) -> dict[str, float]:
         self.model.eval()
         agg: dict[str, list[float]] = {}
+        eval_rng = np.random.default_rng(self.cfg.seed + 9973)
 
         for sid in eval_ids:
             prep = self.prepared[sid]
@@ -563,8 +633,8 @@ class AsymmetricEPCTrainer:
             if prep.mesh is not None:
                 _, probe_tuple, rho_tgt, _ = prep.sample_voxels(
                     n_probes=min(4096, prep.flat_deform.size),
-                    imp_frac=0.0,  # strictly uniform validation
-                    rng=self.rng,
+                    imp_frac=0.0,  # strictly uniform evaluation
+                    rng=eval_rng,
                     device=self.dev,
                     dtype=self.dtype,
                 )
@@ -575,27 +645,36 @@ class AsymmetricEPCTrainer:
                 probe_tuple=probe_tuple,
             )
             if raw.energy is not None:
-                agg.setdefault("val_energy_mae_per_atom", []).append(
+                agg.setdefault(f"{prefix}_energy_mae_per_atom", []).append(
                     abs(float(out["energy"].detach().item()) - raw.energy) / n_atoms
                 )
             if raw.forces is not None:
                 f_t = torch.as_tensor(raw.forces, dtype=self.dtype, device=self.dev)
-                agg.setdefault("val_force_mae", []).append(
+                agg.setdefault(f"{prefix}_force_mae", []).append(
                     float((out["forces"].detach() - f_t).abs().mean().item())
                 )
             if raw.stress is not None:
                 s_t = torch.as_tensor(raw.stress, dtype=self.dtype, device=self.dev)
-                agg.setdefault("val_stress_mae", []).append(
+                agg.setdefault(f"{prefix}_stress_mae", []).append(
                     float((out["stress"].detach() - s_t).abs().mean().item())
                 )
             if rho_tgt is not None:
                 nelect = max(float(raw.nelect or n_atoms), 1.0)
                 err = (out["probe_density"].detach() - rho_tgt).abs().mean().item()
-                agg.setdefault("val_density_pct", []).append(
+                agg.setdefault(f"{prefix}_density_pct", []).append(
                     100.0 * raw.volume * err / nelect
                 )
 
         return {k: float(np.mean(v)) for k, v in agg.items()}
+
+    def evaluate_validation(self) -> dict[str, float]:
+        eval_ids = self.val_ids if self.val_ids else self.train_ids
+        return self.evaluate_split(eval_ids, prefix="val")
+
+    def evaluate_test(self) -> dict[str, float]:
+        if not self.test_ids:
+            return {}
+        return self.evaluate_split(self.test_ids, prefix="test")
 
     def fit(self, save_path: str | Path | None = None) -> list[dict[str, float]]:
         history: list[dict[str, float]] = []

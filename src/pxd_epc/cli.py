@@ -85,24 +85,31 @@ def predict_main(argv: list[str] | None = None):
     ap.add_argument("--ckpt", required=True, help="Trained PxD-EPC checkpoint (.pt)")
     ap.add_argument("--eqv3", default=None, help="EqV3 checkpoint if backbone_type='eqv3'")
     ap.add_argument("--eden-yaml", default=None, help="eden-readout.yaml if decoder_type='edengnn'")
-    ap.add_argument("--potcar", default=None, help="PAW POTCAR (e.g. La + H_h) for total CHGCAR")
+    ap.add_argument("--potcar", default=None, help="PAW POTCAR (e.g. La + H_h) for total valence CHGCAR")
     ap.add_argument("--grid", nargs=3, type=int, default=None, metavar=("NX", "NY", "NZ"))
-    ap.add_argument("--chgcar-out", default=None, help="Output VASP5 CHGCAR(.gz)")
+    ap.add_argument("--chgcar-out", default=None, help="Output total valence FFT-grid VASP5 CHGCAR(.gz) (requires --grid and --potcar)")
+    ap.add_argument("--deform-chgcar-out", default=None, help="Output deformation density (rho - SAD) VASP5 CHGCAR(.gz) (requires --grid)")
     ap.add_argument("--json-out", default=None, help="Output JSON with E, F, stress, decomposition")
     ap.add_argument("--decompose-forces", action="store_true", help="Isolate density-feedback EPC forces")
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = ap.parse_args(argv)
 
-    raw_state = torch.load(args.ckpt, map_location="cpu", weights_only=True)
-    cfg = PxDEPCConfig(**raw_state["config"])
-    model = PxDEPCModel(
-        config=cfg,
+    if (args.chgcar_out or args.deform_chgcar_out) and args.grid is None:
+        raise ValueError("Exporting --chgcar-out or --deform-chgcar-out requires --grid NX NY NZ.")
+    if args.chgcar_out and not args.potcar:
+        raise ValueError(
+            "--chgcar-out exports total valence density and requires --potcar for PAW SAD reconstruction. "
+            "To export deformation density (rho - SAD) without a POTCAR, use --deform-chgcar-out."
+        )
+
+    model = PxDEPCModel.from_checkpoint(
+        args.ckpt,
         eqv3_checkpoint=args.eqv3,
         eden_yaml_path=args.eden_yaml,
         device=args.device,
     )
-    model.load_epc_checkpoint(args.ckpt)
     model.eval()
+    cfg = model.config
 
     atoms = ase_read(args.structure)
     graph = build_crystal_graph(atoms, cutoff=cfg.cutoff, device=args.device)
@@ -133,23 +140,52 @@ def predict_main(argv: list[str] | None = None):
         report["forces_epc_direct_eV_A"] = (
             res["forces_epc_direct"].detach().cpu().numpy().tolist()
         )
+        report["forces_coeff_feedback_eV_A"] = (
+            res["forces_coeff_feedback"].detach().cpu().numpy().tolist()
+        )
         report["forces_density_feedback_eV_A"] = (
             res["forces_density_feedback"].detach().cpu().numpy().tolist()
+        )
+        report["forces_screen_feedback_eV_A"] = (
+            res["forces_screen_feedback"].detach().cpu().numpy().tolist()
+        )
+        report["forces_latent_electronic_eV_A"] = (
+            res["forces_latent_electronic"].detach().cpu().numpy().tolist()
+        )
+        report["forces_electronic_joint_eV_A"] = (
+            res["forces_electronic_joint"].detach().cpu().numpy().tolist()
         )
 
     if args.grid is not None:
         shape = tuple(args.grid)
+        vol = abs(float(np.linalg.det(atoms.cell.array)))
         deform = model.predict_grid_density(
             atoms, grid_shape=shape, coeff=res["coeff"].detach()
         )
+        report["deform_integrated_electrons"] = float(deform.mean() * vol)
+        if args.deform_chgcar_out:
+            write_chgcar(
+                args.deform_chgcar_out,
+                atoms,
+                deform,
+                comment="PxD-EPC predicted valence deformation density (rho - SAD, FFT grid only)",
+            )
+            report["deform_chgcar_out"] = str(args.deform_chgcar_out)
         if args.chgcar_out:
-            if args.potcar:
-                sad, _ = compute_sad_from_potcar(atoms, shape, args.potcar)
-                total_rho = sad + deform
-            else:
-                total_rho = deform
-            write_chgcar(args.chgcar_out, atoms, total_rho)
+            sad, pot_nelect = compute_sad_from_potcar(atoms, shape, args.potcar)
+            total_rho = sad + deform
+            int_nelect = float(total_rho.mean() * vol)
+            write_chgcar(
+                args.chgcar_out,
+                atoms,
+                total_rho,
+                comment="PxD-EPC predicted pseudo-valence charge density (FFT grid only, no PAW augmentation blocks)",
+            )
             report["chgcar_out"] = str(args.chgcar_out)
+            report["chgcar_grid_only_no_paw_aug"] = True
+            report["potcar_nelect"] = float(pot_nelect)
+            report["integrated_nelect"] = int_nelect
+            report["electron_count_diff"] = float(int_nelect - pot_nelect)
 
     if args.json_out:
         Path(args.json_out).write_text(json.dumps(report, indent=2), encoding="utf-8")

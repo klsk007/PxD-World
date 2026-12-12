@@ -513,9 +513,31 @@ class ScreenedEquivariantFlowRefiner(nn.Module):
             init_k_tf=init_k_tf,
         )
         self.phi_to_ctx = nn.Linear(1, 64, bias=False)
-        nn.init.zeros_(self.phi_to_ctx.weight)
         self.field_to_1o = nn.Linear(1, channels, bias=False)
-        nn.init.zeros_(self.field_to_1o.weight)
+        # Keep hartree.q_proj=0 and hartree.p_proj=0 for exact step-0 identity (Phi=0, E=0),
+        # while initializing field-injection receivers to small non-zero weights so
+        # backprop unlocks (q_proj, p_proj) immediately on step 1 instead of stalling at 0*0!
+        self.reset_field_injection_parameters(std=0.02)
+
+    def reset_field_injection_parameters(self, std: float = 0.02, seed: int = 202604):
+        """Initialize (phi_to_ctx, field_to_1o) with small deterministic weights without touching global RNG."""
+        gen = torch.Generator(device="cpu")
+        gen.manual_seed(int(seed))
+        with torch.no_grad():
+            w_phi = (
+                torch.randn(self.phi_to_ctx.weight.shape, generator=gen, dtype=torch.float32)
+                * float(std)
+            )
+            w_fld = (
+                torch.randn(self.field_to_1o.weight.shape, generator=gen, dtype=torch.float32)
+                * float(std)
+            )
+            self.phi_to_ctx.weight.copy_(
+                w_phi.to(device=self.phi_to_ctx.weight.device, dtype=self.phi_to_ctx.weight.dtype)
+            )
+            self.field_to_1o.weight.copy_(
+                w_fld.to(device=self.field_to_1o.weight.device, dtype=self.field_to_1o.weight.dtype)
+            )
 
     def copy_norm_buffers_from(self, branch_module: nn.Module):
         with torch.no_grad():

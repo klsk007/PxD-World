@@ -41,12 +41,14 @@ class EPCFunctionalHead(nn.Module):
         cutoff: float = 4.0,
         n_rbf: int = 8,
         hidden_dim: int = 96,
+        use_latent: bool = True,
     ):
         super().__init__()
         self.n_shells = n_shells
         self.l_max = l_max
         self.cutoff = float(cutoff)
         self.n_rbf = n_rbf
+        self.use_latent = bool(use_latent)
         self.register_buffer(
             "freqs",
             torch.arange(1, n_rbf + 1, dtype=torch.float32) * (math.pi / cutoff),
@@ -155,10 +157,15 @@ class EPCFunctionalHead(nn.Module):
         center, neighbor = edge
 
         mono, power = self._multipole_invariants(coeff)
-        scf_inv = self._scf_relaxation_invariants(h_1, h_0, scale)
+        if self.use_latent:
+            scf_inv = self._scf_relaxation_invariants(h_1, h_0, scale)
+            s_feat = s_1
+        else:
+            scf_inv = coeff.new_zeros((n_atoms, len(ACTIVE_INDICES)))
+            s_feat = coeff.new_zeros((n_atoms, 64))
         z_emb = self.z_embed(z)
 
-        onsite_feat = torch.cat([mono, power, scf_inv, z_emb, s_1], dim=-1)
+        onsite_feat = torch.cat([mono, power, scf_inv, z_emb, s_feat], dim=-1)
         e_onsite = self.onsite_out(self.onsite_mlp(onsite_feat)).squeeze(-1)  # (N,)
 
         if edge.shape[1] == 0:

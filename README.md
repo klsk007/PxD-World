@@ -30,41 +30,40 @@ $$\mathbf{F}_I = -\frac{\partial E_{\mathrm{tot}}}{\partial \mathbf{R}_I} = \mat
 - **`backbone.py` (`EqV3DifferentiableBackbone` & `StandaloneDualParityBackbone`)**:
   Removes the `.detach()` / `@torch.no_grad()` bottleneck in dual-parity $(X^+, X^-)$ extraction so live first- and second-order gradients flow seamlessly from $E_{\mathrm{tot}}$ through $(X^+, X^-)$ back to atomic positions $\mathbf{R}$ and lattice strain $\boldsymbol{\varepsilon}$. Supports frozen, top-$k$ block unfreezing, or domain-finetuned EqV3 checkpoints, plus a self-contained pure-PyTorch/`e3nn` dual-parity backbone for standalone testing and lightweight distillation.
 - **`screening.py` (`ScreenedHartreeLayer`)**:
-  Differentiable reciprocal-space Yukawa / Thomas–Fermi metallic dielectric solver ($\varepsilon(\mathbf{G}) = 1 + k_{\mathrm{TF}}^2 / G^2$, where $k_{\mathrm{TF}}$ is dynamically predicted from electronic scalar states) with strict unit-cell charge neutrality ($\sum_I q_I = 0$), exact discrete diagonal self-energy subtraction, and $C^1$-smooth raised-cosine $G$-taper for smooth virial stress derivatives.
+  Differentiable reciprocal-space Yukawa / Thomas–Fermi metallic dielectric solver ($\varepsilon(\mathbf{G}) = 1 + k_{\mathrm{TF}}^2 / G^2$, where $k_{\mathrm{TF}}$ is dynamically predicted from electronic scalar states) with strict unit-cell charge neutrality ($\sum_I q_I = 0$), **supercell-extensive continuous isolated single-source self-energy subtraction**, and $C^1$-smooth raised-cosine $G$-taper for smooth virial stress derivatives.
 - **`flow_epc.py` (`ScreenedFlowBridge` & `NativeMultipoleDecoder` / `EdenMultipoleDecoderWrapper`)**:
-  Couples $(\Phi_I, \mathbf{E}_I)$ into every Heun/RK2 velocity evaluation of the deterministic SCF ODE (`h_0 → h_1`), then projects onto atom-centered $\ell = 0 \dots 6$ spherical-harmonic deformation density multipoles $\mathbf{c}_\rho \in \mathbb{R}^{N \times 3 \times 49}$ and real-space grids $\Delta\rho(\mathbf{r})$.
+  Couples $(\Phi_I, \mathbf{E}_I)$ into every Heun/RK2 velocity evaluation of the deterministic SCF ODE (`h_0 → h_1`) with small non-zero field-injection receivers (`q_proj = 0, p_proj = 0` for exact step-0 identity while unlocking step-1 screening gradients), then projects onto atom-centered $\ell = 0 \dots 6$ spherical-harmonic deformation density multipoles $\mathbf{c}_\rho \in \mathbb{R}^{N \times 3 \times 49}$ and real-space grids $\Delta\rho(\mathbf{r})$.
 - **`epc_functional.py` (`EPCFunctionalHead` & `FermiDOSHead`)**:
-  Constructs strictly $O(3)$-invariant on-site multipole reorganization spectra and **directional bond-projected multipole couplings** $B_{IJ, c, \ell} = \sum_m c_{J, c, \ell m} Y_{\ell m}(\hat{\mathbf{r}}_{IJ})$ (capturing covalent bond-charge softening along $\mathrm{S-H-S}$ and clathrate $\mathrm{H-H}$ bonds), alongside an optional Fermi-level DOS head $N(E_F)$.
+  Constructs strictly $O(3)$-invariant on-site multipole reorganization spectra and **directional bond-projected multipole couplings** $B_{IJ, c, \ell} = \sum_m c_{J, c, \ell m} Y_{\ell m}(\hat{\mathbf{r}}_{IJ})$ (with optional `epc_use_latent=False` pure density-multipole mode), alongside an optional Fermi-level DOS head $N(E_F)$.
 - **`model.py` (`PxDEPCModel` & `PxDEPCCalculator`)**:
-  Drop-in ASE `Calculator` compatible with **`phonopy`**, **`python-sscha`**, and high-pressure enthalpy relaxation, featuring built-in **Hellmann–Feynman force decomposition** (`decompose_forces=True`) to isolate $\mathbf{F}_{\mathrm{density\_feedback}}$ from frozen-density geometric forces.
+  Drop-in ASE `Calculator` compatible with **`phonopy`**, **`python-sscha`**, and high-pressure enthalpy relaxation, featuring **exact VJP force attribution** (`decompose_forces=True`) separating `forces_coeff_feedback` ($-\sum_J \frac{\partial E}{\partial \mathbf{c}_{\rho,J}}\frac{\mathrm{d}\mathbf{c}_{\rho,J}}{\mathrm{d}\mathbf{R}_I}$), `forces_screen_feedback`, `forces_latent_electronic`, and `forces_epc_direct`.
 - **`vasp_io.py` & `trainer.py` (`AsymmetricEPCTrainer`)**:
-  Native support for high-pressure hard-PAW `POTCAR`s (`H_h`, `La`, `Y_sv`, `Ca_sv`) SAD subtraction, VASP5 `CHGCAR(.gz)` export, `DOSCAR` $N(E_F)$ parsing, and **asymmetric dataset training**—combining thousands of lightweight `(E, F, stress)` AIMD/SSCHA frames with 50–300 paired phonon-displaced `CHGCAR`s ($\mathcal{L}_\rho + \mathcal{L}_{\Delta\rho} + \mathcal{L}_{\Delta F}$).
+  Native support for high-pressure hard-PAW `POTCAR`s (`H_h`, `La`, `Y_sv`, `Ca_sv`) SAD subtraction, force-consistent electronic free energy (`TOTEN`) extraction, strict `OUTCAR`/`CHGCAR` geometry verification, strict `train / val / test` split isolation, unbiased with-replacement voxel importance sampling, and **same-parameter bidirectional paired perturbation training** ($\mathcal{L}_\rho + \mathcal{L}_{\Delta\rho} + \mathcal{L}_{\Delta F}$).
 
 ---
 
-## Megabar Hydride Superconductor Benchmark (`140–225 GPa`, Hard-PAW VASP DFT)
+## Megabar Hydride Superconductor Benchmark (`140–225 GPa` Nominal, Hard-PAW VASP DFT, `v0.1.0` Archive)
 
-Evaluated across **117 VASP 6.3.2 hard-PAW (`H_h`, `S_h`, `Ca_sv`, `La`; `ENCUT = 650 eV`, `ISMEAR = 1`) single-point SCF calculations** spanning 9 pressure-phase groups of **$Im\bar{3}m\text{-}\mathrm{H_3S}$** (`140, 175, 210 GPa`), **$Im\bar{3}m\text{-}\mathrm{CaH_6}$** (`150, 185, 215 GPa`), and **$Fm\bar{3}m\text{-}\mathrm{LaH_{10}}$** (`165, 195, 225 GPa`) — **81 training structures** (asymmetric mix of 45 locked-grid `CHGCAR + DOSCAR + OUTCAR` frames and 36 force/stress-only SSCHA rattle frames) and **36 held-out blind test structures** (unseen optical Kohn-anomaly amplitudes `mode_03`, unseen `CHGCAR` quantum-nuclear rattles, and unseen SSCHA rattles; archived in [`benchmarks/hydride_117_ablation/`](benchmarks/hydride_117_ablation)):
+Evaluated across **117 VASP 6.3.2 hard-PAW (`H_h`, `S_h`, `Ca_sv`, `La`; `ENCUT = 650 eV`, `ISMEAR = 1`, `SIGMA = 0.20`) single-point SCF calculations** spanning 9 nominal pressure-lattice groups of **$Im\bar{3}m\text{-}\mathrm{H_3S}$** (`a = 3.08, 2.98, 2.91 Å`; displaced scan `R-3m` #166), **$Im\bar{3}m\text{-}\mathrm{CaH_6}$** (`a = 3.62, 3.52, 3.44 Å`; displaced scan `P4/mmm` #123), and **$Fm\bar{3}m\text{-}\mathrm{LaH_{10}}$** (`a_conv = 5.18, 5.08, 4.99 Å`; displaced scan `P-1` #2) — **81 training structures** (45 locked-grid `CHGCAR + DOSCAR + OUTCAR` frames + 36 force/stress-only element-scaled Gaussian random perturbation frames) and **36 within-group validation structures** (larger `0.085 Å` symmetry-displacement amplitude `mode_03` + unseen Gaussian random perturbations, 18 with `CHGCAR`, used for checkpoint selection; archived in [`benchmarks/hydride_117_ablation/`](benchmarks/hydride_117_ablation)):
 
-| Held-out Blind Metric (36 test crystals) | Zero-Shot (`EqV3` + `FlowGemini`) | Arm 1: `eqv3_only` (Pure MLIP FT, 8 ep) | Arm 2: `epc_no_chgcar` (No-`CHGCAR` Control, 8 ep) | **Arm 3: `PxD-EPC` (Closed-Loop, 8 ep)** | `PxD-EPC` vs. Zero-Shot |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Force MAE** (`meV/Å`, best / final) | `35.32` | `20.59` / `20.72` | `19.24` | **`19.17` / `19.82`** | **`-45.7%`** |
-| **Phonon Force-Response $\Delta\mathbf{F}$ MAE** (`meV/Å`) | `34.56` | `23.51` | `24.98` | **`19.59`** | **`-43.3%`** |
-| **Virial Stress MAE** (`GPa`, at 140–225 GPa) | `4.878` | `1.136` | `0.842` | **`0.408`** | **`12.0× lower`** |
-| **Energy MAE** (`meV/atom`) | `25.19` | `13.92` | `12.60` | **`2.22`** | **`11.3× lower`** |
-| **Full-Grid Valence Density $E_\rho$** (`%` of $N_e$) | `3.569%` | `3.571%` | `3.883%` *(drifts)* | **`0.952%`** | **`3.75× lower`** |
-| — $\mathrm{CaH_6}$ (`150–215 GPa`) $E_\rho$ | `2.311%` | `2.355%` | — | **`0.700%`** | **`3.30× lower`** |
-| — $\mathrm{LaH_{10}}$ (`165–225 GPa`) $E_\rho$ | `3.323%` | `3.284%` | — | **`0.869%`** | **`3.82× lower`** |
-| — $\mathrm{H_3S}$ (`140–210 GPa`) $E_\rho$ | `5.072%` | `5.074%` | — | **`1.285%`** | **`3.95× lower`** |
-| **Phonon Charge Redistribution $E_{\Delta, N_e}$** (`%`) | `1.074%` | `1.067%` | `0.899%` | **`0.416%`** | **`2.58× lower`** |
-| **Relative Redistribution $E_{\Delta, \mathrm{rel}}$** (`%`) | `55.74%` | `55.46%` | `46.70%` | **`22.17%`** (`19.0%` on $\mathrm{H_3S}$) | **`2.51× lower`** |
-| **Fermi-Level DOS $N(E_F)$ MAE** (`states/eV/atom`) | `0.6662` | — | — | **`0.0201`** | **`33.1× lower`** |
+| Within-Group Validation Metric (36 val crystals; 18 with `CHGCAR`) | Zero-Shot (`res_arm0_zero_shot.json`) | Arm 1: `eqv3_only` (`res_arm1.json` Ep2 `[Ep8 log]`) | Arm 2: `epc_no_chgcar` (`res_arm2.json` Ep1 `[Ep8 log]`) | **Arm 3: `PxD-EPC` (`res_arm3.json` Ep8 `[best Ep6]`)** |
+| :--- | :---: | :---: | :---: | :---: |
+| **Force MAE** (`meV/Å`) | `35.32` | `23.59` `[20.72, best 20.59]` | `26.38` `[19.24]` | **`19.82`** `[best 19.17]` |
+| **Two-Frame Force Difference $\Delta\mathbf{F}$ MAE** (`meV/Å`) | `34.56` | `23.51` | `24.98` | **`19.59`** |
+| **Virial Stress MAE** (`GPa`) | `4.878` | `1.136` | `0.842` | **`0.408`** |
+| **Energy MAE** (`meV/atom`) | `25.19` | `13.92` | `12.60` | **`2.22`** |
+| **Full-Grid Valence Deformation Density $E_\rho$** (`%` of $N_e$) | `3.569%` | `3.571%` `[3.586%]` | `2.962%` `[3.883% at Ep8]` | **`0.952%`** |
+| — $\mathrm{CaH_6}$ $E_\rho$ | `2.311%` | `2.355%` | `2.054%` | **`0.700%`** |
+| — $\mathrm{LaH_{10}}$ $E_\rho$ | `3.323%` | `3.284%` | `2.658%` | **`0.869%`** |
+| — $\mathrm{H_3S}$ $E_\rho$ | `5.072%` | `5.074%` | `4.175%` | **`1.285%`** |
+| **Paired Redistribution $E_{\Delta, N_e}$** (`%`, denom. $N_e$) | `1.074%` | `1.067%` | `0.899%` | **`0.416%`** |
+| **Paired Relative Redistribution $E_{\Delta, \mathrm{rel}}$** (`%`, denom. $\|\Delta\rho_{\mathrm{DFT}}\|_1$) | `55.74%` | `55.46%` | `46.70%` | **`22.17%`** (`19.0%` on $\mathrm{H_3S}$) |
+| **Fermi-Level DOS $N(E_F)$ MAE** (`states/eV/atom`) | `0.6662` *(untrained readout)* | `0.6663` | `0.6736` *(DOS off)* | **`0.0201`** |
 
-### Mechanistic Findings from Hellmann–Feynman EPC Force Decomposition (`decompose_forces=True`)
+### Provenance & Audit Notes on `v0.1.0` (`PxD-ERC-Hyd81.pt`) vs. Current Code Fixes
 
-1. **>95% of EPC force correction flows through dynamical charge redistribution ($\partial\mathbf{c}_\rho/\partial\mathbf{R}$)**: Across all 9 held-out optical Kohn-anomaly modes (`mode_03`), the explicit chain-rule density-feedback force RMS ($\|\sum_J \frac{\partial E}{\partial \mathbf{c}_{\rho,J}}\frac{\partial \mathbf{c}_{\rho,J}}{\partial \mathbf{R}}\|$) exceeds the frozen-density geometric EPC derivative by **`10×–69×`** (reaching **`10.1–11.6 meV/Å` RMS** in $\mathrm{LaH_{10}}$, or `5.2%` of the total optical restoring force near the 165 GPa Kohn instability).
-2. **Without `CHGCAR` anchoring (`epc_no_chgcar`), latent multipoles lose physical meaning**: Training the exact same closed-loop parameters on forces/stresses alone causes real-space density error to *degrade* monotonically (`2.96% → 3.88%`), whereas joint `CHGCAR` + paired $\Delta\rho$ supervision simultaneously achieves the lowest force response error (`19.59 meV/Å`), `12×` lower stress error (`0.408 GPa`), and sub-1% valence density (`0.952%`).
-3. **Emergent pressure-dependent metallic screening**: Without any hard-coded pressure constraint, the predicted Thomas–Fermi screening wavevector $k_{\mathrm{TF}}$ increases monotonically with compression across all three hydride families ($\mathrm{H_3S}$: `1.316 → 1.324 Å⁻¹`; $\mathrm{CaH_6}$: `1.326 → 1.335 Å⁻¹`; $\mathrm{LaH_{10}}$: `1.323 → 1.329 Å⁻¹`).
+1. **Selector provenance between archived JSONs and 8-epoch logs (`hpc-cluster:logs/arm{1,2,3}.*.out`)**: In the initial `v0.1.0` run (prior to commit `dd0cfdc`), checkpoint selection included `val_rho (%)` even when `density_weight = 0`, saving Epoch 2 for `Arm 1` (`23.59 meV/Å`) and Epoch 1 for `Arm 2` (`26.38 meV/Å, 2.962%`). By Epoch 8, `Arm 2` (without `CHGCAR` supervision) reached **`19.24 meV/Å`** force MAE (comparable to `Arm 3`'s `19.17 / 19.82 meV/Å`) while its real-space density error degraded monotonically from `2.962%` to **`3.883%`**, whereas joint `CHGCAR` training (`Arm 3`) achieved `19.82 meV/Å` force MAE and **`0.952%`** valence density simultaneously.
+2. **Force-pathway attribution & explicit screening status**: In `v0.1.0` `PxD-ERC-Hyd81.pt`, all four explicit screening projections were zero-initialized simultaneously (`E_screen = 0.0 eV`), and `v0.1.0` `forces_density_feedback` reported the **joint electronic response** across `coeff` and scalar latents `s_1 / h_1` (`6.56×–69.0×` larger RMS than the frozen-electronic direct geometric term). In the current codebase (following [`codex审阅结果/审查报告.md`](codex审阅结果/审查报告.md)), `ScreenedHartreeLayer` uses cell-independent continuous isolated self-energy integrals (strictly supercell-extensive) with unlocked field-injection receivers, and `decompose_forces=True` separates pure `forces_coeff_feedback` ($-\sum_J \frac{\partial E}{\partial \mathbf{c}_{\rho,J}}\frac{\mathrm{d}\mathbf{c}_{\rho,J}}{\mathrm{d}\mathbf{R}_I}$) from `forces_screen_feedback` and `forces_latent_electronic` via exact VJP.
 
 ---
 
@@ -116,19 +115,26 @@ pxd-epc-predict POSCAR \
 
 ### 4. Use with ASE / Phonopy / SSCHA in Python
 
+Note: checkpoints trained with `backbone_type='eqv3'` and `decoder_type='edengnn'` (such as `checkpoints/PxD-ERC-Hyd81.pt`) require `fairchem-core` + `omat24_gradient.pt` and `edengnn` + `eden-readout.yaml`; use `PxDEPCModel.from_checkpoint(...)` so the saved architecture configuration is matched automatically:
+
 ```python
 from ase.io import read
-from pxd_epc import PxDEPCCalculator, PxDEPCConfig, PxDEPCModel
+from pxd_epc import PxDEPCCalculator, PxDEPCModel
 
 atoms = read("POSCAR")
-model = PxDEPCModel(config=PxDEPCConfig(flow_steps=2), device="cuda")
-model.load_epc_checkpoint("runs/hydride_epc/best.pt")
+model = PxDEPCModel.from_checkpoint(
+    "checkpoints/PxD-ERC-Hyd81.pt",
+    eqv3_checkpoint="omat24_gradient.pt",
+    eden_yaml_path="eden-readout.yaml",
+    device="cuda",
+)
 
 atoms.calc = PxDEPCCalculator(model, decompose_forces=True)
 energy = atoms.get_potential_energy()     # eV
-forces = atoms.get_forces()               # (N, 3) eV/A (includes density-feedback softening!)
+forces = atoms.get_forces()               # (N, 3) eV/A
 stress = atoms.get_stress()               # (6,) Voigt eV/A^3
-f_epc_fb = atoms.calc.results["forces_density_feedback"]  # -sum_J (dE/dc_J)(dc_J/dR_I)
+f_coeff_fb = atoms.calc.results["forces_coeff_feedback"]      # exact -sum_J (dE/dc_J)(dc_J/dR_I)
+f_elec_joint = atoms.calc.results["forces_electronic_joint"]  # total joint electronic force response
 deform_rho = atoms.calc.get_deformation_density((64, 64, 64))
 ```
 

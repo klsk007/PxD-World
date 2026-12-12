@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import json
 from pathlib import Path
 import time
@@ -27,17 +28,49 @@ from pxd_epc.trainer import (
 )
 
 
+def _sha256(path: Path) -> str | None:
+    if not path.is_file():
+        return None
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def apply_group_holdout(
+    samples: list[HydrideSample],
+    val_groups: set[str],
+    test_groups: set[str] | None = None,
+) -> list[HydrideSample]:
+    """Re-partition dataset by whole (material_pressure) group so reference & perturbations stay isolated."""
+    test_groups = test_groups or set()
+    overlap = val_groups & test_groups
+    if overlap:
+        raise ValueError(f"val_groups and test_groups overlap: {sorted(overlap)}")
+    out = []
+    for s in samples:
+        sc = copy.copy(s)
+        parts = sc.sample_id.split("_")
+        grp = "_".join(parts[:2]) if len(parts) >= 2 else sc.sample_id
+        if grp in test_groups:
+            sc.split = "test"
+        elif grp in val_groups:
+            sc.split = "val"
+        else:
+            sc.split = "train"
+        out.append(sc)
+    return out
+
+
 @torch.no_grad()
 def evaluate_full_benchmark(
     model: PxDEPCModel,
     all_samples: list[HydrideSample],
+    eval_split: str = "val",
 ) -> dict[str, object]:
-    """Evaluate mechanical, electronic density (full FFT grid!), and EPC force-feedback metrics."""
+    """Evaluate mechanical, full-grid density, mode-projected stiffness, and exact VJP force attribution."""
     model.eval()
     by_id = {s.sample_id: s for s in all_samples}
-    val_samples = [s for s in all_samples if s.split == "val"]
+    val_samples = [s for s in all_samples if s.split == eval_split]
 
-    f_maes, df_maes, s_maes_gpa, e_maes_mev, dos_maes = [], [], [], [], []
+    f_maes, df_maes, k_mode_maes, s_maes_gpa, e_maes_mev, dos_maes = [], [], [], [], [], []
     rho_pcts, drho_ne_pcts, drho_rel_pcts = [], [], []
     by_sys: dict[str, dict[str, list[float]]] = {}
     epc_decomp_modes = []
@@ -48,7 +81,9 @@ def evaluate_full_benchmark(
         if s.ref_id and s.ref_id in by_id and s.ref_id not in ref_cache:
             rs = by_id[s.ref_id]
             rg = build_crystal_graph(rs.atoms, cutoff=model.config.cutoff, device=model.dev)
-            rout = model.forward_graph(rg, compute_forces=True, compute_stress=True)
+            rout = model.forward_graph(
+                rg, compute_forces=True, compute_stress=True, decompose_forces=True
+            )
             r_grid = (
                 model.predict_grid_density(
                     rs.atoms,
@@ -59,7 +94,13 @@ def evaluate_full_benchmark(
                 else None
             )
             ref_cache[s.ref_id] = dict(
+                atoms=rs.atoms,
                 forces=rout["forces"].detach().cpu().numpy(),
+                forces_coeff=rout["forces_coeff_feedback"].detach().cpu().numpy(),
+                forces_screen=rout["forces_screen_feedback"].detach().cpu().numpy(),
+                forces_latent=rout["forces_latent_electronic"].detach().cpu().numpy(),
+                forces_joint=rout["forces_electronic_joint"].detach().cpu().numpy(),
+                forces_direct=rout["forces_epc_direct"].detach().cpu().numpy(),
                 grid=r_grid,
                 volume=rs.volume,
                 dft_forces=rs.forces,
@@ -113,13 +154,44 @@ def evaluate_full_benchmark(
                 bucket.setdefault("delta_force_mae_meV_A", []).append(df_err)
 
                 if is_opt_mode:
-                    f_fb = out["forces_density_feedback"].detach().cpu().numpy()
+                    f_coeff = out["forces_coeff_feedback"].detach().cpu().numpy()
+                    f_scr = out["forces_screen_feedback"].detach().cpu().numpy()
+                    f_lat = out["forces_latent_electronic"].detach().cpu().numpy()
+                    f_jnt = out["forces_electronic_joint"].detach().cpu().numpy()
                     f_dir = out["forces_epc_direct"].detach().cpu().numpy()
+
+                    # Minimum-image displacement vector u = R - R_ref for mode-projected stiffness
+                    ref_at = rc["atoms"]
+                    dfrac = s.atoms.get_scaled_positions(wrap=False) - ref_at.get_scaled_positions(wrap=False)
+                    dfrac -= np.rint(dfrac)
+                    u_vec = dfrac @ s.atoms.cell.array
+                    u_norm = float(np.linalg.norm(u_vec))
+                    u_hat = u_vec / max(u_norm, 1e-12)
+                    k_dft = -float(np.sum(df_dft * u_hat)) / max(u_norm, 1e-12)
+                    k_pred = -float(np.sum(df_pred * u_hat)) / max(u_norm, 1e-12)
+                    k_mode_maes.append(abs(k_pred - k_dft))
+
+                    df_coeff_proj = -float(np.sum((f_coeff - rc["forces_coeff"]) * u_hat)) / max(u_norm, 1e-12)
+                    df_scr_proj = -float(np.sum((f_scr - rc["forces_screen"]) * u_hat)) / max(u_norm, 1e-12)
+                    df_lat_proj = -float(np.sum((f_lat - rc["forces_latent"]) * u_hat)) / max(u_norm, 1e-12)
+                    df_dir_proj = -float(np.sum((f_dir - rc["forces_direct"]) * u_hat)) / max(u_norm, 1e-12)
+
                     epc_decomp_modes.append(
                         dict(
                             id=s.sample_id,
+                            disp_norm_A=u_norm,
+                            k_mode_dft_eV_A2=k_dft,
+                            k_mode_pred_eV_A2=k_pred,
+                            k_mode_coeff_eV_A2=df_coeff_proj,
+                            k_mode_screen_eV_A2=df_scr_proj,
+                            k_mode_latent_eV_A2=df_lat_proj,
+                            k_mode_direct_eV_A2=df_dir_proj,
                             dft_delta_f_rms_eV_A=float(np.sqrt(np.mean(df_dft**2))),
-                            density_feedback_f_rms_eV_A=float(np.sqrt(np.mean(f_fb**2))),
+                            coeff_feedback_f_rms_eV_A=float(np.sqrt(np.mean(f_coeff**2))),
+                            density_feedback_f_rms_eV_A=float(np.sqrt(np.mean(f_coeff**2))),
+                            screen_feedback_f_rms_eV_A=float(np.sqrt(np.mean(f_scr**2))),
+                            latent_electronic_f_rms_eV_A=float(np.sqrt(np.mean(f_lat**2))),
+                            electronic_joint_f_rms_eV_A=float(np.sqrt(np.mean(f_jnt**2))),
                             epc_direct_f_rms_eV_A=float(np.sqrt(np.mean(f_dir**2))),
                             k_tf_invA=float(out["k_tf"].detach().cpu().item()),
                             energy_epc_eV=float(out["energy_epc"].detach().cpu().item()),
@@ -156,8 +228,10 @@ def evaluate_full_benchmark(
         for sys_k, m_dict in by_sys.items()
     }
     return dict(
+        eval_split=eval_split,
         force_mae_meV_A=float(np.mean(f_maes)) if f_maes else None,
         delta_force_mae_meV_A=float(np.mean(df_maes)) if df_maes else None,
+        mode_stiffness_mae_eV_A2=float(np.mean(k_mode_maes)) if k_mode_maes else None,
         stress_mae_GPa=float(np.mean(s_maes_gpa)) if s_maes_gpa else None,
         energy_mae_meV_atom=float(np.mean(e_maes_mev)) if e_maes_mev else None,
         dos_ef_mae_per_atom=float(np.mean(dos_maes)) if dos_maes else None,
@@ -170,8 +244,10 @@ def evaluate_full_benchmark(
 
 
 def build_fresh_model(args) -> PxDEPCModel:
+    torch.manual_seed(args.seed)
     cfg = PxDEPCConfig(
         flow_steps=args.flow_steps,
+        epc_use_latent=not getattr(args, "pure_coeff", False),
         backbone_type="eqv3" if args.eqv3 else "standalone",
         eqv3_train_mode=args.eqv3_mode,
         eqv3_unfreeze_top_k=args.unfreeze_top_k,
@@ -189,13 +265,17 @@ def build_fresh_model(args) -> PxDEPCModel:
     return model
 
 
-def strip_chgcar_targets(samples: list[HydrideSample]) -> list[HydrideSample]:
+def strip_chgcar_targets(
+    samples: list[HydrideSample], keep_dos: bool = True
+) -> list[HydrideSample]:
+    """Remove only CHGCAR deformation density targets from training split for single-variable CHGCAR ablation."""
     stripped = []
     for s in samples:
         sc = copy.copy(s)
         if sc.split == "train":
             sc.deform_density = None
-            sc.dos_ef = None
+            if not keep_dos:
+                sc.dos_ef = None
         stripped.append(sc)
     return stripped
 
@@ -212,6 +292,10 @@ def main():
     ap.add_argument("--flow-steps", type=int, default=2)
     ap.add_argument("--epochs", type=int, default=25)
     ap.add_argument("--probes", type=int, default=1024)
+    ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--pure-coeff", action="store_true", help="Disable latent s_1/dh shortcut in EPCFunctionalHead")
+    ap.add_argument("--val-groups", nargs="*", default=None, help="Optional whole-group validation holdout (e.g. H3S_210GPa CaH6_215GPa)")
+    ap.add_argument("--test-groups", nargs="*", default=None, help="Optional whole-group blind test holdout")
     ap.add_argument(
         "--arms",
         default="0,1,2,3",
@@ -225,26 +309,46 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
     print(f"Loading hydride superconductor dataset from {args.manifest}...", flush=True)
     samples = load_samples_from_manifest(args.manifest)
+    if args.val_groups or args.test_groups:
+        samples = apply_group_holdout(
+            samples,
+            val_groups=set(args.val_groups or []),
+            test_groups=set(args.test_groups or []),
+        )
+    eval_target_split = "test" if any(s.split == "test" for s in samples) else "val"
     print(
         f"Loaded {len(samples)} VASP structures "
         f"(train={sum(1 for s in samples if s.split=='train')}, "
-        f"val={sum(1 for s in samples if s.split=='val')})",
+        f"val={sum(1 for s in samples if s.split=='val')}, "
+        f"test={sum(1 for s in samples if s.split=='test')})",
         flush=True,
     )
 
     results: dict[str, object] = {}
 
     # Arm 0: Pretrained Zero-Shot
-    t0 = time.time()
     if 0 in selected_arms:
         print("\n=== [Arm 0/3] Evaluating Zero-Shot Pretrained Model ===", flush=True)
         m0 = build_fresh_model(args)
-        results["0_zero_shot"] = evaluate_full_benchmark(m0, samples)
+        results["0_zero_shot"] = evaluate_full_benchmark(m0, samples, eval_split=eval_target_split)
         (out_dir / "res_arm0.json").write_text(json.dumps(results["0_zero_shot"], indent=2), encoding="utf-8")
         print("Zero-shot summary:", json.dumps(results["0_zero_shot"], indent=2), flush=True)
         del m0
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
+
+    def _finalize_arm(arm_model, ckpt_path: Path, hist: list[dict], t_start: float) -> dict:
+        final_eval = evaluate_full_benchmark(arm_model, samples, eval_split=eval_target_split)
+        saved_meta = torch.load(ckpt_path, map_location="cpu", weights_only=True)
+        arm_model.load_epc_checkpoint(ckpt_path)
+        sel_eval = evaluate_full_benchmark(arm_model, samples, eval_split=eval_target_split)
+        sel_eval["selected_epoch"] = int(saved_meta.get("epoch", len(hist)))
+        sel_eval["checkpoint_sha256"] = _sha256(ckpt_path)
+        sel_eval["wall_sec"] = round(time.time() - t_start, 1)
+        sel_eval["final_train_loss"] = hist[-1]["loss"]
+        sel_eval["final_epoch_eval"] = final_eval
+        sel_eval["epoch_history"] = hist
+        return sel_eval
 
     # Arm 1: Pure MLIP fine-tuning (EPC & ScreenedHartree frozen at 0)
     if 1 in selected_arms:
@@ -264,23 +368,22 @@ def main():
             delta_density_weight=0.0,
             dos_weight=0.0,
             anchor_weight=0.0,
+            seed=args.seed,
         )
-        tr1 = AsymmetricEPCTrainer(model=m1, samples=strip_chgcar_targets(samples), config=cfg1)
-        hist1 = tr1.fit(save_path=out_dir / "arm1_eqv3_only.pt")
-        m1.load_epc_checkpoint(out_dir / "arm1_eqv3_only.pt")
-        res1 = evaluate_full_benchmark(m1, samples)
-        res1["wall_sec"] = round(time.time() - t1, 1)
-        res1["final_train_loss"] = hist1[-1]["loss"]
+        ckpt1 = out_dir / "arm1_eqv3_only.pt"
+        tr1 = AsymmetricEPCTrainer(model=m1, samples=strip_chgcar_targets(samples, keep_dos=False), config=cfg1)
+        hist1 = tr1.fit(save_path=ckpt1)
+        res1 = _finalize_arm(m1, ckpt1, hist1, t1)
         results["1_eqv3_only"] = res1
         (out_dir / "res_arm1.json").write_text(json.dumps(res1, indent=2), encoding="utf-8")
-        print("Arm 1 (`eqv3_only`) summary:", json.dumps(res1, indent=2), flush=True)
+        print("Arm 1 (`eqv3_only`) summary:", json.dumps({k: v for k, v in res1.items() if k != "epoch_history"}, indent=2), flush=True)
         del m1, tr1
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
 
-    # Arm 2: Matched-capacity PxD-EPC WITHOUT CHGCAR density supervision
+    # Arm 2: Single-variable CHGCAR ablation (identical DOS supervision & seed, ONLY CHGCAR removed)
     if 2 in selected_arms:
-        print("\n=== [Arm 2/3] Training Matched-Capacity Control (`epc_no_chgcar`) ===", flush=True)
+        print("\n=== [Arm 2/3] Training Single-Variable Control (`epc_no_chgcar`, DOS kept identical) ===", flush=True)
         t2 = time.time()
         m2 = build_fresh_model(args)
         cfg2 = EPCTrainConfig(
@@ -292,17 +395,16 @@ def main():
             backbone_lr=2e-5,
             density_weight=0.0,
             delta_density_weight=0.0,
-            dos_weight=0.0,
+            dos_weight=0.2,
+            seed=args.seed,
         )
-        tr2 = AsymmetricEPCTrainer(model=m2, samples=strip_chgcar_targets(samples), config=cfg2)
-        hist2 = tr2.fit(save_path=out_dir / "arm2_epc_no_chgcar.pt")
-        m2.load_epc_checkpoint(out_dir / "arm2_epc_no_chgcar.pt")
-        res2 = evaluate_full_benchmark(m2, samples)
-        res2["wall_sec"] = round(time.time() - t2, 1)
-        res2["final_train_loss"] = hist2[-1]["loss"]
+        ckpt2 = out_dir / "arm2_epc_no_chgcar.pt"
+        tr2 = AsymmetricEPCTrainer(model=m2, samples=strip_chgcar_targets(samples, keep_dos=True), config=cfg2)
+        hist2 = tr2.fit(save_path=ckpt2)
+        res2 = _finalize_arm(m2, ckpt2, hist2, t2)
         results["2_epc_no_chgcar"] = res2
         (out_dir / "res_arm2.json").write_text(json.dumps(res2, indent=2), encoding="utf-8")
-        print("Arm 2 (`epc_no_chgcar`) summary:", json.dumps(res2, indent=2), flush=True)
+        print("Arm 2 (`epc_no_chgcar`) summary:", json.dumps({k: v for k, v in res2.items() if k != "epoch_history"}, indent=2), flush=True)
         del m2, tr2
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
@@ -322,16 +424,15 @@ def main():
             density_weight=5.0,
             delta_density_weight=12.0,
             dos_weight=0.2,
+            seed=args.seed,
         )
+        ckpt3 = out_dir / "arm3_pxd_epc_full.pt"
         tr3 = AsymmetricEPCTrainer(model=m3, samples=samples, config=cfg3)
-        hist3 = tr3.fit(save_path=out_dir / "arm3_pxd_epc_full.pt")
-        m3.load_epc_checkpoint(out_dir / "arm3_pxd_epc_full.pt")
-        res3 = evaluate_full_benchmark(m3, samples)
-        res3["wall_sec"] = round(time.time() - t3, 1)
-        res3["final_train_loss"] = hist3[-1]["loss"]
+        hist3 = tr3.fit(save_path=ckpt3)
+        res3 = _finalize_arm(m3, ckpt3, hist3, t3)
         results["3_pxd_epc_full"] = res3
         (out_dir / "res_arm3.json").write_text(json.dumps(res3, indent=2), encoding="utf-8")
-        print("Arm 3 (`pxd_epc_full`) summary:", json.dumps(res3, indent=2), flush=True)
+        print("Arm 3 (`pxd_epc_full`) summary:", json.dumps({k: v for k, v in res3.items() if k != "epoch_history"}, indent=2), flush=True)
 
     out_json = (
         out_dir / "ablation_results.json"

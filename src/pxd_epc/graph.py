@@ -125,46 +125,55 @@ def find_periodic_neighbors(
 
 
 class ProbeMesh:
-    """Periodic 4.0 A atom-to-voxel probe search following the PxD-Bridge / Eden convention."""
+    """Exact periodic atom-to-voxel probe search in arbitrary triclinic cells."""
 
     def __init__(self, atoms: Atoms, shape: tuple[int, int, int], cutoff: float = 4.0):
         self.shape = np.asarray(shape, dtype=np.int64)
         self.cutoff = float(cutoff)
-        cell = np.asarray(atoms.cell.array, dtype=np.float64)
-        wrapped = atoms.copy()
-        wrapped.wrap(eps=0.0)
-        pos = wrapped.positions
+        self.cell = np.asarray(atoms.cell.array, dtype=np.float64)
+        inv_cell = np.linalg.inv(self.cell)
+        frac = (np.asarray(atoms.positions, dtype=np.float64) @ inv_cell) % 1.0
+        pos_wrapped = frac @ self.cell
 
-        self.grid = cell / self.shape[:, None]
-        anchors = np.rint((pos @ np.linalg.inv(cell)) * self.shape).astype(np.int64)
-        self.residual = (pos - anchors @ self.grid).astype(np.float32)
+        self.grid = self.cell / self.shape[:, None]
         extent = 1 + np.ceil(
-            self.cutoff * np.linalg.norm(np.linalg.inv(cell), axis=0)
+            self.cutoff * np.linalg.norm(inv_cell, axis=0)
         ).astype(int)
         shifts = np.array(
             list(product(*(range(-n, n + 1) for n in extent))), dtype=np.int64
         )
-        self.images = (anchors[None] + shifts[:, None] * self.shape).reshape(-1, 3)
+        shift_cart = shifts @ self.cell
+        self.image_pos = (
+            pos_wrapped[None, :, :] + shift_cart[:, None, :]
+        ).reshape(-1, 3)
         self.sites = np.tile(np.arange(len(atoms), dtype=np.int64), len(shifts))
-        self.tree = cKDTree(self.images @ self.grid)
+        self.tree = cKDTree(self.image_pos)
 
     def query_flat_indices(
         self, flat_indices: np.ndarray
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Return (point_idx, atom_idx, cyclic_vec_yzx) for selected flat voxel indices."""
+        flat_indices = np.asarray(flat_indices, dtype=np.int64)
+        if flat_indices.size == 0:
+            return (
+                np.empty(0, dtype=np.int64),
+                np.empty(0, dtype=np.int64),
+                np.empty((0, 3), dtype=np.float32),
+            )
         ijk = np.column_stack(np.unravel_index(flat_indices, self.shape))
         q = ijk @ self.grid
         pairs = cKDTree(q).sparse_distance_matrix(
-            self.tree, self.cutoff + 1e-5, output_type="ndarray"
+            self.tree, self.cutoff + 1e-9, output_type="ndarray"
         )
         points = pairs["i"].astype(np.int64)
         images = pairs["j"].astype(np.int64)
-        delta = (ijk[points] - self.images[images]) @ self.grid
-        keep = (delta**2).sum(axis=1) <= (self.cutoff**2)
+        cart_vec = q[points] - self.image_pos[images]
+        dist_sq = np.einsum("ij,ij->i", cart_vec, cart_vec)
+        keep = dist_sq <= (self.cutoff * self.cutoff + 1e-12)
+        points = points[keep]
         atoms = self.sites[images[keep]]
-        cart_vec = delta[keep].astype(np.float32) - self.residual[atoms]
-        vec_cyclic = cart_vec[:, [1, 2, 0]].copy()
-        return points[keep].copy(), atoms.copy(), vec_cyclic
+        vec_cyclic = cart_vec[keep][:, [1, 2, 0]].astype(np.float32, copy=True)
+        return points.copy(), atoms.copy(), vec_cyclic
 
 
 @dataclass

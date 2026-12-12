@@ -1,0 +1,423 @@
+"""Regression test suite verifying all 10 physics, training, and interface fixes from Codex review."""
+
+from __future__ import annotations
+
+from itertools import product
+import tempfile
+from pathlib import Path
+
+from ase import Atoms
+import numpy as np
+import torch
+
+from pxd_epc import (
+    PxDEPCConfig,
+    PxDEPCModel,
+    ScreenedHartreeLayer,
+    build_crystal_graph,
+)
+from pxd_epc.cli import predict_main
+from pxd_epc.graph import ProbeMesh
+from pxd_epc.trainer import (
+    AsymmetricEPCTrainer,
+    EPCTrainConfig,
+    HydrideSample,
+    _PreparedSample,
+    assert_structures_compatible,
+)
+
+
+def test_1_screening_unlock_and_wakeup():
+    """Item 1: Step-0 exact identity + step-1/multi-step wake-up of screening branch."""
+    torch.manual_seed(101)
+    atoms = Atoms(
+        "SH3",
+        scaled_positions=[[0, 0, 0], [0.5, 0.02, 0], [0, 0.5, -0.03], [0.01, 0, 0.5]],
+        cell=np.eye(3) * 3.1,
+        pbc=True,
+    )
+    model = PxDEPCModel(PxDEPCConfig(flow_steps=2), device="cpu").double()
+    ref = model.bridge.flow_refiner
+
+    # 1. Verify field receivers are non-zero while q_proj/p_proj are zero -> exact step-0 identity
+    assert int(torch.count_nonzero(ref.phi_to_ctx.weight)) > 0
+    assert int(torch.count_nonzero(ref.field_to_1o.weight)) > 0
+    assert int(torch.count_nonzero(ref.hartree.q_proj.weight)) == 0
+    assert int(torch.count_nonzero(ref.hartree.p_proj.weight)) == 0
+
+    g = build_crystal_graph(atoms, dtype=torch.float64)
+    out0 = model.forward_graph(g, compute_forces=True)
+    assert abs(float(out0["energy_screen"].item())) == 0.0
+    assert float(out0["charges"].abs().max().item()) == 0.0
+    assert float(out0["dipoles_cart"].abs().max().item()) == 0.0
+
+    # 2. Verify from-scratch multi-step training wakes up q_proj, p_proj, and E_screen != 0
+    # EVEN when out_proj and epc_head start at zero and ONLY force/energy targets are given!
+    f_tgt = np.array([[0.3, -0.1, 0.2], [-0.2, 0.1, 0.0], [0.0, 0.2, -0.1], [-0.1, -0.2, -0.1]], dtype=np.float32)
+    sample = HydrideSample("s0", atoms, energy=-12.5, forces=f_tgt)
+    tcfg = EPCTrainConfig(
+        epochs=1,
+        bridge_lr=5e-3,
+        epc_lr=5e-3,
+        flow_straight_weight=0.0,
+        flow_ke_weight=0.0,
+        anchor_weight=0.0,
+    )
+    trainer = AsymmetricEPCTrainer(model, [sample], tcfg, dtype=torch.float64)
+    for _ in range(5):
+        m = trainer.step_sample("s0")
+
+    assert int(torch.count_nonzero(ref.hartree.q_proj.weight)) > 0
+    assert int(torch.count_nonzero(ref.hartree.p_proj.weight)) > 0
+    assert m["q_rms"] > 0.0
+    assert m["p_rms"] > 0.0
+    assert abs(m["screen_eV"]) > 0.0
+    print(f"[PASS] Item 1: Screening branch unlocked from scratch (q_rms={m['q_rms']:.3e}, E_scr={m['screen_eV']:.3e} eV)")
+
+
+def test_2_supercell_extensive_screening_and_derivatives():
+    """Item 2: Exact supercell extensivity (1x1x1 vs 2x1x1 vs 3x1x1 vs 2x2x1) + analytical derivatives."""
+    solver = ScreenedHartreeLayer(g_cutoff=4.5, smearing=0.35).double()
+    pos0 = torch.tensor([[0.4, 0.3, 0.2], [1.5, 1.0, 1.2]], dtype=torch.float64)
+    q0 = torch.tensor([0.3, -0.3], dtype=torch.float64)
+    p0 = torch.tensor([[0.08, -0.04, 0.05], [-0.03, 0.06, -0.02]], dtype=torch.float64)
+    ktf = torch.tensor(1.3, dtype=torch.float64)
+    cell0 = torch.tensor([[3.0, 0.2, 0.0], [0.1, 3.1, 0.15], [0.0, 0.1, 2.9]], dtype=torch.float64)
+
+    ref_e = None
+    ref_phi = None
+    ref_fld = None
+    ref_f = None
+    ref_stress = None
+
+    for nx, ny, nz in ((1, 1, 1), (2, 1, 1), (3, 1, 1), (2, 2, 1)):
+        n_rep = nx * ny * nz
+        shifts = [
+            i * cell0[0] + j * cell0[1] + k * cell0[2]
+            for i, j, k in product(range(nx), range(ny), range(nz))
+        ]
+        pos = torch.cat([pos0 + s[None, :] for s in shifts], dim=0).detach().requires_grad_(True)
+        strain = torch.zeros((3, 3), dtype=torch.float64, requires_grad=True)
+        cell_sc = torch.stack([nx * cell0[0], ny * cell0[1], nz * cell0[2]], dim=0)
+        eps = 0.5 * (strain + strain.T)
+        scale = torch.eye(3, dtype=torch.float64) + eps
+        pos_def = pos @ scale
+        cell_def = cell_sc @ scale
+
+        q = q0.repeat(n_rep).detach().requires_grad_(True)
+        p = p0.repeat(n_rep, 1).detach().requires_grad_(True)
+        res = solver.solve_electrostatics(q, p, ktf, pos_def, cell_def)
+
+        e_per_cell = float(res["energy"].item()) / n_rep
+        g_pos, g_strain, g_q, g_p = torch.autograd.grad(
+            res["energy"], [pos, strain, q, p]
+        )
+        # Closed-form Phi_I == dE/dq_I and E_I == -dE/dp_I check
+        assert torch.allclose(res["phi"], g_q, atol=1e-12, rtol=1e-12)
+        assert torch.allclose(res["field_cart"], -g_p, atol=1e-12, rtol=1e-12)
+
+        omega = abs(float(torch.linalg.det(cell_sc).item()))
+        forces_first = (-g_pos[:2]).detach()
+        stress_tensor = (g_strain / omega).detach()
+
+        if ref_e is None:
+            ref_e = e_per_cell
+            ref_phi = res["phi"][:2].detach()
+            ref_fld = res["field_cart"][:2].detach()
+            ref_f = forces_first
+            ref_stress = stress_tensor
+        else:
+            assert abs(e_per_cell - ref_e) < 1e-12, f"{(nx, ny, nz)} E/cell={e_per_cell} != {ref_e}"
+            assert torch.allclose(res["phi"][:2], ref_phi, atol=1e-12)
+            assert torch.allclose(res["field_cart"][:2], ref_fld, atol=1e-12)
+            assert torch.allclose(forces_first, ref_f, atol=1e-12)
+            assert torch.allclose(stress_tensor, ref_stress, atol=1e-12)
+
+    print(f"[PASS] Item 2: Supercell-extensive screening energy ({ref_e:.6f} eV/cell), forces & stress invariant to <1e-12")
+
+
+def test_3_exact_vjp_force_attribution():
+    """Item 3: forces_density_feedback / forces_coeff_feedback == 0 when dE/d(coeff) == 0."""
+    torch.manual_seed(13)
+    model = PxDEPCModel().double().train()
+    with torch.no_grad():
+        model.epc_head.onsite_mlp[0].weight[:, :24].zero_()
+        model.epc_head.onsite_out.weight.normal_(0.0, 0.1)
+        model.epc_head.bond_out.weight.zero_()
+
+    atoms = Atoms(
+        "S2H6",
+        scaled_positions=[
+            [0, 0, 0], [0.5, 0.5, 0.5],
+            [0.52, 0, 0], [0, 0.52, 0], [0, 0, 0.52],
+            [0, 0.48, 0.5], [0.5, 0, 0.48], [0.48, 0.5, 0],
+        ],
+        cell=np.eye(3) * 2.98,
+        pbc=True,
+    )
+    g = build_crystal_graph(atoms, dtype=torch.float64)
+    # Also tests Item 10.6: compute_forces=False with decompose_forces=True auto-enables forces!
+    out = model.forward_graph(g, compute_forces=False, decompose_forces=True)
+    dc = torch.autograd.grad(out["energy"], out["coeff"])[0]
+    assert float(dc.abs().max().item()) == 0.0
+    assert float(out["forces_coeff_feedback"].abs().max().item()) == 0.0
+    assert float(out["forces_density_feedback"].abs().max().item()) == 0.0
+    assert float(out["forces_latent_electronic"].abs().max().item()) > 1e-4
+
+    f_sum = (
+        out["forces_base"]
+        + out["forces_epc_direct"]
+        + out["forces_coeff_feedback"]
+        + out["forces_screen_feedback"]
+        + out["forces_latent_electronic"]
+    )
+    assert torch.allclose(f_sum, out["forces"], atol=1e-13)
+
+    # Also test pure density-coefficient mode (`epc_use_latent=False`)
+    m_pure = PxDEPCModel(PxDEPCConfig(epc_use_latent=False)).double().eval()
+    with torch.no_grad():
+        m_pure.epc_head.onsite_out.weight.normal_(0.0, 0.1)
+    out_p = m_pure.forward_graph(g, compute_forces=True, decompose_forces=True)
+    assert float(out_p["forces_latent_electronic"].abs().max().item()) < 1e-13
+    print("[PASS] Item 3 & 10.6: Exact VJP force decomposition & pure-coeff mode verified")
+
+
+def test_4_7_8_trainer_splits_paired_loss_and_partial_labels():
+    """Items 4, 7, 8: Split isolation, same-parameter paired symmetry, and single-label gradients."""
+    atoms_a = Atoms("H2", positions=[[0, 0, 0], [0.95, 0, 0]], cell=[8, 8, 8], pbc=True)
+    atoms_b = Atoms("H2", positions=[[0, 0, 0], [1.08, 0.05, 0]], cell=[8, 8, 8], pbc=True)
+
+    # Item 4: test split isolation & invalid split / cross-split ref_id rejection
+    m0 = PxDEPCModel()
+    s_tr = HydrideSample("tr", atoms_a, energy=-1.0, split="train")
+    s_va = HydrideSample("va", atoms_b, energy=-0.9, split="val", ref_id="tr")
+    s_te = HydrideSample("te", atoms_b, energy=-0.8, split="test", ref_id="tr")
+    tr = AsymmetricEPCTrainer(m0, [s_tr, s_va, s_te], EPCTrainConfig())
+    assert tr.train_ids == ["tr"] and tr.val_ids == ["va"] and tr.test_ids == ["te"]
+
+    for bad_samples in (
+        [HydrideSample("dup", atoms_a, energy=1.0), HydrideSample("dup", atoms_a, energy=1.0)],
+        [HydrideSample("bad_sp", atoms_a, energy=1.0, split="holdout")],
+        [HydrideSample("miss_ref", atoms_a, energy=1.0, ref_id="nonexistent")],
+        [HydrideSample("self_ref", atoms_a, energy=1.0, ref_id="self_ref")],
+        [
+            HydrideSample("leak_tr", atoms_a, energy=1.0, split="train", ref_id="leak_te"),
+            HydrideSample("leak_te", atoms_b, energy=1.0, split="test"),
+        ],
+    ):
+        failed = False
+        try:
+            AsymmetricEPCTrainer(m0, bad_samples, EPCTrainConfig())
+        except ValueError:
+            failed = True
+        assert failed, f"Expected ValueError for invalid dataset configuration: {bad_samples}"
+
+    # Item 8: Non-force single-target samples (energy-only, density-only, dos-only) update weights
+    for tag, kwargs in (
+        ("energy_only", dict(energy=-2.0)),
+        ("density_only", dict(deform_density=np.ones((4, 4, 4), dtype=np.float32), nelect=2.0)),
+        ("dos_only", dict(dos_ef=1.5)),
+    ):
+        torch.manual_seed(21)
+        m_single = PxDEPCModel().train()
+        with torch.no_grad():
+            m_single.epc_head.onsite_out.weight.normal_(0.0, 0.05)
+        cfg_s = EPCTrainConfig(
+            probes_per_step=32,
+            anchor_weight=0.0,
+            flow_straight_weight=0.0,
+            flow_ke_weight=0.0,
+        )
+        tr_s = AsymmetricEPCTrainer(m_single, [HydrideSample(tag, atoms_a, **kwargs)], cfg_s)
+        before = {k: p.detach().clone() for k, p in m_single.named_parameters()}
+        tr_s.step_sample(tag)
+        changed = sum(not torch.equal(p, before[k]) for k, p in m_single.named_parameters())
+        assert changed > 0, f"Zero parameters updated for {tag}!"
+
+    # Item 7a: Identical pair after parameter update has exact zero paired difference
+    torch.manual_seed(15)
+    m_pair = PxDEPCModel().double().train()
+    f0 = np.array([[0.25, 0, 0], [-0.25, 0, 0]], dtype=np.float32)
+    rho0 = np.zeros((3, 3, 3), dtype=np.float32)
+    pair_samples = [
+        HydrideSample("ref", atoms_a.copy(), forces=f0, deform_density=rho0, nelect=2.0),
+        HydrideSample("dup", atoms_a.copy(), forces=f0, deform_density=rho0, nelect=2.0, ref_id="ref"),
+    ]
+    tr_p = AsymmetricEPCTrainer(m_pair, pair_samples, EPCTrainConfig(probes_per_step=27), dtype=torch.float64)
+    tr_p.step_sample("ref")
+    obs = tr_p.step_sample("dup")
+    assert obs["delta_force_mae"] < 1e-14
+    assert obs["delta_density_pct"] < 1e-12
+
+    # Item 7b: Swapping endpoints of pure paired loss yields identical loss and parameter gradients
+    torch.manual_seed(77)
+    m_sym = PxDEPCModel().double().train()
+    with torch.no_grad():
+        m_sym.epc_head.onsite_out.weight.normal_(0.0, 0.05)
+    init_sd = {k: v.clone() for k, v in m_sym.state_dict().items()}
+    fa = np.array([[0.2, -0.1, 0.0], [-0.2, 0.1, 0.0]], dtype=np.float32)
+    fb = np.array([[-0.1, 0.15, 0.05], [0.1, -0.15, -0.05]], dtype=np.float32)
+    ra = np.full((3, 3, 3), 0.02, dtype=np.float32)
+    rb = np.full((3, 3, 3), -0.03, dtype=np.float32)
+    pure_pair_cfg = EPCTrainConfig(
+        probes_per_step=27,
+        importance_fraction=0.0,
+        anchor_weight=0.0,
+        flow_straight_weight=0.0,
+        flow_ke_weight=0.0,
+        energy_weight=0.0,
+        force_weight=0.0,
+        stress_weight=0.0,
+        density_weight=0.0,
+        dos_weight=0.0,
+        delta_force_weight=10.0,
+        delta_density_weight=10.0,
+        seed=123,
+    )
+    tr_ab = AsymmetricEPCTrainer(
+        m_sym,
+        [
+            HydrideSample("A", atoms_a, forces=fa, deform_density=ra, nelect=2.0),
+            HydrideSample("B", atoms_b, forces=fb, deform_density=rb, nelect=2.0, ref_id="A"),
+        ],
+        pure_pair_cfg,
+        dtype=torch.float64,
+    )
+    loss_ab, _ = tr_ab.compute_sample_loss("B")
+    m_sym.zero_grad(set_to_none=True)
+    loss_ab.backward()
+    grads_ab = {k: p.grad.detach().clone() for k, p in m_sym.named_parameters() if p.grad is not None}
+
+    m_sym.load_state_dict(init_sd)
+    tr_ba = AsymmetricEPCTrainer(
+        m_sym,
+        [
+            HydrideSample("B", atoms_b, forces=fb, deform_density=rb, nelect=2.0),
+            HydrideSample("A", atoms_a, forces=fa, deform_density=ra, nelect=2.0, ref_id="B"),
+        ],
+        pure_pair_cfg,
+        dtype=torch.float64,
+    )
+    loss_ba, _ = tr_ba.compute_sample_loss("A")
+    m_sym.zero_grad(set_to_none=True)
+    loss_ba.backward()
+    grads_ba = {k: p.grad.detach().clone() for k, p in m_sym.named_parameters() if p.grad is not None}
+
+    assert abs(float(loss_ab.item()) - float(loss_ba.item())) < 1e-13
+    for k in grads_ab:
+        assert torch.allclose(grads_ab[k], grads_ba[k], atol=1e-12)
+
+    print("[PASS] Items 4, 7, 8: Split guards, non-force gradients, and symmetric live paired loss verified")
+
+
+def test_9_10_exact_probemesh_unbiased_sampling_and_cli_guards():
+    """Items 9 & 10: Exact ProbeMesh in triclinic cells, unbiased importance weights, and I/O guards."""
+    # Item 9a: Codex coarse-grid counterexample
+    a_cubic = Atoms("H", positions=[[0.4, 0.0, 0.0]], cell=[12.6, 12.6, 12.6], pbc=True)
+    mesh_c = ProbeMesh(a_cubic, (12, 12, 12), cutoff=4.0)
+    flat_c = np.ravel_multi_index(np.array([[4, 0, 0], [9, 2, 0]]).T, (12, 12, 12))
+    pts_c, _, _ = mesh_c.query_flat_indices(flat_c)
+    assert 0 in pts_c and 1 not in pts_c
+
+    # Item 9b: Skewed triclinic cell across periodic boundary + multi-resolution consistency
+    tri_cell = np.array([[4.2, 0.7, 0.3], [0.4, 4.5, -0.5], [-0.3, 0.6, 4.8]], dtype=np.float64)
+    a_tri = Atoms(
+        "CH",
+        positions=[[-0.15, 4.42, 0.11], [2.13, -0.08, 4.77]],
+        cell=tri_cell,
+        pbc=True,
+    )
+    mesh_6 = ProbeMesh(a_tri, (6, 6, 6), cutoff=3.2)
+    mesh_12 = ProbeMesh(a_tri, (12, 12, 12), cutoff=3.2)
+    all_6 = np.arange(216, dtype=np.int64)
+    pts6, sites6, vcyc6 = mesh_6.query_flat_indices(all_6)
+
+    # Brute-force exact check over all 5^3 periodic images
+    inv_c = np.linalg.inv(tri_cell)
+    pos_w = ((a_tri.positions @ inv_c) % 1.0) @ tri_cell
+    ijk6 = np.column_stack(np.unravel_index(all_6, (6, 6, 6)))
+    q6 = ijk6 @ (tri_cell / 6.0)
+    bf_pairs = set()
+    for p_i in range(216):
+        for s_i in range(len(a_tri)):
+            for sh in product(range(-2, 3), repeat=3):
+                d = q6[p_i] - (pos_w[s_i] + np.asarray(sh) @ tri_cell)
+                dist = float(np.linalg.norm(d))
+                if dist <= 3.2 + 1e-12:
+                    bf_pairs.add((p_i, s_i, round(float(d[1]), 5), round(float(d[2]), 5), round(float(d[0]), 5)))
+    got_pairs = {
+        (int(p), int(s), round(float(v[0]), 5), round(float(v[1]), 5), round(float(v[2]), 5))
+        for p, s, v in zip(pts6, sites6, vcyc6)
+    }
+    assert got_pairs == bf_pairs
+
+    # Shared physical grid points between 6^3 and 12^3 (even indices 2*i, 2*j, 2*k)
+    even_12 = np.ravel_multi_index((2 * ijk6).T, (12, 12, 12))
+    pts12, sites12, vcyc12 = mesh_12.query_flat_indices(even_12)
+    got_12 = {
+        (int(p), int(s), round(float(v[0]), 5), round(float(v[1]), 5), round(float(v[2]), 5))
+        for p, s, v in zip(pts12, sites12, vcyc12)
+    }
+    assert got_12 == bf_pairs
+
+    # Item 10.1: Codex 4-voxel analytical counterexample for unbiased importance sampling
+    a_small = Atoms("H", positions=[[0, 0, 0]], cell=[5, 5, 5], pbc=True)
+    s_small = HydrideSample("v4", a_small, deform_density=np.array([[[5.0, 1.0], [1.0, 1.0]]], dtype=np.float32))
+    prep_s = _PreparedSample(s_small, cutoff=4.0, device=torch.device("cpu"), dtype=torch.float32)
+    err_vec = torch.tensor([1.0, 0.0, 0.0, 0.0], dtype=torch.float32)
+    rng = np.random.default_rng(2026)
+    ests = []
+    for _ in range(20000):
+        idx, _, _, w = prep_s.sample_voxels(1, imp_frac=0.8, rng=rng, device=torch.device("cpu"), dtype=torch.float32)
+        ests.append(float((w * err_vec[idx]).mean().item()))
+    emp_mean = float(np.mean(ests))
+    assert abs(emp_mean - 0.25) < 0.01, f"Biased importance estimator mean={emp_mean:.4f} != 0.25"
+
+    # Item 10.3 & 10.4 & 10.5: Structure compatibility & CLI / checkpoint guards
+    a_shifted = a_tri.copy()
+    a_shifted.positions[0, 0] += 0.05
+    failed_compat = False
+    try:
+        assert_structures_compatible(a_tri, a_shifted, sample_id="mismatch")
+    except ValueError:
+        failed_compat = True
+    assert failed_compat
+
+    with tempfile.TemporaryDirectory() as tmp:
+        tdir = Path(tmp)
+        poscar = tdir / "POSCAR"
+        from ase.io import write as ase_write
+
+        ase_write(str(poscar), a_small, format="vasp", vasp5=True)
+        ckpt = tdir / "standalone.pt"
+        PxDEPCModel().save_checkpoint(ckpt)
+
+        for bad_cli in (
+            [str(poscar), "--ckpt", str(ckpt), "--chgcar-out", str(tdir / "CHGCAR")],
+            [str(poscar), "--ckpt", str(ckpt), "--grid", "4", "4", "4", "--chgcar-out", str(tdir / "CHGCAR")],
+        ):
+            failed_cli = False
+            try:
+                predict_main(bad_cli)
+            except ValueError:
+                failed_cli = True
+            assert failed_cli
+
+        # Explicit deformation density export without POTCAR succeeds cleanly
+        deform_out = tdir / "DEFORM_CHGCAR"
+        predict_main([
+            str(poscar), "--ckpt", str(ckpt), "--grid", "4", "4", "4",
+            "--deform-chgcar-out", str(deform_out),
+        ])
+        assert deform_out.is_file()
+
+    print(f"[PASS] Items 9 & 10: Exact ProbeMesh, unbiased sampling (mean={emp_mean:.4f} vs 0.25), and CLI/I/O guards verified")
+
+
+if __name__ == "__main__":
+    test_1_screening_unlock_and_wakeup()
+    test_2_supercell_extensive_screening_and_derivatives()
+    test_3_exact_vjp_force_attribution()
+    test_4_7_8_trainer_splits_paired_loss_and_partial_labels()
+    test_9_10_exact_probemesh_unbiased_sampling_and_cli_guards()
+    print("\nALL 10 CODEX REVIEW FIX REGRESSION TESTS PASSED!")

@@ -8,8 +8,9 @@ multipoles in compressed hydride superconductors:
 
 Features:
   1. Strict unit-cell charge neutrality projection: sum_I q_I == 0.
-  2. Exact discrete diagonal self-interaction subtraction (zero spurious self-force or
-     lattice-anisotropy dipole self-torque).
+  2. Supercell-extensive continuous isolated single-source self-interaction subtraction
+     (strictly invariant under arbitrary N1 x N2 x N3 supercell replication, with zero
+     spurious self-force or lattice-anisotropy dipole self-torque).
   3. C^1-smooth raised-cosine reciprocal cutoff w_taper(G) -> machine-precision O(3)
      invariance AND smooth analytical virial stress dE_screen / d(strain).
   4. Closed-form differentiable site potential Phi_I (0e) and screened electric field
@@ -22,6 +23,7 @@ from __future__ import annotations
 
 from itertools import product
 import math
+import numpy as np
 import torch
 from torch import nn
 import torch.nn.functional as F
@@ -71,6 +73,62 @@ class ScreenedHartreeLayer(nn.Module):
         inv_sp = math.log(math.expm1(self.init_k_tf))
         nn.init.constant_(self.ktf_mlp[-1].bias, inv_sp)
 
+        # Precompute cell-independent piecewise Gauss-Legendre radial quadrature on
+        # [0, g_taper] (48 pts) and [g_taper, g_cutoff] (32 pts) for the continuous
+        # isolated single-source Yukawa-Gaussian self-energy integrals C_q(k_TF), C_p(k_TF).
+        # Using non-persistent buffers preserves exact state_dict compatibility with v0.1.0.
+        gl_g, gl_w_base = self._build_isolated_self_quadrature()
+        self.register_buffer("gl_g", gl_g, persistent=False)
+        self.register_buffer("gl_w_base", gl_w_base, persistent=False)
+
+    def _build_isolated_self_quadrature(self) -> tuple[torch.Tensor, torch.Tensor]:
+        if self.g_cutoff <= 0.0:
+            z = torch.zeros(1, dtype=torch.float64)
+            return z, z
+        segments: list[tuple[float, float, int]] = []
+        if self.g_taper > 0.0:
+            segments.append((0.0, self.g_taper, 48))
+        if self.g_cutoff > self.g_taper:
+            segments.append((self.g_taper, self.g_cutoff, 32))
+        g_list, w_list = [], []
+        for a, b, n_pts in segments:
+            xi, wi = np.polynomial.legendre.leggauss(n_pts)
+            mid = 0.5 * (a + b)
+            half = 0.5 * (b - a)
+            gi = mid + half * xi
+            wi_scaled = half * wi
+            t = np.clip((gi - self.g_taper) / max(self.g_cutoff - self.g_taper, 1e-6), 0.0, 1.0)
+            w_taper = 0.5 * (1.0 + np.cos(math.pi * t))
+            env = np.exp(-(self.smearing**2) * (gi**2)) * w_taper
+            g_list.append(gi)
+            w_list.append(wi_scaled * env)
+        return (
+            torch.tensor(np.concatenate(g_list), dtype=torch.float64),
+            torch.tensor(np.concatenate(w_list), dtype=torch.float64),
+        )
+
+    def isolated_self_coefficients(
+        self, k_tf: torch.Tensor
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        """Cell-independent isolated single-source self-energy coefficients (C_q, C_p).
+
+        Computes the continuous 3D Fourier self-interaction integrals:
+            C_q(k_TF) = int_{|G| < G_c} d^3G / (2*pi)^3 * v_tilde(G; k_TF)
+            C_p(k_TF) = (1/3) * int_{|G| < G_c} d^3G / (2*pi)^3 * G^2 * v_tilde(G; k_TF)
+        so E_self_iso = 0.5 * C_q * sum_I q_I^2 + 0.5 * C_p * sum_I ||p_I||^2 scales
+        strictly extensively across arbitrary supercell replications.
+        """
+        if self.g_cutoff <= 0.0:
+            z = k_tf * 0.0
+            return z, z
+        g_q = self.gl_g.to(device=k_tf.device, dtype=k_tf.dtype)
+        w_q = self.gl_w_base.to(device=k_tf.device, dtype=k_tf.dtype)
+        g2_q = g_q.square()
+        denom = g2_q + k_tf.square()
+        c_q = (2.0 * COULOMB_EV_A / math.pi) * (w_q * g2_q / denom).sum()
+        c_p = (2.0 * COULOMB_EV_A / (3.0 * math.pi)) * (w_q * g2_q.square() / denom).sum()
+        return c_q, c_p
+
     def readout_multipoles(
         self, h: torch.Tensor, s_std: torch.Tensor
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
@@ -110,7 +168,7 @@ class ScreenedHartreeLayer(nn.Module):
                 .cpu()
                 .tolist()
             )
-            extents = [max(1, min(int(n) + 1, 16)) for n in extents]
+            extents = [max(1, min(int(n) + 1, 64)) for n in extents]
             _ = inv_recip  # unused guard
 
         m_list = [
@@ -174,20 +232,28 @@ class ScreenedHartreeLayer(nn.Module):
         im_s = (-q[None, :] * sin_t - gamma * cos_t).sum(dim=1)  # (G,)
 
         s_sq = re_s.square() + im_s.square()  # (G,)
-        self_sq = (q[None, :].square() + gamma.square()).sum(dim=1)  # (G,)
+        e_recip_nz = 0.5 * (kernel * s_sq).sum()
 
-        e_screen = 0.5 * (kernel * (s_sq - self_sq)).sum()
+        # Finite Yukawa G=0 background term (identically 0 when sum_I q_I == 0, and
+        # preserves exact supercell extensivity even for synthetic non-neutral inputs).
+        q_tot = q.sum()
+        k0 = prefac / k_tf.square()
+        e_g0 = 0.5 * k0 * q_tot.square()
+
+        # Subtract cell-independent continuous isolated single-source self-energy
+        c_q, c_p = self.isolated_self_coefficients(k_tf)
+        e_self_iso = 0.5 * c_q * q.square().sum() + 0.5 * c_p * p_cart.square().sum()
+        e_screen = e_recip_nz + e_g0 - e_self_iso
 
         # Exact closed-form derivatives: Phi_I = dE_screen / dq_I, E_I = -dE_screen / dp_I
         phi = (
-            kernel[:, None]
-            * (re_s[:, None] * cos_t - im_s[:, None] * sin_t - q[None, :])
-        ).sum(dim=0)  # (N,)
+            kernel[:, None] * (re_s[:, None] * cos_t - im_s[:, None] * sin_t)
+        ).sum(dim=0) + k0 * q_tot - c_q * q  # (N,)
 
         coeff_e = kernel[:, None] * (
-            re_s[:, None] * sin_t + im_s[:, None] * cos_t + gamma
+            re_s[:, None] * sin_t + im_s[:, None] * cos_t
         )  # (G, N)
-        field_cart = coeff_e.transpose(0, 1) @ g_vecs  # (N, 3) Cartesian (x, y, z)
+        field_cart = coeff_e.transpose(0, 1) @ g_vecs + c_p * p_cart  # (N, 3) Cartesian
         field_cyclic = field_cart[:, [1, 2, 0]]  # (N, 3) cyclic (y, z, x) for 20x1o
 
         return dict(

@@ -1,0 +1,151 @@
+{
+  "environment": {
+    "commit": "ac21f624847c477d9bc7dbfad734036a89c9a45d",
+    "python": "3.12.3",
+    "torch": "2.12.1+cpu",
+    "e3nn": "0.5.9",
+    "numpy": "2.4.4",
+    "ase": "3.29.0"
+  },
+  "stale_checkpoint": {
+    "json_null_became_nan": true,
+    "validation_force_mae_is_nan": true,
+    "training_epochs": 1,
+    "selected_epoch": 77,
+    "eval_split": "test",
+    "checkpoint_unchanged": true,
+    "reported_sha_matches_old": true,
+    "reported_test_mae_meV_A": 91.993547976017,
+    "actual_last_epoch_test_mae_meV_A": 42.63719543814659
+  },
+  "sample_checks": {
+    "malformed_force_and_stress_loss": 0.5956475138664246,
+    "broadcast_warnings": [
+      "Using a target size (torch.Size([3])) that is different to the input size (torch.Size([2, 3])). This will likely lead to incorrect results due to broadcasting. Please ensure they have the same size.",
+      "Using a target size (torch.Size([1])) that is different to the input size (torch.Size([6])). This will likely lead to incorrect results due to broadcasting. Please ensure they have the same size."
+    ],
+    "arm1_rho_only": "element 0 of tensors does not require grad and does not have a grad_fn"
+  },
+  "pairs": {
+    "identity": {
+      "disp_norm_A": 0.0,
+      "k_mode_dft_eV_A2": null,
+      "k_mode_pred_eV_A2": null,
+      "delta_force_mae_meV_A": 0.0
+    },
+    "permuted": {
+      "disp_norm_A": 1.4142135623730951,
+      "k_mode_dft_eV_A2": 0.7999999999999999,
+      "k_mode_pred_eV_A2": 0.4073796272277831,
+      "delta_force_mae_meV_A": 130.87345759073895
+    },
+    "changed_cell_same_cartesian": {
+      "disp_norm_A": 0.16666666666666666,
+      "k_mode_dft_eV_A2": -0.0,
+      "k_mode_pred_eV_A2": -0.0,
+      "delta_force_mae_meV_A": 0.0
+    }
+  },
+  "selection": {
+    "force": {
+      "without_rho": 1,
+      "with_rho": 1
+    },
+    "joint": {
+      "without_rho": 1,
+      "with_rho": 2
+    }
+  },
+  "derivatives": {
+    "external_dFx_dx": null,
+    "step_A": 1e-05,
+    "forces": {
+      "value_eV_A": -0.43351068331925047,
+      "internal_dFx_dx": -0.3607192607661266,
+      "central_difference": -0.3607192597565589
+    },
+    "forces_epc_direct": {
+      "value_eV_A": -0.1791894638594448,
+      "internal_dFx_dx": -0.022408210541395517,
+      "central_difference": 0.6593780635527624
+    },
+    "forces_coeff_feedback": {
+      "value_eV_A": -0.061819930517415564,
+      "internal_dFx_dx": 0.09577333712789675,
+      "central_difference": 0.0957733372285857
+    },
+    "forces_latent_electronic": {
+      "value_eV_A": -1.5265566588595902e-16,
+      "internal_dFx_dx": 0.6817862742805596,
+      "central_difference": -2.6020852139652103e-11
+    }
+  },
+  "eqv3_scalar_stub": {
+    "initial": 1.0,
+    "after_loading_frozen": 2.0,
+    "frozen_has_eqv3_finetuned": false,
+    "after_resave_and_restore": 1.0,
+    "cli_requested": {
+      "mode": "frozen",
+      "flow_steps": 4
+    },
+    "cli_got": {
+      "mode": "top_blocks",
+      "flow_steps": 2,
+      "trainable": true
+    }
+  },
+  "legacy": {
+    "original_eV": 0.8306662440299988,
+    "abs_direct_difference_eV": 0.03253263235092163,
+    "abs_from_checkpoint_difference_eV": 0.0,
+    "missing_backbone_and_dos_two_loads_eV": [
+      -0.653858482837677,
+      -0.3789181709289551
+    ],
+    "Hyd81_metadata_only": {
+      "sha256": "7494d6157fbb6a30b3112aa79ee26e4c3f1214ac931a314765d9b94ef900932d",
+      "has_epc_use_latent": false,
+      "has_provenance": false
+    }
+  },
+  "hyd81_storage_shells": {
+    "archive_sha256": "7494d6157fbb6a30b3112aa79ee26e4c3f1214ac931a314765d9b94ef900932d",
+    "saved_keys": 45,
+    "saved_elements": 4363937,
+    "top_blocks": {
+      "identical_after_load": 45,
+      "keys_resaved": 45,
+      "identical_resaved": 45
+    },
+    "frozen": {
+      "identical_after_load": 45,
+      "keys_resaved": 0,
+      "identical_resaved": 0
+    }
+  },
+  "isolated_atom": {
+    "normal": [
+      [
+        -0.0,
+        -0.0,
+        -0.0
+      ]
+    ],
+    "decomposed": "element 0 of tensors does not require grad and does not have a grad_fn"
+  },
+  "distances": {
+    "20261211": {
+      "n": 117,
+      "min_A": 0.8737641426336628,
+      "below_078_A": {}
+    },
+    "320": {
+      "n": 117,
+      "min_A": 0.760724555335767,
+      "below_078_A": {
+        "groups/CaH6_185GPa/sscha_force_06": 0.760724555335767
+      }
+    }
+  }
+}

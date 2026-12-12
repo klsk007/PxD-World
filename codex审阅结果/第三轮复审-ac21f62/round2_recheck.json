@@ -1,0 +1,126 @@
+{
+  "cli": {
+    "manifest": {
+      "A_100GPa_ref": "train",
+      "B_110GPa_ref": "val",
+      "C_120GPa_ref": "test"
+    },
+    "val_only": {
+      "A_100GPa_ref": "train",
+      "B_110GPa_ref": "val",
+      "C_120GPa_ref": "test"
+    },
+    "test_only": {
+      "A_100GPa_ref": "train",
+      "B_110GPa_ref": "val",
+      "C_120GPa_ref": "test"
+    },
+    "typo_test": "Unknown group name(s) ['C_121GPa'] not present in dataset; available groups: ['A_100GPa', 'B_110GPa', 'C_120GPa']",
+    "both": {
+      "A_100GPa_ref": "train",
+      "B_110GPa_ref": "val",
+      "C_120GPa_ref": "test"
+    },
+    "real_arm1_val_only": {
+      "split_log": [
+        "Loaded 3 VASP structures (train=1, val=1, test=1)"
+      ],
+      "exit_code": 0,
+      "error": [],
+      "eval_split": "test",
+      "selected_epoch": 1,
+      "output_files": [
+        "ablation_arm_1.json",
+        "arm1_eqv3_only.pt",
+        "res_arm1.json"
+      ]
+    }
+  },
+  "electrostatics": {
+    "unit": "eV per primitive cell",
+    "cutoff_4.5": {
+      "1": -0.15740798828416258,
+      "2": -0.15740798828416236,
+      "3": -0.15740798828416228,
+      "32": -0.15740798828416214,
+      "33": -0.15740798828416216,
+      "65": -0.15740798828416291
+    },
+    "cutoff_2.0": {
+      "1": -0.36589869117258156,
+      "2": -0.36589869117258156,
+      "3": -0.3658986911725815
+    },
+    "cutoff_2.0_sides_pi_times_1_plusminus_1e-8": [
+      -0.36589869117258156,
+      -0.36589869117257984
+    ]
+  },
+  "load": {
+    "from_checkpoint_abs_energy_difference_eV": 0.0,
+    "direct_load_latent_config_mismatch": {
+      "status": "Checkpoint forward-config mismatch (epc_use_latent: saved=False vs model=True). Use `PxDEPCModel.from_checkpoint(path, ...)` to preserve exact forward semantics, or pass `allow_config_override=True` to override intentionally."
+    },
+    "bridge_only_loader_with_hyd81": {
+      "nonzero_before": [
+        0,
+        0,
+        64,
+        24
+      ],
+      "rejected": "Checkpoint checkpoints\\PxD-ERC-Hyd81.pt is a full PxD-EPC checkpoint (contains 'epc_head'/'decoder'), not an upstream PxD-Bridge checkpoint. Passing a full PxD-EPC checkpoint to `load_pxd_bridge_checkpoint` would skip 'decoder'/'epc_head' and overwrite screening field-injection receivers. Use `PxDEPCModel.from_checkpoint(..., reinit_dead_screening=True)` or `model.load_epc_checkpoint(...)` instead."
+    }
+  },
+  "controlled_selection": {
+    "without_density": {
+      "orders": [
+        "3210",
+        "3201"
+      ],
+      "selected_epoch": 1
+    },
+    "with_density": {
+      "orders": [
+        "3210",
+        "3201"
+      ],
+      "selected_epoch": 1
+    }
+  },
+  "parameter_derivative": {
+    "forces": {
+      "value_eV_A": -0.43351068331925047,
+      "autograd": 0.05917498453667634,
+      "central_difference": 0.05917498455132452
+    },
+    "forces_epc_direct": {
+      "value_eV_A": -0.1791894638594448,
+      "autograd": 0.05885690409425747,
+      "central_difference": 0.05885690409768162
+    },
+    "forces_coeff_feedback": {
+      "value_eV_A": -0.061819930517415564,
+      "autograd": 0.0003180804424188794,
+      "central_difference": 0.0003180804446223373
+    },
+    "forces_latent_electronic": {
+      "value_eV_A": -1.5265566588595902e-16,
+      "autograd": -7.193559548349372e-18,
+      "central_difference": 9.020562075079397e-12
+    }
+  },
+  "data": {
+    "structure_and_chgcar": "Sample 'mixed': atomic position mismatch between mechanical and CHGCAR structures (max periodic displacement = 0.250000 A > 0.001 A)",
+    "different_species": "Paired species/order mismatch: sample 'A_displaced' (HHe, Z=[2, 1]) cannot pair with ref_id='A_ref' (H2, Z=[1, 1])",
+    "grid_mismatch": "Paired FFT grid shape mismatch between sample 'A_displaced' (4, 4, 4) and ref_id='A_ref' (3, 3, 3)",
+    "grid_mismatch_eval": "Paired FFT grid shape mismatch between sample 'A_displaced' (4, 4, 4) and ref_id='A_ref' (3, 3, 3)",
+    "zero_displacement": {
+      "delta_force_mae_meV_A": 333.3333333333333,
+      "mode_stiffness_mae_eV_A2": null
+    }
+  },
+  "frozen_nonzero_flow_with_standalone": {
+    "no_label_loss": 0.0,
+    "max_abs_backbone_grad": 0.0
+  }
+}

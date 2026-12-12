@@ -1,0 +1,12 @@
+{
+  "skew_cell": {
+    "ase_and_enumeration_disp_A": 2.9740880955344955,
+    "ase_and_enumeration_k_eV_A2": 0.1831501831501831,
+    "repo_disp_A": 5.0403571302041685,
+    "repo_k_eV_A2": -0.17240564923716403
+  },
+  "eval_split": {
+    "--test-groups": "val",
+    "--test-groups B_100GPa": "test"
+  }
+}

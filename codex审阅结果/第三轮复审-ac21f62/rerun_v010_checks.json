@@ -1,0 +1,206 @@
+{
+  "checkpoint_sha256": "7494d6157fbb6a30b3112aa79ee26e4c3f1214ac931a314765d9b94ef900932d",
+  "checkpoint_config": {
+    "width": 64,
+    "use_odd": true,
+    "cutoff": 4.0,
+    "flow_steps": 2,
+    "flow_channels": 24,
+    "flow_solver": "heun",
+    "g_cutoff": 4.5,
+    "smearing": 0.35,
+    "init_k_tf": 1.25,
+    "epc_hidden_dim": 96,
+    "enable_dos_head": true,
+    "backbone_type": "eqv3",
+    "eqv3_train_mode": "top_blocks",
+    "eqv3_unfreeze_top_k": 1,
+    "decoder_type": "edengnn"
+  },
+  "environment": {
+    "torch": "2.12.1+cpu",
+    "numpy": "2.4.4",
+    "ase": "3.29.0",
+    "scipy": "1.18.0",
+    "e3nn": "0.5.9",
+    "spglib": "2.8.0"
+  },
+  "archive": {
+    "metrics": {
+      "res_arm0_zero_shot": {
+        "force_mae_meV_A": 35.316952193776764,
+        "delta_force_mae_meV_A": 34.55729811038408,
+        "E_rho_pct": 3.568842986684947,
+        "dos_ef_mae_per_atom": 0.6661717938865983
+      },
+      "res_arm1": {
+        "force_mae_meV_A": 23.58827498068826,
+        "delta_force_mae_meV_A": 23.51001976057887,
+        "E_rho_pct": 3.5708656103411514,
+        "dos_ef_mae_per_atom": 0.6662608305609808
+      },
+      "res_arm2": {
+        "force_mae_meV_A": 26.37984256984459,
+        "delta_force_mae_meV_A": 24.977556287517977,
+        "E_rho_pct": 2.9623087379847406,
+        "dos_ef_mae_per_atom": 0.6735520949306992
+      },
+      "res_arm3": {
+        "force_mae_meV_A": 19.8239397464527,
+        "delta_force_mae_meV_A": 19.58693014199121,
+        "E_rho_pct": 0.9516725023690255,
+        "dos_ef_mae_per_atom": 0.020095939015814482
+      }
+    },
+    "screen_energy_eV": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "feedback_to_direct_rms_ratios": {
+      "H3S_140GPa_mode_03": 8.766660820195012,
+      "H3S_175GPa_mode_03": 13.811342204302663,
+      "H3S_210GPa_mode_03": 25.639937069944015,
+      "CaH6_150GPa_mode_03": 6.556063936835087,
+      "CaH6_185GPa_mode_03": 13.95495928922171,
+      "CaH6_215GPa_mode_03": 69.00815338652751,
+      "LaH10_165GPa_mode_03": 44.4163270121229,
+      "LaH10_195GPa_mode_03": 42.782408964005285,
+      "LaH10_225GPa_mode_03": 43.34054917189219
+    }
+  },
+  "space_groups": {
+    "H3S": {
+      "ref": {
+        "Im-3m (229)": 3
+      },
+      "displaced": {
+        "R-3m (166)": 9
+      }
+    },
+    "CaH6": {
+      "ref": {
+        "Im-3m (229)": 3
+      },
+      "displaced": {
+        "P4/mmm (123)": 9
+      }
+    },
+    "LaH10": {
+      "ref": {
+        "Fm-3m (225)": 3
+      },
+      "displaced": {
+        "P-1 (2)": 9
+      }
+    }
+  },
+  "probes": [
+    {
+      "grid_index": [
+        4,
+        0,
+        0
+      ],
+      "true_distance_A": 3.8,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "grid_index": [
+        9,
+        2,
+        0
+      ],
+      "true_distance_A": 4.124621194728068,
+      "expected": false,
+      "actual": false
+    }
+  ],
+  "screen_energy_controlled_input": {
+    "1x1x1_eV_per_primitive_cell": {
+      "raw": 0.7519716113843866,
+      "diagonal": 0.6451436141796054,
+      "returned": -0.15740798828416258
+    },
+    "2x1x1_eV_per_primitive_cell": {
+      "raw": 0.7519716113843868,
+      "diagonal": 0.7820010961277419,
+      "returned": -0.15740798828416236
+    },
+    "3x1x1_eV_per_primitive_cell": {
+      "raw": 0.7519716113843868,
+      "diagonal": 0.8417868994534405,
+      "returned": -0.15740798828416228
+    }
+  },
+  "hyd81_refiner_synthetic_input": {
+    "as_released": {
+      "nonzero_weights": {
+        "hartree.q_proj.weight": 0,
+        "hartree.p_proj.weight": 0,
+        "phi_to_ctx.weight": 0,
+        "field_to_1o.weight": 0
+      },
+      "abs_max_grads": {
+        "hartree.q_proj.weight": 0.0,
+        "hartree.p_proj.weight": 0.0,
+        "phi_to_ctx.weight": 0.0,
+        "field_to_1o.weight": 0.0
+      },
+      "screen_eV": 0.0,
+      "max_abs_q": 0.0,
+      "max_abs_p": 0.0
+    },
+    "only_field_injection_reinitialized": {
+      "nonzero_weights": {
+        "hartree.q_proj.weight": 0,
+        "hartree.p_proj.weight": 0,
+        "phi_to_ctx.weight": 64,
+        "field_to_1o.weight": 24
+      },
+      "abs_max_grads": {
+        "hartree.q_proj.weight": 1.5386553381487018e-05,
+        "hartree.p_proj.weight": 1.5553974422979345e-07,
+        "phi_to_ctx.weight": 0.0,
+        "field_to_1o.weight": 0.0
+      },
+      "screen_eV": 0.0,
+      "max_abs_q": 0.0,
+      "max_abs_p": 0.0
+    },
+    "max_abs_h1_change_before_training": 0.0
+  },
+  "hidden_only_counterexample": {
+    "max_abs_dE_dc": 0.0,
+    "reported_feedback_rms_eV_per_A": 0.0
+  },
+  "training": {
+    "train_ids_including_test_probe": [
+      "partial"
+    ],
+    "requires_grad": {
+      "energy": true,
+      "probe_density": true,
+      "dos_ef": true
+    },
+    "partial_step_loss": 1823.561279296875,
+    "changed_parameter_tensors": 157,
+    "without_anchor": "completed"
+  },
+  "identical_pair_after_one_update": {
+    "expected_both": 0,
+    "delta_force_mae_eV_per_A": 0.0,
+    "delta_density_pct": 0.0
+  },
+  "interface": {
+    "decompose_without_forces": "completed",
+    "standalone_loading_hyd81": "ValueError Checkpoint architecture mismatch on 'backbone_type': checkpoint requires 'eqv3' (saved config: backbone_type='eqv3', decoder_type='edengnn'), but model was initialized with 'standalone'. Use `PxDEPCModel.from_checkpoint(path, eqv3_checkpoint=..., eden_yaml_path=...)` or supply a matching `PxDEPCConfig`."
+  }
+}

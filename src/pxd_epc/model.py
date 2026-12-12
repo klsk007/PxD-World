@@ -74,6 +74,43 @@ FORWARD_CONFIG_KEYS = (
     "decoder_type",
 )
 
+_CHECKPOINT_MODULES = (
+    "bridge", "decoder", "epc_head", "dos_head", "wannier_head",
+    "standalone_backbone", "potcar_ref", "eqv3_finetuned",
+)
+
+
+def _check_checkpoint_tensors(payload, path, *, saving=False, dtype=None):
+    for module in _CHECKPOINT_MODULES:
+        if module not in payload:
+            continue
+        if not isinstance(payload[module], dict):
+            raise ValueError(f"Invalid '{module}' state_dict in checkpoint {path}.")
+        for key, value in payload[module].items():
+            if not isinstance(value, torch.Tensor):
+                raise ValueError(f"Expected tensor '{module}.{key}' in checkpoint {path}.")
+            if dtype == torch.float32 and value.dtype == torch.float64:
+                # Finite FP64 values outside FP32 range also become invalid
+                # when the caller explicitly asks for a lower precision.
+                value = value.float()
+            if (value.is_floating_point() or value.is_complex()) and not torch.isfinite(value).all():
+                action = "save" if saving else "load"
+                raise RuntimeError(
+                    f"Refusing to {action} checkpoint {path}: non-finite tensor '{module}.{key}'."
+                )
+
+
+def _wannier_k_grid(k_mesh, atoms: Atoms | None = None) -> tuple[tuple[int, int, int], np.ndarray]:
+    from .wannier_epw import _mesh3, auto_epw_k_mesh
+
+    if k_mesh is None or (isinstance(k_mesh, str) and k_mesh == "auto"):
+        if atoms is None:
+            raise ValueError("atoms is required when k_mesh='auto'.")
+        mesh = auto_epw_k_mesh(atoms)
+    else:
+        mesh = _mesh3(k_mesh, "k_mesh")
+    return mesh, np.indices(mesh, dtype=np.float64).reshape(3, -1).T / mesh
+
 
 def _sha256_file(path: str | Path | None) -> str | None:
     if path is None:
@@ -174,7 +211,55 @@ class PxDEPCModel(nn.Module):
         self.dos_head = (
             FermiDOSHead(n_shells=3, l_max=6) if self.config.enable_dos_head else None
         )
+        self.wannier_head: Any = None
         self.to(self.dev)
+
+    def _apply(self, fn, recurse=True):
+        # Module.to(), cuda(), cpu() and dtype conversions all use _apply.
+        super()._apply(fn, recurse=recurse)
+        self.dev = next(self.bridge.parameters()).device
+        if isinstance(self.backbone, EqV3DifferentiableBackbone):
+            self.backbone.dev = self.dev
+            # fairchem keeps these modules in ordinary dictionaries.
+            for attr in ("normalizers", "elementrefs"):
+                for module in getattr(self.backbone, attr, {}).values():
+                    if isinstance(module, nn.Module):
+                        module._apply(fn)
+        return self
+
+    def _inference_dtype(self, dtype=None):
+        actual = next(self.bridge.parameters()).dtype
+        if dtype is not None and dtype != actual:
+            raise ValueError(
+                f"Inference dtype={dtype} conflicts with model dtype={actual}. "
+                "Move the complete model to the requested dtype first."
+            )
+        return actual
+
+    def attach_wannier_head(
+        self,
+        basis_spec,
+        tb_cutoff: float = 5.8,
+        n_rbf: int = 12,
+        edge_hidden: int = 96,
+        *,
+        local_context_only: bool = False,
+    ):
+        """Attach an O(3)-equivariant Wannier Hamiltonian head to this `PxDEPCModel`."""
+        from .wannier_epw import EquivariantWannierHead
+
+        head = EquivariantWannierHead(
+            basis_spec, tb_cutoff, n_rbf, edge_hidden, local_context_only=local_context_only
+        )
+        self.wannier_head = self._place_wannier_head(head)
+        return self.wannier_head
+
+    def _place_wannier_head(self, head):
+        # Keep the top-level Wigner and RBF buffers at their stored precision.
+        # The forward pass casts these constants at the point of use.
+        for child in head.children():
+            child.to(dtype=self._inference_dtype())
+        return head.to(device=self.dev).train(self.training)
 
     def load_pxd_bridge_checkpoint(self, ckpt_path: str | Path) -> dict[str, Any]:
         """Warm-start Bridge (and EdenGNN decoder if active) from a PxD-Bridge / Flow checkpoint.
@@ -185,7 +270,10 @@ class PxDEPCModel(nn.Module):
         """
         state = torch.load(Path(ckpt_path), map_location="cpu", weights_only=True)
         if isinstance(state, dict) and (
-            "epc_head" in state or ("decoder" in state and "config" in state)
+            "epc_head" in state
+            or "wannier_head" in state
+            or "wannier_meta" in state
+            or ("decoder" in state and "config" in state)
         ):
             raise ValueError(
                 f"Checkpoint {ckpt_path} is a full PxD-EPC checkpoint (contains 'epc_head'/'decoder'), "
@@ -238,11 +326,14 @@ class PxDEPCModel(nn.Module):
         verify_provenance: bool = True,
         config_overrides: dict[str, Any] | None = None,
         device: str | torch.device = "cpu",
+        dtype: torch.dtype | None = None,
     ) -> "PxDEPCModel":
         """Construct a `PxDEPCModel` with the exact saved `PxDEPCConfig` and load weights."""
         state = torch.load(Path(ckpt_path), map_location="cpu", weights_only=True)
-        if "config" not in state:
+        if not isinstance(state, dict) or not isinstance(state.get("config"), dict):
             raise ValueError(f"Checkpoint {ckpt_path} does not contain a 'config' dictionary")
+        if dtype is not None and dtype not in (torch.float32, torch.float64):
+            raise ValueError("PxD-EPC inference requires dtype=torch.float32 or torch.float64.")
         cfg_dict = dict(state["config"])
         if config_overrides:
             cfg_dict.update(config_overrides)
@@ -254,8 +345,9 @@ class PxDEPCModel(nn.Module):
             strict_eqv3_sha256=strict_eqv3_sha256,
             device=device,
         )
-        model.load_epc_checkpoint(
-            ckpt_path,
+        model._load_epc_state(
+            state, ckpt_path,
+            dtype=dtype,
             reinit_dead_screening=reinit_dead_screening,
             allow_config_override=bool(config_overrides),
             verify_provenance=verify_provenance,
@@ -272,6 +364,17 @@ class PxDEPCModel(nn.Module):
         )
         if self.dos_head is not None:
             payload["dos_head"] = self.dos_head.state_dict()
+        if self.wannier_head is not None:
+            payload["wannier_head"] = self.wannier_head.state_dict()
+            wmeta = dict(
+                basis_spec=self.wannier_head.basis_spec.to_dict(),
+                tb_cutoff=self.wannier_head.tb_cutoff,
+                n_rbf=int(self.wannier_head.n_rbf),
+                edge_hidden=int(self.wannier_head.edge_mlp[0].out_features),
+            )
+            if self.wannier_head.local_context_only:
+                wmeta["local_context_only"] = True
+            payload["wannier_meta"] = wmeta
         if isinstance(self.backbone, StandaloneDualParityBackbone):
             payload["standalone_backbone"] = self.backbone.state_dict()
         else:
@@ -290,27 +393,11 @@ class PxDEPCModel(nn.Module):
                         for k, v in self.backbone.model.state_dict().items()
                         if k in keep_keys or self.config.eqv3_train_mode == "full"
                     }
-        for mod_key in (
-            "bridge",
-            "decoder",
-            "epc_head",
-            "dos_head",
-            "standalone_backbone",
-            "potcar_ref",
-            "eqv3_finetuned",
-        ):
-            mod_sd = payload.get(mod_key)
-            if isinstance(mod_sd, dict):
-                for t_key, t_val in mod_sd.items():
-                    if (
-                        isinstance(t_val, torch.Tensor)
-                        and (t_val.is_floating_point() or t_val.is_complex())
-                        and not bool(torch.isfinite(t_val).all().item())
-                    ):
-                        raise RuntimeError(
-                            f"Refusing to save checkpoint {path}: non-finite tensor '{mod_key}.{t_key}'."
-                        )
+        _check_checkpoint_tensors(payload, path, saving=True)
         if extra:
+            reserved = extra.keys() & {*_CHECKPOINT_MODULES, "config", "provenance", "wannier_meta"}
+            if reserved:
+                raise ValueError(f"Cannot override reserved checkpoint keys via extra: {sorted(reserved)}.")
             payload.update(extra)
         target = Path(path)
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -329,10 +416,23 @@ class PxDEPCModel(nn.Module):
         allow_config_override: bool = False,
         verify_provenance: bool = True,
     ):
+        """Load into this model, preserving double precision from either side."""
         state = torch.load(Path(path), map_location="cpu", weights_only=True)
+        self._load_epc_state(
+            state, path, reinit_dead_screening, allow_config_override, verify_provenance,
+            dtype=None, in_place=True,
+        )
+
+    def _load_epc_state(
+        self, state, path, reinit_dead_screening, allow_config_override, verify_provenance,
+        *, dtype, in_place=False,
+    ):
+        if not isinstance(state, dict):
+            raise ValueError(f"Checkpoint {path} must contain a dictionary.")
         for req_mod in ("bridge", "decoder", "epc_head"):
             if req_mod not in state:
                 raise ValueError(f"Checkpoint {path} is missing required '{req_mod}' state_dict.")
+        _check_checkpoint_tensors(state, path, dtype=dtype)
         saved_cfg = state.get("config")
         effective_saved_cfg: dict[str, Any] | None = None
         if isinstance(saved_cfg, dict):
@@ -381,6 +481,19 @@ class PxDEPCModel(nn.Module):
                         "only if substituting base files intentionally."
                     )
 
+        # Validate the entire head before replacing any weights in a live model.
+        head = self._read_wannier_head(state, path)
+        if dtype is None:
+            # Ignore geometric buffers when choosing compute precision.
+            dtype = self._inference_dtype() if in_place else torch.float32
+            for name, module in (("bridge", self.bridge), ("wannier_head", head)):
+                if module is not None and any(
+                    state[name][key].dtype == torch.float64
+                    for key, _ in module.named_parameters() if key in state[name]
+                ):
+                    dtype = torch.float64
+        if self._inference_dtype() != dtype:
+            self.to(dtype=dtype)
         self.bridge.load_state_dict(state["bridge"], strict=True)
         if reinit_dead_screening:
             ref = self.bridge.flow_refiner
@@ -429,6 +542,40 @@ class PxDEPCModel(nn.Module):
                             f"Unexpected fine-tuned EqV3 parameter keys in {path}: {unexpected_eq[:5]}"
                         )
                     self._loaded_eqv3_finetuned_keys.update(state["eqv3_finetuned"].keys())
+        self.wannier_head = None if head is None else self._place_wannier_head(head)
+
+    def _read_wannier_head(self, state, path):
+        from .wannier_epw import EquivariantWannierHead, WannierBasisSpec
+
+        if ("wannier_head" in state) != ("wannier_meta" in state):
+            raise ValueError(f"Checkpoint {path} has incomplete Wannier state.")
+        if "wannier_head" not in state:
+            return None
+        meta, weights = state["wannier_meta"], state["wannier_head"]
+        if not isinstance(meta, dict) or not isinstance(meta.get("basis_spec"), dict):
+            raise ValueError(f"Invalid 'wannier_meta' in checkpoint {path}.")
+        if ("rbf_centers" not in weights or "edge_mlp.0.bias" not in weights
+                or weights["rbf_centers"].shape != (meta.get("n_rbf"),)
+                or weights["edge_mlp.0.bias"].shape != (meta.get("edge_hidden"),)
+                or not isinstance(meta.get("tb_cutoff"), (int, float))
+                or isinstance(meta["tb_cutoff"], bool)):
+            raise ValueError(f"Inconsistent 'wannier_meta' dimensions in checkpoint {path}.")
+        if any(v.dtype not in (torch.float32, torch.float64) for v in weights.values()):
+            raise ValueError(f"Invalid Wannier tensor dtype in checkpoint {path}.")
+        local_only = meta.get("local_context_only", False)
+        if not isinstance(local_only, bool):
+            raise ValueError(f"Invalid 'local_context_only' in wannier_meta of checkpoint {path}.")
+        head = EquivariantWannierHead(
+            WannierBasisSpec.from_dict(meta["basis_spec"]), meta["tb_cutoff"],
+            meta["n_rbf"], meta["edge_hidden"], local_context_only=local_only,
+        )
+        # A stale cutoff changes the envelope and RBF widths even if shapes match.
+        if not torch.allclose(head.rbf_centers.cpu(), weights["rbf_centers"].double(), rtol=1e-7):
+            raise ValueError(f"wannier_meta.tb_cutoff disagrees with rbf_centers in {path}.")
+        # This is a fresh module with no optimizer references. assign=True
+        # preserves mixed FP32/FP64 state and the saved e3nn sign convention.
+        head.load_state_dict(weights, strict=True, assign=True)
+        return head
 
     def forward_graph(
         self,
@@ -682,19 +829,139 @@ class PxDEPCModel(nn.Module):
         return out
 
     @torch.no_grad()
+    def predict_wannier_hr(
+        self,
+        atoms: Atoms,
+        r_vectors: np.ndarray | torch.Tensor | None = None,
+        dtype: torch.dtype | None = None,
+    ) -> tuple[np.ndarray, np.ndarray, torch.Tensor]:
+        """Predict real-space O(3)-equivariant Wannier Hamiltonian (r_vecs, deg, h_r)."""
+        if self.wannier_head is None:
+            raise RuntimeError("Call `attach_wannier_head(...)` or load a Wannier checkpoint first.")
+        from .wannier_epw import _integer_r_vectors, enumerate_lattice_r_vectors
+
+        dtype = self._inference_dtype(dtype)
+        ref = next(self.wannier_head.parameters())
+        if ref.device != self.dev or ref.dtype != dtype:
+            raise ValueError("Wannier head device and dtype must match the bridge. Move the complete model.")
+        if r_vectors is None:
+            r_vecs, deg = enumerate_lattice_r_vectors(
+                atoms.cell.array, cutoff=self.wannier_head.tb_cutoff, pos=atoms.positions
+            )
+        else:
+            r_vecs = _integer_r_vectors(r_vectors)
+            deg = np.ones(len(r_vecs), dtype=np.float64)
+        graph = build_crystal_graph(
+            atoms, cutoff=self.config.cutoff, device=self.dev, dtype=dtype
+        )
+        training = {module: module.training for module in self.modules()}
+        try:
+            self.eval()
+            res = self.forward_graph(graph, compute_forces=False, compute_stress=False)
+            h_r = self.wannier_head(
+                res["h_1"], res["flow_info"]["s_1"], graph.z, graph.pos, graph.cell, r_vecs
+            )
+        finally:
+            for module, flag in training.items():
+                module.training = flag
+        return r_vecs, deg, h_r
+
+    @torch.no_grad()
+    def predict_wannier_bands_and_fermi(
+        self,
+        atoms: Atoms,
+        k_mesh: tuple[int, int, int] | list[int] | str | None = (16, 16, 16),
+        k_points: np.ndarray | None = None,
+        nelect_wannier: float | None = None,
+        valence_override: dict[str, float] | str | None = None,
+        smearing_eV: float = 0.20,
+        scheme: str = "gaussian",
+        dtype: torch.dtype | None = None,
+        *,
+        velocity_direction: np.ndarray | torch.Tensor | None = None,
+        degeneracy_tol_eV: float | None = None,
+    ) -> dict[str, Any]:
+        """Predict Wannier H(R), uniform-grid Bloch bands, and self-consistent Fermi level E_F."""
+        if self.wannier_head is None:
+            raise RuntimeError("Call `attach_wannier_head(...)` or load a Wannier checkpoint first.")
+        from .wannier_epw import bloch_bands_and_velocities, solve_fermi_level
+
+        if nelect_wannier is not None and valence_override is not None:
+            raise ValueError("Supply only one of nelect_wannier and valence_override.")
+        if nelect_wannier is not None:
+            nelect_val = float(nelect_wannier)
+            fermi_source = "auto_nelect_override"
+        else:
+            nelect_val, val_src = self.wannier_head.basis_spec.wannier_electrons_for_z(
+                atoms.numbers, valence_override=valence_override
+            )
+            fermi_source = f"auto_{val_src}"
+
+        resolved_mesh, k_grid = _wannier_k_grid(k_mesh, atoms=atoms)
+        r_vecs, deg, h_r = self.predict_wannier_hr(atoms, dtype=dtype)
+        velocity_options = dict(
+            velocity_direction=velocity_direction, degeneracy_tol_eV=degeneracy_tol_eV
+        )
+        # The grid needs energies and velocities only. Discard eigenvectors
+        # and velocity operators after each batch to bound device memory.
+        batch = max(1, 2_000_000 // h_r.shape[-1] ** 2)
+        energies, velocities = [], []
+        for start in range(0, len(k_grid), batch):
+            eig, _, vel = bloch_bands_and_velocities(
+                h_r, r_vecs, deg, k_grid[start:start + batch], atoms.cell.array, **velocity_options
+            )
+            energies.append(eig)
+            velocities.append(vel.contiguous())
+        eigs_grid, vels_grid = torch.cat(energies), torch.cat(velocities)
+        ef_info = solve_fermi_level(
+            eigs_grid,
+            nelect_wannier=nelect_val,
+            smearing_eV=smearing_eV,
+            scheme=scheme,
+        )
+        ef_val = float(ef_info["fermi_eV"])
+        result: dict[str, Any] = dict(
+            fermi_eV=ef_val,
+            fermi_source=fermi_source,
+            fermi_solver=ef_info,
+            fermi_aligned=self.wannier_head.basis_spec.fermi_aligned,
+            nelect_wannier=nelect_val,
+            dos_ef_total_states_eV_cell=ef_info["dos_ef_total_states_eV_cell"],
+            k_mesh=list(resolved_mesh),
+            r_vectors=r_vecs,
+            deg=deg,
+            h_r=h_r,
+            k_grid=k_grid,
+            eigs_grid=eigs_grid,
+            eigs_grid_rel_fermi=eigs_grid - ef_val,
+            vels_grid_m_s=vels_grid,
+        )
+        if k_points is not None:
+            k_pts = np.asarray(k_points)
+            eigs_k, vecs_k, vels_k = bloch_bands_and_velocities(
+                h_r, r_vecs, deg, k_pts, atoms.cell.array, **velocity_options
+            )
+            result["k_points"] = k_pts
+            result["eigs_k"] = eigs_k
+            result["eigs_k_rel_fermi"] = eigs_k - ef_val
+            result["vecs_k"] = vecs_k
+            result["vels_k_m_s"] = vels_k
+        return result
+
+    @torch.no_grad()
     def predict_grid_density(
         self,
         atoms: Atoms,
         grid_shape: tuple[int, int, int],
         coeff: torch.Tensor | None = None,
         chunk_size: int = 32768,
-        dtype: torch.dtype = torch.float32,
+        dtype: torch.dtype | None = None,
     ) -> np.ndarray:
         """Evaluate real-space valence deformation density delta_rho(r) on an (Nx, Ny, Nz) FFT grid."""
         self.eval()
         if coeff is None:
             graph = build_crystal_graph(
-                atoms, cutoff=self.config.cutoff, device=self.dev, dtype=dtype
+                atoms, cutoff=self.config.cutoff, device=self.dev, dtype=self._inference_dtype(dtype)
             )
             res = self.forward_graph(
                 graph, compute_forces=False, compute_stress=False
@@ -741,13 +1008,30 @@ class PxDEPCCalculator(Calculator):
         self,
         model: PxDEPCModel,
         decompose_forces: bool = False,
-        dtype: torch.dtype = torch.float32,
+        dtype: torch.dtype | None = None,
         **kwargs,
     ):
+        self._attached_atoms = None
         super().__init__(**kwargs)
         self.model = model
         self.decompose_forces = decompose_forces
-        self.dtype = dtype
+        self._requested_dtype = dtype
+
+    @property
+    def dtype(self):
+        return self.model._inference_dtype(self._requested_dtype)
+
+    def set_atoms(self, atoms):
+        # ASE's self.atoms must stay a snapshot for check_state(). The live
+        # geometry may already have changed since the last force evaluation.
+        self._attached_atoms = atoms
+
+    def _target_atoms(self, atoms):
+        if atoms is not None:
+            return atoms
+        if self._attached_atoms is not None and self._attached_atoms.calc is self:
+            return self._attached_atoms
+        return self.atoms
 
     def calculate(
         self,
@@ -826,13 +1110,56 @@ class PxDEPCCalculator(Calculator):
     def get_deformation_density(
         self, grid_shape: tuple[int, int, int], atoms: Atoms | None = None
     ) -> np.ndarray:
-        target_atoms = atoms if atoms is not None else self.atoms
+        target_atoms = self._target_atoms(atoms)
         if target_atoms is None:
             raise RuntimeError("Attach atoms (or pass `atoms=...`) before requesting deformation density")
-        if self.check_state(target_atoms) or "coeff" not in self.results:
+        cached = self.results.get("coeff")
+        if (self.check_state(target_atoms) or cached is None
+                or cached.device != self.model.dev or cached.dtype != self.dtype):
             self.reset()
             self.get_property("energy", target_atoms)
         coeff = self.results.get("coeff")
         return self.model.predict_grid_density(
             self.atoms, grid_shape=grid_shape, coeff=coeff, dtype=self.dtype
+        )
+
+    def get_wannier_hr(
+        self,
+        r_vectors: np.ndarray | torch.Tensor | None = None,
+        atoms: Atoms | None = None,
+    ) -> tuple[np.ndarray, np.ndarray, torch.Tensor]:
+        target_atoms = self._target_atoms(atoms)
+        if target_atoms is None:
+            raise RuntimeError("Attach atoms (or pass `atoms=...`) before requesting Wannier H(R)")
+        return self.model.predict_wannier_hr(
+            target_atoms, r_vectors=r_vectors, dtype=self.dtype
+        )
+
+    def get_wannier_bands_and_fermi(
+        self,
+        k_mesh: tuple[int, int, int] | list[int] | str | None = (16, 16, 16),
+        k_points: np.ndarray | None = None,
+        nelect_wannier: float | None = None,
+        valence_override: dict[str, float] | str | None = None,
+        smearing_eV: float = 0.20,
+        scheme: str = "gaussian",
+        atoms: Atoms | None = None,
+        *,
+        velocity_direction: np.ndarray | torch.Tensor | None = None,
+        degeneracy_tol_eV: float | None = None,
+    ) -> dict[str, Any]:
+        target_atoms = self._target_atoms(atoms)
+        if target_atoms is None:
+            raise RuntimeError("Attach atoms (or pass `atoms=...`) before requesting Wannier bands/Fermi level")
+        return self.model.predict_wannier_bands_and_fermi(
+            target_atoms,
+            k_mesh=k_mesh,
+            k_points=k_points,
+            nelect_wannier=nelect_wannier,
+            valence_override=valence_override,
+            smearing_eV=smearing_eV,
+            scheme=scheme,
+            dtype=self.dtype,
+            velocity_direction=velocity_direction,
+            degeneracy_tol_eV=degeneracy_tol_eV,
         )

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pxd-epc"
-version = "0.1.3"
-description = "Closed-loop O(3)-equivariant Electron-Phonon Coupling (R <-> rho <-> E, F, stress) architecture for hydride superconductors, built on PxD-Bridge and FlowRefiner"
+version = "0.2.0"
+description = "Closed-loop O(3)-equivariant Electron-Phonon Coupling & Wannier-EPW (R <-> rho <-> E, F, stress, H_Wannier, T_c, sigma(T)) architecture for hydride superconductors"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
@@ -31,6 +31,7 @@ dev = [
 [project.scripts]
 pxd-epc-train = "pxd_epc.cli:train_main"
 pxd-epc-predict = "pxd_epc.cli:predict_main"
+pxd-epw = "pxd_epc.cli:epw_main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -9,7 +9,7 @@ import torch
 if hasattr(torch.serialization, "add_safe_globals"):
     torch.serialization.add_safe_globals([slice])
 
-__version__ = "0.1.3"
+__version__ = "0.2.0"
 
 from .epc_functional import EPCFunctionalHead, FermiDOSHead
 from .flow_epc import NativeMultipoleDecoder, ScreenedFlowBridge
@@ -20,6 +20,29 @@ from .graph import (
 )
 from .model import PxDEPCCalculator, PxDEPCConfig, PxDEPCModel
 from .screening import ScreenedHartreeLayer
+from .wannier_epw import (
+    DEFAULT_WANNIER_VALENCE_BY_SYMBOL,
+    UNIFIED_WANNIER_SPECS,
+    AtomShellSlice,
+    EquivariantWannierHead,
+    MissingWannierValenceError,
+    WannierBasisSpec,
+    WannierRPlan,
+    allen_dynes_tc,
+    auto_epw_k_mesh,
+    bloch_bands_and_velocities,
+    bloch_eigvalsh_fast,
+    canonicalize_vasp_hr_to_poscar,
+    compute_epw_tc_and_conductivity,
+    enumerate_lattice_r_vectors,
+    extract_band_spectrum_from_hr,
+    parse_valence_spec,
+    read_wannier90_hr,
+    shift_hr_onsite_energy,
+    solve_fermi_level,
+    write_band_spectrum_npz,
+    write_wannier90_hr,
+)
 
 __all__ = [
     "__version__",
@@ -34,4 +57,25 @@ __all__ = [
     "PxDEPCConfig",
     "PxDEPCModel",
     "PxDEPCCalculator",
+    "DEFAULT_WANNIER_VALENCE_BY_SYMBOL",
+    "UNIFIED_WANNIER_SPECS",
+    "AtomShellSlice",
+    "WannierBasisSpec",
+    "WannierRPlan",
+    "parse_valence_spec",
+    "EquivariantWannierHead",
+    "MissingWannierValenceError",
+    "enumerate_lattice_r_vectors",
+    "extract_band_spectrum_from_hr",
+    "write_band_spectrum_npz",
+    "read_wannier90_hr",
+    "write_wannier90_hr",
+    "shift_hr_onsite_energy",
+    "solve_fermi_level",
+    "bloch_eigvalsh_fast",
+    "bloch_bands_and_velocities",
+    "canonicalize_vasp_hr_to_poscar",
+    "allen_dynes_tc",
+    "auto_epw_k_mesh",
+    "compute_epw_tc_and_conductivity",
 ]

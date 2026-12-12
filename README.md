@@ -25,7 +25,7 @@ Differentiating $E_{\mathrm{tot}}(\mathbf{R})$ analytically with respect to atom
 
 $$\mathbf{F}_I = -\frac{\partial E_{\mathrm{tot}}}{\partial \mathbf{R}_I} = \mathbf{F}_{\mathrm{base}, I} - \left.\frac{\partial (\Delta E_{\mathrm{epc}} + E_{\mathrm{screen}})}{\partial \mathbf{R}_I}\right|_{\mathbf{c}_\rho} - \sum_{J} \underbrace{\frac{\partial (\Delta E_{\mathrm{epc}} + E_{\mathrm{screen}})}{\partial \mathbf{c}_{\rho, J}}}_{\text{Effective local potential } V_{\mathrm{eff}, J}} \cdot \underbrace{\frac{\partial \mathbf{c}_{\rho, J}(\mathbf{R})}{\partial \mathbf{R}_I}}_{\text{Charge-density phonon response}}$$
 
-### Key Modules (`src/pxd_epc/`, `v0.1.3`)
+### Key Modules (`src/pxd_epc/`, `v0.2.0`)
 
 - **`graph.py` (`DifferentiableCrystalGraph`, `ProbeMesh` & `minimum_image_displacement`)**:
   Autograd-connected periodic neighbor graphs with deterministic edge ordering, exact wrapped-atom Euclidean `ProbeMesh` cutoff search in arbitrary triclinic lattices, and unimodular **LLL-reduced Voronoi minimum-image displacement** (`minimum_image_displacement`) avoiding skewed-cell fractional-rounding errors.
@@ -41,6 +41,8 @@ $$\mathbf{F}_I = -\frac{\partial E_{\mathrm{tot}}}{\partial \mathbf{R}_I} = \mat
   Drop-in ASE `Calculator` compatible with **`phonopy`**, **`python-sscha`**, and high-pressure enthalpy relaxation, featuring full stale-property cache clearing across partial density/force queries (`get_deformation_density()`), counterfactual `disable_screening=True` evaluation, `PxDEPCModel.from_checkpoint(...)` with full 14-field forward-config (including legacy default expansion & frozen `eqv3_finetuned` preservation) and SHA-256 provenance verification, and **exact VJP force attribution** (`decompose_forces=True`, with exact second derivatives $\partial\mathbf{F}_{\mathrm{comp}}/\partial\theta$ and $\partial\mathbf{F}_{\mathrm{comp}}/\partial\mathbf{R}$) separating `forces_coeff_feedback` ($-\sum_J \frac{\partial E}{\partial \mathbf{c}_{\rho,J}}\frac{\mathrm{d}\mathbf{c}_{\rho,J}}{\mathrm{d}\mathbf{R}_I}$), `forces_screen_feedback`, `forces_latent_electronic`, and `forces_epc_direct`.
 - **`vasp_io.py` & `trainer.py` (`AsymmetricEPCTrainer`)**:
   Native support for high-pressure hard-PAW `POTCAR`s (`H_h`, `La`, `Y_sv`, `Ca_sv`) SAD subtraction, force-consistent electronic free energy (`TOTEN`) extraction, strict `OUTCAR`/`CHGCAR`/multi-frame manifest prechecks, strict `train / val / test` split isolation & decoupled shuffle/probe RNG streams, unbiased with-replacement voxel importance sampling, and **same-parameter bidirectional paired perturbation training** ($\mathcal{L}_\rho + \mathcal{L}_{\Delta\rho} + \mathcal{L}_{\Delta F}$).
+- **`wannier_epw.py` (`EquivariantWannierHead` & GPU-capable `PxD-EPW` Engine, `v0.2.0`)**:
+  Predicts real-space atom-projected Wannier Hamiltonians $H_{mn}(\mathbf{R})$ up to $f$-shells ($\ell \in \{0, 1, 2, 3\}$) in Wannier90's zero-iteration Löwdin symmetric-orthonormalized spherical-harmonic gauge (`num_iter = 0`, check gauge continuity across displacements), with exact conjugate-$\mathbf{R}$ Hermiticity $H(+\mathbf{R}) = H(-\mathbf{R})^\top$, query-subset $\mathbf{R}$ invariance, $C^1$ `tb_cutoff` boundary continuity, VASP `mlwf.F` `[-0.5, 0.5)` lattice-shift unwrapping (`canonicalize_vasp_hr_to_poscar`), **self-consistent electron-counting Fermi-level determination (`solve_fermi_level`, zero DFT $E_F$ input required on blind structures & invariant to global electrostatic shifts)**, differentiable Bloch `eigh` band/velocity solver, and device-resident tensor calculations of Eliashberg $\alpha^2 F(\omega)$, $\lambda$, $\omega_{\log}$, strong-coupling Allen–Dynes $T_c$, and temperature-dependent EPC electrical conductivity $\boldsymbol{\sigma}(T)$ / resistivity $\rho(T)$.
 
 ---
 
@@ -69,23 +71,54 @@ Evaluated across **117 VASP 6.3.2 hard-PAW (`H_h`, `S_h`, `Ca_sv`, `La`; `ENCUT 
 
 ---
 
+## $O(3)$-Equivariant Wannier-EPW Benchmark: Superconducting $T_c$ & EPC Electrical Conductivity (`v0.2.0`)
+
+> These archived validation and transport values predate the corrections to projection ordering, smearing, acoustic projection, degenerate velocities and spectral normalization. The validation split was used for model selection. The tables have not been regenerated with the corrected solver.
+
+Built a **63-structure megabar zero-iteration (`num_iter = 0`) Löwdin Wannier90 Hamiltonian + `EIGENVAL` dataset** from our converged VASP 6.6.0 (`VASP2WANNIER90`) `CHGCAR.gz` densities (`45` train / `18` held-out within-group displaced validation structures; archived in [`benchmarks/hydride_wannier_epw/wannier_epw_results.json`](benchmarks/hydride_wannier_epw/wannier_epw_results.json)):
+
+- **Zero-iteration (`num_iter = 0`) Wannier90 reference fidelity vs. independent 151-point high-symmetry DFT band paths** (`[E_F - 4.0, E_F + 2.5]` eV, zero fitted shifts):
+  - $Im\bar{3}m\text{-}\mathrm{CaH_6}$ (`Ca: s;p;d`, `H: s`, `exclude_bands = 1-8`, `30` WFs): **`5.35–8.24 meV` MAE** (`min_phonon_mode_gauge_corr = 0.9980`);
+  - $Im\bar{3}m\text{-}\mathrm{H_3S}$ (`S: s;p;d`, `H: s`, `24` WFs): **`11.00–12.14 meV` MAE** on $6^3$ grid (`3.54 meV` on $8^3$ grid; `min_phonon_mode_gauge_corr = 0.9988`);
+  - $Fm\bar{3}m\text{-}\mathrm{LaH_{10}}$ (`La: s;p;d;f`, `H: s`, `exclude_bands = 1`, `26` WFs): **`15.23–16.83 meV` MAE** (`min_phonon_mode_gauge_corr = 0.9984`; unwrapping VASP `mlwf.F` `[-0.5, 0.5)` trial-center folding elevates large-amplitude rattle gauge correlation from `0.8126` to **`0.9995`**).
+- **`PxD-ERC-Wannier-Hyd81` ML Hamiltonian & Deformation-Potential Accuracy (18 held-out `mode_03` + `rattle_chg_03` crystals)**:
+  - **Phonon / Perturbation Deformation-Potential $\Delta H(\mathbf{R})$ MAE**: **`6.71 meV`** overall (**`6.20 meV`** on $\mathrm{H_3S}$, **`6.98 meV`** on $\mathrm{CaH_6}$, **`6.94 meV`** on $\mathrm{LaH_{10}}$);
+  - **Active-Shell Real-Space $H(\mathbf{R})$ MAE**: **`31.70 meV`** (`19.38 meV` on $\mathrm{LaH_{10}}$, `21.81 meV` on $\mathrm{CaH_6}$, `53.92 meV` on $\mathrm{H_3S}$);
+  - **Held-Out Near-$E_F$ Bloch Band MAE vs. Raw VASP DFT**: **`196.4 meV`** across strong thermal rattles (**`89.6 meV`** on $\mathrm{LaH_{10}}$ rattles; **`62.2–86.8 meV`** on $\mathrm{LaH_{10}}$ 151-point high-symmetry DFT paths).
+
+### Archived `PxD-EPW` Superconductivity & Normal-State EPC Transport (`22×22×22` / `18×18×18` $\mathbf{k}$-Mesh)
+
+| Hydride Phase | Cell Sampling | $\lambda_{\mathrm{epc}}$ | $\omega_{\log}$ (`meV`) | **$T_c^{\mathrm{AD}}(\mu^*=0.10)$ (`K`)** | Exp. / DFT-EPW Ref. $T_c$ | $\sigma_{\mathrm{epc}}(100\ \mathrm{K})$ (`S/m`) | $\sigma_{\mathrm{epc}}(300\ \mathrm{K})$ (`S/m`) | $\rho_{\mathrm{epc}}(300\ \mathrm{K})$ (`μΩ·cm`) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **$\mathrm{CaH_6}$ (`185 GPa`)** | `14`-atom ($\Gamma+H$) | **`1.95` – `2.21`** | **`114.3` – `120.6`** | **`233.7` – `247.9 K`** | `215 K` (exp.) / `220–235 K` | `2.66 × 10⁹` | `1.67 × 10⁸` | **`0.60` – `0.99`** |
+| **$\mathrm{CaH_6}$ (`215 GPa`)** | `14`-atom ($\Gamma+H$) | **`2.13`** | **`116.4`** | **`245.7 K`** | `200–235 K` | — | `7.04 × 10⁷` | **`1.42`** |
+| **$\mathrm{H_3S}$ (`175 GPa`)** | `8`-atom ($\Gamma+H$, harm.) | **`1.79` – `1.88`** | **`65.7` – `73.6`** | **`127.6` – `134.3 K`** | `190–203 K` *(SSCHA anharm.)* | `5.42 × 10⁸` | `3.98 × 10⁷` | **`2.51` – `5.38`** |
+| **$\mathrm{H_3S}$ (`210 GPa`)** | `8`-atom ($\Gamma+H$, harm.) | **`1.18`** | **`79.3`** | **`88.9 K`** | `~170–185 K` *(SSCHA anharm.)* | — | `1.03 × 10⁸` | **`0.97`** |
+| **$\mathrm{LaH_{10}}$ (`195 GPa`)** | `11`-atom (prim. $\Gamma$-only) | `8.63` *(harm. soft)* | `75.0` | `448.2 K` *(prim. $\Gamma$-only)* | `250 K` *(SSCHA full-$\mathbf{q}$)* | `4.20 × 10⁹` | `1.61 × 10⁸` | **`0.57` – `0.62`** |
+
+> The calculation samples harmonic modes folded to $\Gamma$ of the chosen cell. Repeating the cell adds commensurate primitive-cell wavevectors. Full q interpolation, anharmonic renormalization and state-resolved SERTA lifetimes are outside this approximation. On CUDA, force and Hamiltonian responses, eigensystems, filling reductions, EPC matrix elements and transport tensors stay on the model device. ASE geometry, neighbor setup, scalar convergence checks and report serialization still use the host.
+
+---
+
 ## Quick Verification & Usage
 
 ### 1. Run Physics, Equivariance & Audit Regression Test Suites
 
 ```bash
-pip install -e .
+pip install -e ".[dev]"
 pytest tests -q
 # Or run individual suites directly:
 python tests/test_pxd_epc_physics.py
 python tests/test_codex_review_fixes.py
+python tests/test_wannier_epw.py
 ```
 
-Verifies (`16/16` tests):
+The regression suites cover the following checks.
 - Exact step-0 warm-start identity (`ΔE_epc = 0`, `E_screen = 0`, `F == F_base`, `h_1 == h_0`), from-scratch screening wake-up, frozen `eqv3_finetuned` preservation, and upstream `PxD-Bridge` vs. full `PxD-EPC` checkpoint guards;
 - Supercell-extensive screened electrostatics (`1×` through `65×` supercells and small-cutoff boundary continuity to `< 10⁻¹² eV/cell`), plus full $O(3)$ equivariance ($SO(3)$ rotation, spatial inversion, atom permutation);
 - Analytical vs. central finite-difference forces (`max_err < 1e-7 eV/Å`), Voigt virial stress (`max_err < 1e-7 eV/Å³`), and active-screening 5-pathway force-component parameter & coordinate derivatives (`d(F_comp)/d(theta)` and `d(F_comp)/dR` to `< 1e-8`);
-- Exact triclinic `ProbeMesh` cutoffs, LLL-reduced Voronoi minimum-image secant stiffness & identical-species paired atom-permutation detection, label shape/finiteness prechecks, unbiased importance sampling, same-parameter symmetric paired losses, non-force partial-label gradients, and `train / val / test` group-holdout safety.
+- Exact triclinic `ProbeMesh` cutoffs, LLL-reduced Voronoi minimum-image secant stiffness & identical-species paired atom-permutation detection, label shape/finiteness prechecks, unbiased importance sampling, same-parameter symmetric paired losses, non-force partial-label gradients, and `train / val / test` group-holdout safety;
+- $O(3)$-equivariant Wannier Hamiltonian head (`EquivariantWannierHead`) up to $f$-shells ($\ell \le 3$): rotation + roto-inversion + atom-permutation equivariance, conjugate-$\mathbf{R}$ Hermiticity ($< 10^{-13}$), query-subset $\mathbf{R}$ invariance, `tb_cutoff` boundary continuity, VASP `[-0.5, 0.5)` unwrapping Bloch invariance, analytical vs. FD Bloch velocities (`rel_err < 1e-8`), and end-to-end `PxD-EPW` $T_c$ / $\boldsymbol{\sigma}(T)$ + unified checkpoint round-trip.
 
 ### 2. Asymmetric Fine-Tuning on Hydride VASP Datasets
 
@@ -146,12 +179,71 @@ f_elec_joint = atoms.calc.results["forces_electronic_joint"]  # total joint elec
 deform_rho = atoms.calc.get_deformation_density((64, 64, 64))
 ```
 
+### 5. `PxD-EPW` Superconducting $T_c$ & EPC Electrical Conductivity $\sigma(T)$ (Auto-Fermi Supported)
+
+```bash
+# Omit --fermi on blind structures to solve E_F automatically from Wannier electron conservation
+# (or pass --fermi 8.8251 / --valence Ca=2,H=1 / --nelect 16 explicitly):
+pxd-epw POSCAR_CaH6_185GPa \
+  --ckpt checkpoints/PxD-ERC-Wannier-Hyd81.pt \
+  --eqv3 omat24_gradient.pt \
+  --eden-yaml eden-readout.yaml \
+  --kmesh 18 18 18 \
+  --temps 100 150 200 250 300 \
+  --hr-out predicted_wannier90_hr.dat \
+  --json-out epw_cah6_185gpa.json
+```
+
+### Wannier conventions and reproducibility
+
+- The model indexes orbitals in input atom order. For raw VASP matrices pass the actual `begin projections` lines as `projections=["S: s;p;d", "H: s"]` to `canonicalize_vasp_hr_to_poscar`. The supported format has one full-shell line per species. The converter permutes both orbital axes, unwraps projection centers, and folds the original degeneracies into the matrix elements. Interleaved species require explicit projections. Without them, contiguous POSCAR blocks are assumed to follow projection order.
+- `pxd-epc-predict --hr-out` and `pxd-epw` accept `--kmesh`, `--fermi-scheme`, `--fermi-smearing`, and either `--valence` or `--nelect`. Their default meshes are 12³ and 14³, respectively. Supply active-electron counts after excluding filled bands. The legacy Hyd81 shell set assumes Ca = 2 and La = 9. For other semi-core choices provide the counts explicitly. Ambiguous valence yields a warning and a null Fermi estimate for HR-only prediction. EPW requires a resolved filling or an explicit `--fermi` on the same energy scale as H.
+- For $x=(E-E_F)/\mathrm{SIGMA}$, the Gaussian delta is $e^{-x^2}/(\sqrt{\pi}\,\mathrm{SIGMA})$. The solver uses this width convention for Gaussian and first-order Methfessel–Paxton (MP1) occupations, and $k_BT$ for Fermi–Dirac. MP1 uses $f=\mathrm{erfc}(x)/2-xe^{-x^2}/(2\sqrt{\pi})$. A nonpositive slope or unstable root triggers a Gaussian fallback recorded in `fermi_solution`. See [VASP smearing guidance](https://vasp.at/wiki/Smearing_technique) and the [occupation polynomial](https://github.com/QEF/q-e/blob/develop/Modules/wgauss.f90). The filling width defaults to 0.20 eV. The separate, positive Gaussian Fermi-surface kernel uses `--smearing` (default 0.25 eV). For the same Gaussian width its spin-summed DOS matches the filling derivative. To reproduce the old Gaussian standard deviation, multiply that width by $\sqrt{2}$.
+- `--nelect` always refers to the input cell. EPW scales the count with `--supercell` and exports H, DOS per cell and the k mesh for the repeated cell. Reuse the object returned by `return_dynamical_cache=True` only with unchanged geometry, masses, model and displacement. A bare legacy three-array tuple has no cell metadata and is accepted only for a single input cell with matching array shapes.
+- At band crossings, `velocity_direction` selects a Cartesian direction for first-order degenerate perturbation theory. The default is the first lattice vector. Transverse components are expectations when projected velocities do not commute. Transport uses the full block traces and squared velocity commutators, so unitary rotations inside a degenerate subspace leave it invariant. Eigenvector gradients at exact crossings are undefined.
+- The harmonic calculation uses a symmetric two-sided acoustic projection and the ASE masses. It reports imaginary and excluded soft modes. Each broadened spectrum satisfies $2\int \alpha^2F(\omega)\,d\omega/\omega=\sum_\nu\lambda_\nu$, including its transport analogue. Compare [EPW spectral definitions](https://epwdoc.gitlab.io/source/doc/Electron-phononCoupling.html) and [Allen–Dynes strong-coupling factors](https://doi.org/10.1103/PhysRevB.12.905). Check convergence in supercell size, k mesh, smearing and soft-mode cutoff before interpreting a material prediction.
+- Conductivity uses one Allen–Ziman relaxation time for all bands. The Drude tensor includes spin degeneracy 2 and a Fermi derivative at effective width $\sqrt{(k_BT)^2+\sigma_{mesh}^2}$ (default mesh width 0.08 eV). The isotropic resistivity is $10^8/(\mathrm{Tr}\,\sigma/3)$ in μΩ cm. For `no_fermi_surface` (sampled DOS per spin ≤ 10⁻¹² states/eV/cell) or `zero_drude_weight`, the metallic contribution is zero and resistivity is null. For `no_epc_scattering` or `scattering_below_resolution` with a finite Drude weight, conductivity and lifetime are null and the limiting EPC resistivity is zero. Other scattering channels and thermally activated semiconductor transport are outside this model.
+
+### Training and evaluation
+
+`scripts/export_hydride_wannier_suite.py` binds new exports to their inputs and projection order. Use a fresh output root when an older export lacks these signatures. `scripts/train_hydride_wannier_epw.py` trains on `train` only, selects on `val` and reports `test` separately. Published validation displacements share their training reference. This measures within-group interpolation. Frozen features are keyed by model state, configuration and structure. Labels are read anew.
+
+`--align-fermi` shifts each target H and its reference bands by that structure's DFT Fermi level. A constant global shift cancels in displacement differences. Structure-dependent shifts change the scalar deformation potential and must be applied consistently. `--eval-only` loads the combined checkpoint under `--out-dir` and inherits its alignment and architecture. `--skip-epw` writes band validation only. Default prediction precision follows the model. Move the whole model with `.to(device=..., dtype=...)` before requesting a new precision.
+
+### Multi-domain Wannier training
+
+Stage 4 supplies **Tier 1** active Bloch spectra. Stage 5 supplies **Tier 2** zero-iteration Wannier Hamiltonians and paired displacements for $\Delta H(\mathbf R)$. Use the Python exporter on a compute node with the staged directories under `$DB`, including the referenced `CHGCAR.gz` files. It enforces the full VASP mesh (`ISYM = -1`), keeps `num_iter = 0`, and disentangles excess bands with a reference-locked frozen window.
+
+```bash
+bundle="$DB/06_hpc_wannier_export_bundle"
+python scripts/export_multidomain_wannier_suite.py --mode run-and-harvest \
+  --bundle-dir "$bundle" --potcar-root "$POTCAR_ROOT" \
+  --vasp-bin "$VASP_W90_BIN" --w90-bin "$W90_BIN" --np 16
+
+python scripts/train_multidomain_wannier_epw.py \
+  --epc-ckpt checkpoints/PxD-ERC-Hyd81.pt --eqv3 "$EQV3" --eden-yaml "$EDEN_YAML" \
+  --hr-manifest "$bundle/exported_wannier_hr/manifest_wannier_hr.json" \
+  --band-manifest "$DB/05_wannier_band_spectra/manifest_wannier_bands.json" \
+  --out-dir runs/multidomain --skip-epw
+```
+
+For parallel exports use `--mode run --shard-idx I --num-shards N` with zero-based indices. Each phonon family stays together. After all shards finish, run `--mode harvest --bundle-dir "$bundle"` once to collect the manifest and gauge checks.
+
+Both manifest options accept multiple files. Add `--wannier-root` to include legacy groups. Sample IDs must be unique. A uniform-grid Hamiltonian and a line spectrum may share a geometry within one split. The trainer rejects cross-split copies and leaking references. `--basis-spec auto` combines explicit projections and occupations with the sibling Stage 4 basis or the built-in unified table. Use `unified` or a JSON path to select a basis explicitly.
+
+Manifest runs default to Fermi alignment, local Wannier context and `PxD-ERC-Wannier-MultiDomain.pt`. Repeat the training command with `--eval-only` to reload it. Tier 1 compares common active bands from −14 to +2.25 eV relative to the Fermi level, with a 0.50 eV cosine taper on both sides. `--max-band-to-hr-ratio` defaults to 4 and interleaves repeated Tier 2 anchors as needed. Use `--max-bands-per-epoch` to limit Tier 1 sampling.
+
+For external MLWFs use `--mode convert-mlwf --mlwf-index index.json --out-dir bands` on the exporter. Supply a JSON list of records with `id`, `split`, `hr`, `poscar` (or `structure` or `atoms`), and `fermi_eV`. Paths are relative to the index. A directory of `wannier90_hr.dat` files with structure files and `meta.json` sidecars also works. Only eigenvalues enter `bands/manifest_wannier_bands.json` and its NPZ targets.
+
+Use `pxd-epw --kmesh auto` for tubes, monolayers and bulk cells. A nonperiodic axis or a perpendicular vacuum gap of at least 7.5 Å receives one k-point. Dense long cells retain reciprocal-length sampling. Conductivity in S/m still uses the full cell volume, including vacuum.
+
 ---
 
 ## Checkpoints & SHA-256
 
 | Checkpoint | Training Set (`Hyd81`) | Size | SHA-256 |
 | :--- | :--- | :---: | :--- |
+| **[`checkpoints/PxD-ERC-Wannier-Hyd81.pt`](checkpoints/PxD-ERC-Wannier-Hyd81.pt)** ([Release `v0.2.0`](https://github.com/klsk007/PxD-EPC/releases/tag/v0.2.0)) | **Unified `PxD-EPC` + $O(3)$-Equivariant Wannier-EPW Head** (`Hyd81` + 63 zero-iteration `H/S/Ca/La` `s,p,d,f` Wannier90 Hamiltonians & `EIGENVAL` spectra) | `29.48 MiB` | `7b127f7f31fdfedc9135aac1da7cceefb8876396b417be5f7c6c697e62012524` |
 | **[`checkpoints/PxD-ERC-Hyd81.pt`](checkpoints/PxD-ERC-Hyd81.pt)** ([Release `v0.1.0`](https://github.com/klsk007/PxD-EPC/releases/tag/v0.1.0)) | **81 megabar VASP hard-PAW structures** (`H3S`, `CaH6`, `LaH10`, 140–225 GPa nominal; 45 paired `CHGCAR+DOSCAR+OUTCAR` + 36 element-scaled Gaussian random force/stress frames) | `28.84 MiB` | `7494d6157fbb6a30b3112aa79ee26e4c3f1214ac931a314765d9b94ef900932d` |
 | Upstream base EqV3 encoder (`omat24_gradient.pt`) | OMat24 (>100M energies/forces/stresses) | `115.7 MiB` | `1c4b9139c1a14094ed724c3addd584ce07afaf0032e1ec77490d2c60ed8b8a2b` |
 

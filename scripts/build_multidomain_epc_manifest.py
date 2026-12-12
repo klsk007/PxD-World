@@ -34,7 +34,7 @@ from ase.units import Bohr, Hartree
 import numpy as np
 
 from pxd_epc.trainer import load_samples_from_manifest, validate_samples_dataset
-from pxd_epc.vasp_io import read_vasp_trajectory_frames
+from pxd_epc.vasp_io import _read_vasp_header_from_stream, read_vasp_trajectory_frames
 
 
 def geometry_sha256(atoms: Atoms, decimals: int = 5) -> str:
@@ -540,6 +540,118 @@ def _ingest_nbse2_cdw(
     )
 
 
+def _quick_read_entry_atoms(
+    entry: dict[str, Any],
+    sub_base: Path,
+    traj_cache: dict[str, list[Atoms]] | None = None,
+) -> Atoms:
+    """Fast header-only structure reader for deduplicating sub-manifest entries."""
+    if entry.get("chgcar"):
+        import gzip
+
+        cpath = sub_base / entry["chgcar"]
+        opener = gzip.open if cpath.suffix.lower() == ".gz" else open
+        with opener(cpath, "rt", encoding="latin1") as fp:
+            atoms, _ = _read_vasp_header_from_stream(fp, cpath)
+        return atoms
+    if entry.get("outcar") or entry.get("vasprun"):
+        from ase.io import read as ase_read
+
+        tpath = sub_base / (entry.get("outcar") or entry.get("vasprun"))
+        f_str = str(entry.get("frame", "-1")).strip()
+        if traj_cache is not None and f_str.lstrip("+-").isdigit():
+            key = str(tpath.resolve())
+            frs = traj_cache.get(key)
+            if frs is None:
+                loaded = ase_read(str(tpath), index=":")
+                frs = [loaded] if isinstance(loaded, Atoms) else list(loaded)
+                traj_cache[key] = frs
+            return frs[int(f_str)]
+        return ase_read(str(tpath), index=f_str)
+    if entry.get("structure"):
+        from ase.io import read as ase_read
+
+        return ase_read(str(sub_base / entry["structure"]))
+    raise ValueError(f"Entry {entry.get('id')!r} has no readable structure field")
+
+
+def _ingest_public_databases(
+    public_db_root: Path,
+    out_base: Path,
+    seen_hashes: dict[str, str],
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Merge verified public pure-PBE sub-manifests (MP CHGCAR, NIMS PhononDB, Alexandria 1D/2D)."""
+    sub_specs = [
+        ("mp_vasp_chgcar", public_db_root / "02_mp_vasp_chgcars" / "manifest_mp_chgcar.json"),
+        ("nims_phonondb_pbe", public_db_root / "03_nims_phonondb_vasp" / "manifest_phonondb_pbe.json"),
+        (
+            "alexandria_lowdim_pbe",
+            public_db_root / "04_alexandria_1d_2d_pbe" / "manifest_alexandria_lowdim.json",
+        ),
+    ]
+    merged: list[dict[str, Any]] = []
+    report: dict[str, Any] = {}
+
+    for dom_name, mpath in sub_specs:
+        if not mpath.is_file():
+            report[dom_name] = dict(status="missing_manifest", path=str(mpath), active_frames=0)
+            continue
+        sub_base = mpath.parent
+        raw_entries = json.loads(mpath.read_text(encoding="utf-8"))
+
+        # Group paired entries (`ref_id`) together so a compound's ref + displaced supercells
+        # always share one consistent split even if the equilibrium geometry appeared earlier.
+        group_overrides: dict[str, str] = {}
+        entry_hashes: list[str] = []
+        traj_cache: dict[str, list[Atoms]] = {}
+        for item in raw_entries:
+            atoms = _quick_read_entry_atoms(item, sub_base, traj_cache=traj_cache)
+            gh = geometry_sha256(atoms)
+            entry_hashes.append(gh)
+            grp_key = str(item.get("ref_id") or item.get("id"))
+            if gh in seen_hashes and grp_key not in group_overrides:
+                group_overrides[grp_key] = seen_hashes[gh]
+
+        kept = 0
+        skipped_dup = 0
+        split_realigned = 0
+        by_split: Counter[str] = Counter()
+
+        for item, gh in zip(raw_entries, entry_hashes):
+            has_density = bool(item.get("chgcar"))
+            is_paired_group = bool(item.get("ref_id")) or any(
+                other.get("ref_id") == item.get("id") for other in raw_entries
+            )
+            if gh in seen_hashes and not has_density and not is_paired_group:
+                skipped_dup += 1
+                continue
+
+            grp_key = str(item.get("ref_id") or item.get("id"))
+            split = group_overrides.get(grp_key, seen_hashes.get(gh, str(item.get("split", "train"))))
+            if split != item.get("split"):
+                split_realigned += 1
+            seen_hashes[gh] = split
+
+            new_item = dict(item)
+            new_item["split"] = split
+            for path_key in ("outcar", "vasprun", "structure", "chgcar", "potcar", "deform_npz", "doscar"):
+                if new_item.get(path_key):
+                    new_item[path_key] = _rel_or_abs(sub_base / new_item[path_key], out_base)
+            merged.append(new_item)
+            kept += 1
+            by_split[split] += 1
+
+        report[dom_name] = dict(
+            status="ok",
+            active_frames=kept,
+            skipped_exact_force_duplicates=skipped_dup,
+            split_realigned_to_prevent_leakage=split_realigned,
+            by_split=dict(by_split),
+        )
+
+    return merged, report
+
+
 def main(argv: list[str] | None = None):
     ap = argparse.ArgumentParser(
         description="Build and precheck a unified multi-domain superconductor & nanoconfinement manifest for PxD-EPC"
@@ -591,6 +703,11 @@ def main(argv: list[str] | None = None):
         "--nbse2-monolayer3x3-dir",
         default=None,
         help="Optional remote/mirrored 2D `3x3` monolayer CDW NbSe2 VASP directory",
+    )
+    ap.add_argument(
+        "--public-db-root",
+        default=None,
+        help="Optional path to public pure-PBE databases root (containing 02_mp_vasp_chgcars, 03_nims_phonondb_vasp, 04_alexandria_1d_2d_pbe)",
     )
     ap.add_argument(
         "--verify-load",
@@ -658,6 +775,16 @@ def main(argv: list[str] | None = None):
         )
         all_entries.extend(nb_entries)
         domain_reports["nbse2_cdw"] = nb_rep
+
+    if args.public_db_root:
+        pub_root = Path(args.public_db_root)
+        if not pub_root.is_dir():
+            raise FileNotFoundError(f"--public-db-root directory does not exist: {pub_root}")
+        pub_entries, pub_rep = _ingest_public_databases(
+            pub_root, out_base=out_base, seen_hashes=seen_hashes
+        )
+        all_entries.extend(pub_entries)
+        domain_reports.update(pub_rep)
 
     if not all_entries:
         raise ValueError("Zero active samples discovered across all specified dataset roots.")

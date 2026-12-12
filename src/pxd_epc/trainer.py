@@ -273,6 +273,20 @@ def load_samples_from_manifest(manifest_path: str | Path) -> list[HydrideSample]
     entries = json.loads(mpath.read_text(encoding="utf-8"))
     samples: list[HydrideSample] = []
 
+    # Pre-count trajectory file references so packed multi-frame `.extxyz` shards
+    # referenced by many single-frame entries are parsed once in O(N) rather than O(N^2).
+    traj_ref_counts: dict[tuple[str, bool], int] = {}
+    for item in entries:
+        t_rel = item.get("outcar") or item.get("vasprun")
+        f_str = str(item.get("frame", "-1")).strip()
+        if t_rel and f_str.lstrip("+-").isdigit():
+            t_key = (
+                str((base_dir / t_rel).resolve()),
+                bool(item.get("force_consistent_energy", True)),
+            )
+            traj_ref_counts[t_key] = traj_ref_counts.get(t_key, 0) + 1
+    shared_traj_cache: dict[tuple[str, bool], list[dict[str, object]]] = {}
+
     for idx, item in enumerate(entries):
         sid = str(item.get("id", f"sample_{idx:04d}"))
         split = str(item.get("split", "train"))
@@ -295,11 +309,27 @@ def load_samples_from_manifest(manifest_path: str | Path) -> list[HydrideSample]
 
         if item.get("outcar") or item.get("vasprun"):
             tpath = base_dir / (item.get("outcar") or item.get("vasprun"))
-            frame_idx = str(item.get("frame", "-1"))
+            frame_idx = str(item.get("frame", "-1")).strip()
             force_consistent = bool(item.get("force_consistent_energy", True))
-            frames = read_vasp_trajectory_frames(
-                tpath, index=frame_idx, force_consistent_energy=force_consistent
-            )
+            t_key = (str(tpath.resolve()), force_consistent)
+            if frame_idx.lstrip("+-").isdigit() and traj_ref_counts.get(t_key, 0) > 1:
+                all_frs = shared_traj_cache.get(t_key)
+                if all_frs is None:
+                    all_frs = read_vasp_trajectory_frames(
+                        tpath, index=":", force_consistent_energy=force_consistent
+                    )
+                    shared_traj_cache[t_key] = all_frs
+                f_int = int(frame_idx)
+                try:
+                    frames = [all_frs[f_int]]
+                except IndexError as exc:
+                    raise ValueError(
+                        f"Sample {sid!r}: frame={frame_idx!r} out of range for {tpath} ({len(all_frs)} frames)"
+                    ) from exc
+            else:
+                frames = read_vasp_trajectory_frames(
+                    tpath, index=frame_idx, force_consistent_energy=force_consistent
+                )
             if not frames:
                 raise ValueError(
                     f"Sample {sid!r}: zero trajectory frames parsed from {tpath} (frame={frame_idx!r})"

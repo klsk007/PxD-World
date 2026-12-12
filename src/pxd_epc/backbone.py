@@ -71,10 +71,15 @@ class EqV3DifferentiableBackbone(nn.Module):
             trainer.ema.copy_to()
 
         self.a2g = calc.a2g
+        self.normalizers = getattr(trainer, "normalizers", {}) or {}
+        self.elementrefs = getattr(trainer, "elementrefs", {}) or {}
         self.model = trainer._unwrapped_model.to(self.dev)
         # Outer PxDEPCModel differentiates total coupled energy E_tot = E_EqV3 + dE_epc + E_screen
         self.model.regress_forces = False
         self.model.regress_stress = False
+        # Learnable per-element energy reference shift (zero-init) to absorb hard-PAW POTCAR offsets (e.g. H_h vs H)
+        self.potcar_ref = nn.Embedding(100, 1).to(self.dev)
+        nn.init.zeros_(self.potcar_ref.weight)
         self.configure_trainable(train_mode=train_mode, unfreeze_top_k=unfreeze_top_k)
 
         parity = np.repeat([(-1) ** ell for ell in range(5)], [1, 3, 5, 7, 9])
@@ -155,7 +160,13 @@ class EqV3DifferentiableBackbone(nn.Module):
                 pred = self.model(batch)
                 if sign > 0:
                     e_raw = pred["energy"] if isinstance(pred, dict) else pred
-                    e_base = e_raw.reshape(()).to(pos_def.dtype)
+                    if "energy" in self.normalizers:
+                        e_raw = self.normalizers["energy"].denorm(e_raw)
+                    if "energy" in self.elementrefs:
+                        e_ref = self.elementrefs["energy"](batch)
+                        e_raw = e_raw + e_ref.to(device=e_raw.device, dtype=e_raw.dtype)
+                    e_shift = self.potcar_ref(z).sum().to(e_raw.dtype)
+                    e_base = e_raw.reshape(()).to(pos_def.dtype) + e_shift.to(pos_def.dtype)
                 outputs.append(
                     tuple(states[depth].to(pos_def.dtype) for depth, _ in layers)
                 )

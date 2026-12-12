@@ -157,11 +157,14 @@ class PxDEPCModel(nn.Module):
             payload["dos_head"] = self.dos_head.state_dict()
         if isinstance(self.backbone, StandaloneDualParityBackbone):
             payload["standalone_backbone"] = self.backbone.state_dict()
-        elif self.config.eqv3_train_mode != "frozen":
-            payload["eqv3_finetuned"] = {
-                k: v.detach().cpu()
-                for k, v in self.backbone.model.state_dict().items()
-            }
+        else:
+            if hasattr(self.backbone, "potcar_ref"):
+                payload["potcar_ref"] = self.backbone.potcar_ref.state_dict()
+            if self.config.eqv3_train_mode != "frozen":
+                payload["eqv3_finetuned"] = {
+                    k: v.detach().cpu()
+                    for k, v in self.backbone.model.state_dict().items()
+                }
         if extra:
             payload.update(extra)
         Path(path).parent.mkdir(parents=True, exist_ok=True)
@@ -179,8 +182,11 @@ class PxDEPCModel(nn.Module):
             and "standalone_backbone" in state
         ):
             self.backbone.load_state_dict(state["standalone_backbone"], strict=True)
-        elif "eqv3_finetuned" in state and hasattr(self.backbone, "model"):
-            self.backbone.model.load_state_dict(state["eqv3_finetuned"], strict=False)
+        else:
+            if "potcar_ref" in state and hasattr(self.backbone, "potcar_ref"):
+                self.backbone.potcar_ref.load_state_dict(state["potcar_ref"], strict=True)
+            if "eqv3_finetuned" in state and hasattr(self.backbone, "model"):
+                self.backbone.model.load_state_dict(state["eqv3_finetuned"], strict=False)
 
     def forward_graph(
         self,

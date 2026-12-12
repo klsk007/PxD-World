@@ -392,6 +392,44 @@ class AsymmetricEPCTrainer:
                 dtype=self.dtype,
             )
 
+        # Evaluate paired equilibrium reference first without 2nd-order graph (saves 50% peak VRAM;
+        # the reference structure itself is updated with full 2nd-order gradients on its own step).
+        ref_forces_detached = None
+        ref_rho_pred_detached = None
+        ref_rho_tgt = None
+        ref_volume = 1.0
+        if raw.ref_id is not None and raw.ref_id in self.prepared:
+            ref_prep = self.prepared[raw.ref_id]
+            ref_raw = ref_prep.raw
+            ref_volume = ref_raw.volume
+            ref_probe = None
+            if (
+                voxel_idx is not None
+                and ref_prep.mesh is not None
+                and ref_prep.grid_shape == prep.grid_shape
+            ):
+                ref_probe, ref_rho_tgt = ref_prep.query_fixed_voxels(
+                    voxel_idx, device=self.dev, dtype=self.dtype
+                )
+            need_ref_f = (
+                raw.forces is not None
+                and ref_raw.forces is not None
+                and len(ref_raw.atoms) == len(raw.atoms)
+            )
+            self.model.eval()
+            ref_out = self.model.forward_graph(
+                ref_prep.graph,
+                compute_forces=need_ref_f,
+                compute_stress=False,
+                probe_tuple=ref_probe,
+            )
+            if need_ref_f:
+                ref_forces_detached = ref_out["forces"].detach()
+            if ref_probe is not None and "probe_density" in ref_out:
+                ref_rho_pred_detached = ref_out["probe_density"].detach()
+            del ref_out
+
+        self.model.train()
         out = self.model.forward_graph(
             prep.graph,
             compute_forces=want_forces,
@@ -445,44 +483,26 @@ class AsymmetricEPCTrainer:
 
         # Paired phonon-perturbation supervision (locks dc_rho/dR and dynamical matrix Delta F!)
         if raw.ref_id is not None and raw.ref_id in self.prepared:
-            ref_prep = self.prepared[raw.ref_id]
-            ref_raw = ref_prep.raw
-            ref_probe = None
-            ref_rho_tgt = None
+            ref_raw = self.prepared[raw.ref_id].raw
             if (
-                voxel_idx is not None
-                and ref_prep.mesh is not None
-                and ref_prep.grid_shape == prep.grid_shape
+                ref_rho_pred_detached is not None
+                and ref_rho_tgt is not None
+                and rho_target is not None
+                and rho_weights is not None
             ):
-                ref_probe, ref_rho_tgt = ref_prep.query_fixed_voxels(
-                    voxel_idx, device=self.dev, dtype=self.dtype
-                )
-            need_ref_f = (
-                raw.forces is not None
-                and ref_raw.forces is not None
-                and len(ref_raw.atoms) == n_atoms
-            )
-            ref_out = self.model.forward_graph(
-                ref_prep.graph,
-                compute_forces=need_ref_f,
-                compute_stress=False,
-                probe_tuple=ref_probe,
-            )
-
-            if ref_rho_tgt is not None and rho_target is not None and rho_weights is not None:
                 nelect = max(float(raw.nelect or n_atoms), 1.0)
-                dq_pred = raw.volume * out["probe_density"] - ref_raw.volume * ref_out["probe_density"]
-                dq_dft = raw.volume * rho_target - ref_raw.volume * ref_rho_tgt
+                dq_pred = raw.volume * out["probe_density"] - ref_volume * ref_rho_pred_detached
+                dq_dft = raw.volume * rho_target - ref_volume * ref_rho_tgt
                 l_drho = (rho_weights * (dq_pred - dq_dft).abs()).mean() / nelect
                 loss = loss + self.cfg.delta_density_weight * l_drho
                 metrics["delta_density_pct"] = float(100.0 * l_drho.detach().item())
 
-            if need_ref_f:
+            if ref_forces_detached is not None and raw.forces is not None and ref_raw.forces is not None:
                 f_tgt = torch.as_tensor(raw.forces, dtype=self.dtype, device=self.dev)
                 f_ref_tgt = torch.as_tensor(
                     ref_raw.forces, dtype=self.dtype, device=self.dev
                 )
-                df_pred = out["forces"] - ref_out["forces"]
+                df_pred = out["forces"] - ref_forces_detached
                 df_dft = f_tgt - f_ref_tgt
                 l_df = F.smooth_l1_loss(df_pred, df_dft, beta=0.02)
                 loss = loss + self.cfg.delta_force_weight * l_df
@@ -565,6 +585,13 @@ class AsymmetricEPCTrainer:
             val_metrics = self.evaluate_validation()
             summary.update(val_metrics)
             history.append(summary)
+            vf_mev = 1000.0 * val_metrics.get("val_force_mae", 0.0)
+            vr_pct = val_metrics.get("val_density_pct", 0.0)
+            print(
+                f"  [Epoch {ep:02d}/{self.cfg.epochs:02d}] loss={summary['loss']:.4f} | "
+                f"val_F={vf_mev:.2f} meV/A | val_rho={vr_pct:.3f}%",
+                flush=True,
+            )
 
             score = val_metrics.get(
                 "val_force_mae", summary.get("loss", float("inf"))

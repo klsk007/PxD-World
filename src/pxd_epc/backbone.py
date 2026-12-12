@@ -97,6 +97,7 @@ class EqV3DifferentiableBackbone(nn.Module):
         if train_mode not in ("frozen", "top_blocks", "full"):
             raise ValueError(f"Unknown EqV3 train_mode: {train_mode}")
         self.train_mode = train_mode
+        self.unfreeze_top_k = unfreeze_top_k
         if train_mode == "frozen":
             self.model.eval().requires_grad_(False)
         elif train_mode == "full":
@@ -110,6 +111,23 @@ class EqV3DifferentiableBackbone(nn.Module):
                 self.model.norm.train().requires_grad_(True)
             if hasattr(self.model, "energy_block"):
                 self.model.energy_block.train().requires_grad_(True)
+
+    def train(self, mode: bool = True):
+        super().train(mode)
+        if not mode:
+            self.model.eval()
+        elif self.train_mode == "frozen":
+            self.model.eval()
+        elif self.train_mode == "top_blocks":
+            self.model.eval()
+            n_blocks = len(self.model.blocks)
+            for blk in self.model.blocks[max(0, n_blocks - self.unfreeze_top_k) :]:
+                blk.train(True)
+            if hasattr(self.model, "norm"):
+                self.model.norm.train(True)
+            if hasattr(self.model, "energy_block"):
+                self.model.energy_block.train(True)
+        return self
 
     def forward(
         self,

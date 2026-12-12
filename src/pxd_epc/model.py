@@ -346,7 +346,7 @@ class PxDEPCModel(nn.Module):
         atoms: Atoms,
         grid_shape: tuple[int, int, int],
         coeff: torch.Tensor | None = None,
-        chunk_size: int = 4096,
+        chunk_size: int = 32768,
         dtype: torch.dtype = torch.float32,
     ) -> np.ndarray:
         """Evaluate real-space valence deformation density delta_rho(r) on an (Nx, Ny, Nz) FFT grid."""

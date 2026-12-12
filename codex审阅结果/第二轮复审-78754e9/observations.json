@@ -1,0 +1,155 @@
+{
+  "cli": {
+    "manifest": {
+      "A_100GPa_ref": "train",
+      "B_110GPa_ref": "val",
+      "C_120GPa_ref": "test"
+    },
+    "val_only": {
+      "A_100GPa_ref": "train",
+      "B_110GPa_ref": "val",
+      "C_120GPa_ref": "train"
+    },
+    "test_only": {
+      "A_100GPa_ref": "train",
+      "B_110GPa_ref": "train",
+      "C_120GPa_ref": "test"
+    },
+    "typo_test": {
+      "A_100GPa_ref": "train",
+      "B_110GPa_ref": "val",
+      "C_120GPa_ref": "train"
+    },
+    "both": {
+      "A_100GPa_ref": "train",
+      "B_110GPa_ref": "val",
+      "C_120GPa_ref": "test"
+    },
+    "real_arm1_val_only": {
+      "split_log": [
+        "Loaded 3 VASP structures (train=2, val=1, test=0)"
+      ],
+      "exit_code": 1,
+      "error": [
+        "NameError: name 't0' is not defined. Did you mean: 'm0'?"
+      ],
+      "eval_split": "val",
+      "selected_epoch": 1,
+      "output_files": [
+        "ablation_arm_1.json",
+        "arm1_eqv3_only.pt",
+        "res_arm1.json"
+      ]
+    }
+  },
+  "electrostatics": {
+    "unit": "eV per primitive cell",
+    "cutoff_4.5": {
+      "1": -0.15740798828416258,
+      "2": -0.15740798828416236,
+      "3": -0.15740798828416228,
+      "32": -0.15740798828416214,
+      "33": -0.15883886528917548,
+      "65": -0.5441636738899517
+    },
+    "cutoff_2.0": {
+      "1": 0.0,
+      "2": -0.36589869117258156,
+      "3": -0.3658986911725815
+    },
+    "cutoff_2.0_sides_pi_times_1_plusminus_1e-8": [
+      0.0,
+      -0.36589869117257984
+    ]
+  },
+  "load": {
+    "from_checkpoint_abs_energy_difference_eV": 0.0,
+    "direct_load_latent_config_mismatch": {
+      "status": "accepted",
+      "abs_energy_difference_eV": 0.03253263235092163,
+      "max_abs_force_difference_eV_A": 0.002545436844229698
+    },
+    "bridge_only_loader_with_hyd81": {
+      "nonzero_before": [
+        0,
+        0,
+        64,
+        24
+      ],
+      "load_return": {
+        "missing_bridge_keys": [],
+        "unexpected_bridge_keys": [],
+        "loaded_decoder": false
+      },
+      "nonzero_after": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "controlled_selection": {
+    "without_density": {
+      "orders": [
+        "3210",
+        "3201"
+      ],
+      "selected_epoch": 1
+    },
+    "with_density": {
+      "orders": [
+        "3210",
+        "0231"
+      ],
+      "selected_epoch": 2
+    }
+  },
+  "parameter_derivative": {
+    "forces": {
+      "value_eV_A": -0.43351068331925047,
+      "autograd": 0.05917498453667634,
+      "central_difference": 0.05917498455132452
+    },
+    "forces_epc_direct": {
+      "value_eV_A": -0.1791894638594448,
+      "autograd": null,
+      "central_difference": 0.05885690409768162
+    },
+    "forces_coeff_feedback": {
+      "value_eV_A": -0.061819930517415564,
+      "autograd": 0.0003180804424188794,
+      "central_difference": 0.0003180804446223373
+    },
+    "forces_latent_electronic": {
+      "value_eV_A": -1.5265566588595902e-16,
+      "autograd": 0.058856904094257464,
+      "central_difference": 9.020562075079397e-12
+    }
+  },
+  "data": {
+    "structure_and_chgcar": {
+      "structure_distance_A": 1.0,
+      "chgcar_distance_A": 1.25,
+      "loaded_distance_A": 1.25,
+      "loaded_Fx": 0.20000000298023224
+    },
+    "different_species": {
+      "delta_force_used": true,
+      "delta_density_used": true
+    },
+    "grid_mismatch": {
+      "delta_force_used": true,
+      "delta_density_used": false
+    },
+    "grid_mismatch_eval": "operands could not be broadcast together with shapes (4,4,4) (3,3,3) ",
+    "zero_displacement": {
+      "delta_force_mae_meV_A": 333.3333333333333,
+      "mode_stiffness_mae_eV_A2": 0.0
+    }
+  },
+  "frozen_nonzero_flow_with_standalone": {
+    "no_label_loss": 1.2294489124542451e-06,
+    "max_abs_backbone_grad": 8.827279316392378e-07
+  }
+}

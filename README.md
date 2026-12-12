@@ -134,6 +134,15 @@ deform_rho = atoms.calc.get_deformation_density((64, 64, 64))
 
 ---
 
+## Checkpoints & SHA-256
+
+| Checkpoint | Training Set (`Hyd81`) | Size | SHA-256 |
+| :--- | :--- | :---: | :--- |
+| **[`checkpoints/PxD-ERC-Hyd81.pt`](checkpoints/PxD-ERC-Hyd81.pt)** ([Release `v0.1.0`](https://github.com/klsk007/PxD-EPC/releases/tag/v0.1.0)) | **81 megabar VASP hard-PAW structures** (`H3S`, `CaH6`, `LaH10`, 140–225 GPa; 45 paired `CHGCAR+DOSCAR+OUTCAR` + 36 SSCHA force/stress frames) | `28.84 MiB` | `7494d6157fbb6a30b3112aa79ee26e4c3f1214ac931a314765d9b94ef900932d` |
+| Upstream base EqV3 encoder (`omat24_gradient.pt`) | OMat24 (>100M energies/forces/stresses) | `115.7 MiB` | `1c4b9139c1a14094ed724c3addd584ce07afaf0032e1ec77490d2c60ed8b8a2b` |
+
+---
+
 ## License
 
 MIT License · Copyright (c) 2026 Xin Chen (`<HPC_USER>@iat.cn`).

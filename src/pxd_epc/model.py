@@ -161,9 +161,15 @@ class PxDEPCModel(nn.Module):
             if hasattr(self.backbone, "potcar_ref"):
                 payload["potcar_ref"] = self.backbone.potcar_ref.state_dict()
             if self.config.eqv3_train_mode != "frozen":
+                trainable_names = {
+                    name
+                    for name, p in self.backbone.model.named_parameters()
+                    if p.requires_grad
+                }
                 payload["eqv3_finetuned"] = {
                     k: v.detach().cpu()
                     for k, v in self.backbone.model.state_dict().items()
+                    if k in trainable_names or self.config.eqv3_train_mode == "full"
                 }
         if extra:
             payload.update(extra)

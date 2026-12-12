@@ -10,6 +10,7 @@ runs/
 bank/
 cache/
 *.pt
+!checkpoints/*.pt
 *.ckpt
 *.npz
 CHGCAR*

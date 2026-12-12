@@ -320,7 +320,9 @@ def read_vasp_trajectory_frames(
 
     parsed = []
     for atoms in frames:
-        rec: dict[str, object] = dict(atoms=atoms.copy())
+        clean_atoms = atoms.copy()
+        clean_atoms.set_constraint([])
+        rec: dict[str, object] = dict(atoms=clean_atoms)
         e_sigma0 = None
         e_free = None
         try:
@@ -342,7 +344,11 @@ def read_vasp_trajectory_frames(
             else e_sigma0
         )
         try:
-            rec["forces"] = np.asarray(atoms.get_forces(), dtype=np.float32)
+            # Always read true Hellmann-Feynman forces (apply_constraint=False) so VASP
+            # `Selective dynamics` (`FixAtoms` on frozen nanotube walls) never zeros out real forces!
+            rec["forces"] = np.asarray(
+                atoms.get_forces(apply_constraint=False), dtype=np.float32
+            )
         except Exception:
             rec["forces"] = None
         try:

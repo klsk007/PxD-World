@@ -1019,6 +1019,86 @@ def test_round5_cutoff_continuity_nelect_in_place_load_and_guards():
     print("[PASS] Round-5 cutoff continuity, CHGCAR nelect, stripped ref_id, in-place load reset, DOS integrity, NaN-grad guard & marker invalidation verified")
 
 
+def test_multidomain_manifest_unconstrained_forces_d3_and_block_cdf():
+    """Verify FixAtoms unconstrained force reading, D3/energy-mask manifest flags, and zero-copy 2-level block-CDF HT unbiasedness."""
+    import json
+    from ase.calculators.singlepoint import SinglePointCalculator
+    from ase.constraints import FixAtoms
+    from ase.io import write as ase_write
+    from pxd_epc.trainer import _PreparedSample, load_samples_from_manifest
+    from pxd_epc.vasp_io import read_vasp_trajectory_frames
+
+    # 1. FixAtoms (`Selective dynamics`) must NEVER zero out frozen nanotube-wall forces!
+    at = Atoms("CH", positions=[[0, 0, 0], [1.1, 0, 0]], cell=[8.0, 8.0, 8.0], pbc=True)
+    at.set_constraint(FixAtoms(indices=[0]))  # freeze wall atom 0
+    raw_f = np.array([[0.65, -0.20, 0.10], [-0.65, 0.20, -0.10]], dtype=np.float64)
+    at.calc = SinglePointCalculator(at, energy=-5.0, forces=raw_f, stress=np.zeros(6))
+
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp)
+        ext = t / "frozen_wall.extxyz"
+        ase_write(str(ext), at, format="extxyz")
+        parsed = read_vasp_trajectory_frames(ext, index="0")[0]
+        assert np.allclose(parsed["forces"], raw_f, atol=1e-6), f"Frozen atom force zeroed: {parsed['forces']}"
+        assert len(parsed["atoms"].constraints) == 0
+
+        # 2. Manifest `include_energy=False`, `include_stress=False`, and `d3_forces_eV_A` subtraction
+        d3_f = [[0.05, 0.0, 0.0], [-0.05, 0.0, 0.0]]
+        mf = t / "mf.json"
+        mf.write_text(
+            json.dumps([
+                dict(
+                    id="tube_d3",
+                    outcar="frozen_wall.extxyz",
+                    frame="0",
+                    include_energy=False,
+                    include_stress=False,
+                    d3_forces_eV_A=d3_f,
+                    split="train",
+                )
+            ]),
+            encoding="utf-8",
+        )
+        loaded = load_samples_from_manifest(mf)[0]
+        assert loaded.energy is None and loaded.stress is None
+        assert np.allclose(loaded.forces, raw_f - np.asarray(d3_f), atol=1e-6)
+
+    # 3. 2-level block-CDF (`_BLOCK_SIZE = 4096`) zero-copy memory sharing & multi-block HT unbiasedness
+    rng_grid = np.random.default_rng(20261212)
+    # 20 x 20 x 25 = 10,000 voxels (> 2 * 4096 blocks, spanning 3 blocks including partial tail block!)
+    deform_a = np.zeros((20, 20, 25), dtype=np.float32)
+    deform_a[1, 2, 3] = 8.0
+    deform_a[17, 18, 22] = -12.0  # in 3rd block (> 8192)
+    deform_a += rng_grid.normal(0.0, 0.02, size=deform_a.shape).astype(np.float32)
+
+    deform_b = np.zeros((20, 20, 25), dtype=np.float32)
+    deform_b[10, 10, 10] = 9.5  # in 2nd block (~5260)
+    deform_b += rng_grid.normal(0.0, 0.02, size=deform_b.shape).astype(np.float32)
+
+    s_a = HydrideSample("A", at, deform_density=deform_a, nelect=5.0)
+    s_b = HydrideSample("B", at, deform_density=deform_b, nelect=5.0)
+    prep_a = _PreparedSample(s_a, cutoff=4.0, device=torch.device("cpu"), dtype=torch.float32)
+    prep_b = _PreparedSample(s_b, cutoff=4.0, device=torch.device("cpu"), dtype=torch.float32)
+    # Zero-copy verification: flat_deform shares underlying buffer with deform_a
+    assert np.shares_memory(prep_a.flat_deform, deform_a)
+    assert len(prep_a._block_cdf) == 3
+
+    err_field = np.abs(prep_a.flat_deform - 0.3 * prep_b.flat_deform).astype(np.float64)
+    true_mean = float(err_field.mean())
+    mc_rng = np.random.default_rng(777)
+    ests_single, ests_paired = [], []
+    for _ in range(1500):
+        idx1, _, _, w1 = prep_a.sample_voxels(64, 0.8, mc_rng, torch.device("cpu"), torch.float32)
+        ests_single.append(float(np.mean(w1.numpy() * err_field[idx1])))
+        idx2, _, _, w2 = prep_a.sample_voxels(
+            64, 0.8, mc_rng, torch.device("cpu"), torch.float32, paired_ref=prep_b
+        )
+        ests_paired.append(float(np.mean(w2.numpy() * err_field[idx2])))
+    assert abs(float(np.mean(ests_single)) - true_mean) < 3e-3
+    assert abs(float(np.mean(ests_paired)) - true_mean) < 3e-3
+    print("[PASS] Multi-domain FixAtoms unconstrained forces, D3 subtraction, and 2-level block-CDF HT unbiasedness verified")
+
+
 if __name__ == "__main__":
     test_1_screening_unlock_and_wakeup()
     test_2_supercell_extensive_screening_and_derivatives()
@@ -1031,4 +1111,5 @@ if __name__ == "__main__":
     test_skewed_cell_mic_stiffness_and_empty_test_groups_cli()
     test_round4_ase_cache_frozen_eqv3_coord_hessian_and_guards()
     test_round5_cutoff_continuity_nelect_in_place_load_and_guards()
-    print("\nALL ROUND-1 THROUGH ROUND-5 REGRESSION TESTS PASSED!")
+    test_multidomain_manifest_unconstrained_forces_d3_and_block_cdf()
+    print("\nALL ROUND-1 THROUGH ROUND-5 + MULTIDOMAIN REGRESSION TESTS PASSED!")

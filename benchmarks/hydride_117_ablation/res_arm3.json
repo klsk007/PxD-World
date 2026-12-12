@@ -1,0 +1,124 @@
+{
+  "force_mae_meV_A": 19.8239397464527,
+  "delta_force_mae_meV_A": 19.58693014199121,
+  "stress_mae_GPa": 0.4083661891586563,
+  "energy_mae_meV_atom": 2.219658998216784,
+  "dos_ef_mae_per_atom": 0.020095939015814482,
+  "E_rho_pct": 0.9516725023690255,
+  "E_delta_Ne_pct": 0.41588729812486036,
+  "E_delta_rel_pct": 22.16795316195086,
+  "by_system": {
+    "H3S": {
+      "energy_mae_meV_atom": 2.4407561329396668,
+      "force_mae_meV_A": 19.070740944395464,
+      "stress_mae_GPa": 0.41481395906503965,
+      "delta_force_mae_meV_A": 19.070737063884735,
+      "E_rho_pct": 1.2853492402676623,
+      "E_delta_Ne_pct": 0.38480959073812876,
+      "E_delta_rel_pct": 19.007801538652753
+    },
+    "CaH6": {
+      "energy_mae_meV_atom": 2.097595219029022,
+      "force_mae_meV_A": 16.402308984349173,
+      "stress_mae_GPa": 0.32177457914101854,
+      "delta_force_mae_meV_A": 16.40163140837103,
+      "E_rho_pct": 0.7004233430715004,
+      "E_delta_Ne_pct": 0.35366831968228024,
+      "E_delta_rel_pct": 25.069024578728307
+    },
+    "LaH10": {
+      "energy_mae_meV_atom": 2.1206256426816625,
+      "force_mae_meV_A": 23.998769310613472,
+      "stress_mae_GPa": 0.4885100292699108,
+      "delta_force_mae_meV_A": 23.28842195371787,
+      "E_rho_pct": 0.8692449237679135,
+      "E_delta_Ne_pct": 0.5091839839541723,
+      "E_delta_rel_pct": 22.427033368471516
+    }
+  },
+  "optical_mode_decomposition": [
+    {
+      "id": "H3S_140GPa_mode_03",
+      "dft_delta_f_rms_eV_A": 0.4568013548851013,
+      "density_feedback_f_rms_eV_A": 0.001885273028165102,
+      "epc_direct_f_rms_eV_A": 0.00021505029872059822,
+      "k_tf_invA": 1.3158366680145264,
+      "energy_epc_eV": -0.010653873905539513,
+      "energy_screen_eV": 0.0
+    },
+    {
+      "id": "H3S_175GPa_mode_03",
+      "dft_delta_f_rms_eV_A": 0.7184818983078003,
+      "density_feedback_f_rms_eV_A": 0.003025962505489588,
+      "epc_direct_f_rms_eV_A": 0.00021909257338847965,
+      "k_tf_invA": 1.3206430673599243,
+      "energy_epc_eV": -0.004928498063236475,
+      "energy_screen_eV": 0.0
+    },
+    {
+      "id": "H3S_210GPa_mode_03",
+      "dft_delta_f_rms_eV_A": 0.9429646730422974,
+      "density_feedback_f_rms_eV_A": 0.005204209592193365,
+      "epc_direct_f_rms_eV_A": 0.00020297279115766287,
+      "k_tf_invA": 1.3240095376968384,
+      "energy_epc_eV": 0.0008323006331920624,
+      "energy_screen_eV": 0.0
+    },
+    {
+      "id": "CaH6_150GPa_mode_03",
+      "dft_delta_f_rms_eV_A": 0.44949522614479065,
+      "density_feedback_f_rms_eV_A": 0.0011444604024291039,
+      "epc_direct_f_rms_eV_A": 0.00017456516798119992,
+      "k_tf_invA": 1.3258463144302368,
+      "energy_epc_eV": -0.06859931349754333,
+      "energy_screen_eV": 0.0
+    },
+    {
+      "id": "CaH6_185GPa_mode_03",
+      "dft_delta_f_rms_eV_A": 0.5042410492897034,
+      "density_feedback_f_rms_eV_A": 0.0012426474131643772,
+      "epc_direct_f_rms_eV_A": 8.904701098799706e-05,
+      "k_tf_invA": 1.3312526941299438,
+      "energy_epc_eV": -0.07185690104961395,
+      "energy_screen_eV": 0.0
+    },
+    {
+      "id": "CaH6_215GPa_mode_03",
+      "dft_delta_f_rms_eV_A": 0.5787373781204224,
+      "density_feedback_f_rms_eV_A": 0.0009479597792960703,
+      "epc_direct_f_rms_eV_A": 1.3736924302065745e-05,
+      "k_tf_invA": 1.3351175785064697,
+      "energy_epc_eV": -0.07081680744886398,
+      "energy_screen_eV": 0.0
+    },
+    {
+      "id": "LaH10_165GPa_mode_03",
+      "dft_delta_f_rms_eV_A": 0.192722886800766,
+      "density_feedback_f_rms_eV_A": 0.010103031992912292,
+      "epc_direct_f_rms_eV_A": 0.00022746212198399007,
+      "k_tf_invA": 1.3227424621582031,
+      "energy_epc_eV": -0.04975122958421707,
+      "energy_screen_eV": 0.0
+    },
+    {
+      "id": "LaH10_195GPa_mode_03",
+      "dft_delta_f_rms_eV_A": 0.23505564033985138,
+      "density_feedback_f_rms_eV_A": 0.010965378023684025,
+      "epc_direct_f_rms_eV_A": 0.0002563057641964406,
+      "k_tf_invA": 1.3260024785995483,
+      "energy_epc_eV": -0.05167248100042343,
+      "energy_screen_eV": 0.0
+    },
+    {
+      "id": "LaH10_225GPa_mode_03",
+      "dft_delta_f_rms_eV_A": 0.2775120437145233,
+      "density_feedback_f_rms_eV_A": 0.011610535904765129,
+      "epc_direct_f_rms_eV_A": 0.000267890834948048,
+      "k_tf_invA": 1.3287893533706665,
+      "energy_epc_eV": -0.05228558927774429,
+      "energy_screen_eV": 0.0
+    }
+  ],
+  "wall_sec": 4741.2,
+  "final_train_loss": 0.09826121878821725
+}

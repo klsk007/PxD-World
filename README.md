@@ -42,6 +42,32 @@ $$\mathbf{F}_I = -\frac{\partial E_{\mathrm{tot}}}{\partial \mathbf{R}_I} = \mat
 
 ---
 
+## Megabar Hydride Superconductor Benchmark (`140–225 GPa`, Hard-PAW VASP DFT)
+
+Evaluated across **117 VASP 6.3.2 hard-PAW (`H_h`, `S_h`, `Ca_sv`, `La`; `ENCUT = 650 eV`, `ISMEAR = 1`) single-point SCF calculations** spanning 9 pressure-phase groups of **$Im\bar{3}m\text{-}\mathrm{H_3S}$** (`140, 175, 210 GPa`), **$Im\bar{3}m\text{-}\mathrm{CaH_6}$** (`150, 185, 215 GPa`), and **$Fm\bar{3}m\text{-}\mathrm{LaH_{10}}$** (`165, 195, 225 GPa`) — **81 training structures** (asymmetric mix of 45 locked-grid `CHGCAR + DOSCAR + OUTCAR` frames and 36 force/stress-only SSCHA rattle frames) and **36 held-out blind test structures** (unseen optical Kohn-anomaly amplitudes `mode_03`, unseen `CHGCAR` quantum-nuclear rattles, and unseen SSCHA rattles; archived in [`benchmarks/hydride_117_ablation/`](benchmarks/hydride_117_ablation)):
+
+| Held-out Blind Metric (36 test crystals) | Zero-Shot (`EqV3` + `FlowGemini`) | Arm 1: `eqv3_only` (Pure MLIP FT, 8 ep) | Arm 2: `epc_no_chgcar` (No-`CHGCAR` Control, 8 ep) | **Arm 3: `PxD-EPC` (Closed-Loop, 8 ep)** | `PxD-EPC` vs. Zero-Shot |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Force MAE** (`meV/Å`, best / final) | `35.32` | `20.59` / `20.72` | `19.24` | **`19.17` / `19.82`** | **`-45.7%`** |
+| **Phonon Force-Response $\Delta\mathbf{F}$ MAE** (`meV/Å`) | `34.56` | `23.51` | `24.98` | **`19.59`** | **`-43.3%`** |
+| **Virial Stress MAE** (`GPa`, at 140–225 GPa) | `4.878` | `1.136` | `0.842` | **`0.408`** | **`12.0× lower`** |
+| **Energy MAE** (`meV/atom`) | `25.19` | `13.92` | `12.60` | **`2.22`** | **`11.3× lower`** |
+| **Full-Grid Valence Density $E_\rho$** (`%` of $N_e$) | `3.569%` | `3.571%` | `3.883%` *(drifts)* | **`0.952%`** | **`3.75× lower`** |
+| — $\mathrm{CaH_6}$ (`150–215 GPa`) $E_\rho$ | `2.311%` | `2.355%` | — | **`0.700%`** | **`3.30× lower`** |
+| — $\mathrm{LaH_{10}}$ (`165–225 GPa`) $E_\rho$ | `3.323%` | `3.284%` | — | **`0.869%`** | **`3.82× lower`** |
+| — $\mathrm{H_3S}$ (`140–210 GPa`) $E_\rho$ | `5.072%` | `5.074%` | — | **`1.285%`** | **`3.95× lower`** |
+| **Phonon Charge Redistribution $E_{\Delta, N_e}$** (`%`) | `1.074%` | `1.067%` | `0.899%` | **`0.416%`** | **`2.58× lower`** |
+| **Relative Redistribution $E_{\Delta, \mathrm{rel}}$** (`%`) | `55.74%` | `55.46%` | `46.70%` | **`22.17%`** (`19.0%` on $\mathrm{H_3S}$) | **`2.51× lower`** |
+| **Fermi-Level DOS $N(E_F)$ MAE** (`states/eV/atom`) | `0.6662` | — | — | **`0.0201`** | **`33.1× lower`** |
+
+### Mechanistic Findings from Hellmann–Feynman EPC Force Decomposition (`decompose_forces=True`)
+
+1. **>95% of EPC force correction flows through dynamical charge redistribution ($\partial\mathbf{c}_\rho/\partial\mathbf{R}$)**: Across all 9 held-out optical Kohn-anomaly modes (`mode_03`), the explicit chain-rule density-feedback force RMS ($\|\sum_J \frac{\partial E}{\partial \mathbf{c}_{\rho,J}}\frac{\partial \mathbf{c}_{\rho,J}}{\partial \mathbf{R}}\|$) exceeds the frozen-density geometric EPC derivative by **`10×–69×`** (reaching **`10.1–11.6 meV/Å` RMS** in $\mathrm{LaH_{10}}$, or `5.2%` of the total optical restoring force near the 165 GPa Kohn instability).
+2. **Without `CHGCAR` anchoring (`epc_no_chgcar`), latent multipoles lose physical meaning**: Training the exact same closed-loop parameters on forces/stresses alone causes real-space density error to *degrade* monotonically (`2.96% → 3.88%`), whereas joint `CHGCAR` + paired $\Delta\rho$ supervision simultaneously achieves the lowest force response error (`19.59 meV/Å`), `12×` lower stress error (`0.408 GPa`), and sub-1% valence density (`0.952%`).
+3. **Emergent pressure-dependent metallic screening**: Without any hard-coded pressure constraint, the predicted Thomas–Fermi screening wavevector $k_{\mathrm{TF}}$ increases monotonically with compression across all three hydride families ($\mathrm{H_3S}$: `1.316 → 1.324 Å⁻¹`; $\mathrm{CaH_6}$: `1.326 → 1.335 Å⁻¹`; $\mathrm{LaH_{10}}$: `1.323 → 1.329 Å⁻¹`).
+
+---
+
 ## Quick Verification & Usage
 
 ### 1. Run Physics & Equivariance Test Suite

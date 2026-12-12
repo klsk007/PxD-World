@@ -25,8 +25,10 @@ Differentiating $E_{\mathrm{tot}}(\mathbf{R})$ analytically with respect to atom
 
 $$\mathbf{F}_I = -\frac{\partial E_{\mathrm{tot}}}{\partial \mathbf{R}_I} = \mathbf{F}_{\mathrm{base}, I} - \left.\frac{\partial (\Delta E_{\mathrm{epc}} + E_{\mathrm{screen}})}{\partial \mathbf{R}_I}\right|_{\mathbf{c}_\rho} - \sum_{J} \underbrace{\frac{\partial (\Delta E_{\mathrm{epc}} + E_{\mathrm{screen}})}{\partial \mathbf{c}_{\rho, J}}}_{\text{Effective local potential } V_{\mathrm{eff}, J}} \cdot \underbrace{\frac{\partial \mathbf{c}_{\rho, J}(\mathbf{R})}{\partial \mathbf{R}_I}}_{\text{Charge-density phonon response}}$$
 
-### Key Modules (`src/pxd_epc/`)
+### Key Modules (`src/pxd_epc/`, `v0.1.1`)
 
+- **`graph.py` (`DifferentiableCrystalGraph`, `ProbeMesh` & `minimum_image_displacement`)**:
+  Autograd-connected periodic neighbor graphs with deterministic edge ordering, exact wrapped-atom Euclidean `ProbeMesh` cutoff search in arbitrary triclinic lattices, and unimodular **LLL-reduced Voronoi minimum-image displacement** (`minimum_image_displacement`) avoiding skewed-cell fractional-rounding errors.
 - **`backbone.py` (`EqV3DifferentiableBackbone` & `StandaloneDualParityBackbone`)**:
   Removes the `.detach()` / `@torch.no_grad()` bottleneck in dual-parity $(X^+, X^-)$ extraction so live first- and second-order gradients flow seamlessly from $E_{\mathrm{tot}}$ through $(X^+, X^-)$ back to atomic positions $\mathbf{R}$ and lattice strain $\boldsymbol{\varepsilon}$. Supports frozen, top-$k$ block unfreezing, or domain-finetuned EqV3 checkpoints, plus a self-contained pure-PyTorch/`e3nn` dual-parity backbone for standalone testing and lightweight distillation.
 - **`screening.py` (`ScreenedHartreeLayer`)**:
@@ -36,9 +38,9 @@ $$\mathbf{F}_I = -\frac{\partial E_{\mathrm{tot}}}{\partial \mathbf{R}_I} = \mat
 - **`epc_functional.py` (`EPCFunctionalHead` & `FermiDOSHead`)**:
   Constructs strictly $O(3)$-invariant on-site multipole reorganization spectra and **directional bond-projected multipole couplings** $B_{IJ, c, \ell} = \sum_m c_{J, c, \ell m} Y_{\ell m}(\hat{\mathbf{r}}_{IJ})$ (with optional `epc_use_latent=False` pure density-multipole mode), alongside an optional Fermi-level DOS head $N(E_F)$.
 - **`model.py` (`PxDEPCModel` & `PxDEPCCalculator`)**:
-  Drop-in ASE `Calculator` compatible with **`phonopy`**, **`python-sscha`**, and high-pressure enthalpy relaxation, featuring **exact VJP force attribution** (`decompose_forces=True`) separating `forces_coeff_feedback` ($-\sum_J \frac{\partial E}{\partial \mathbf{c}_{\rho,J}}\frac{\mathrm{d}\mathbf{c}_{\rho,J}}{\mathrm{d}\mathbf{R}_I}$), `forces_screen_feedback`, `forces_latent_electronic`, and `forces_epc_direct`.
+  Drop-in ASE `Calculator` compatible with **`phonopy`**, **`python-sscha`**, and high-pressure enthalpy relaxation, featuring automatic geometry-change cache invalidation on `get_deformation_density()`, counterfactual `disable_screening=True` evaluation, `PxDEPCModel.from_checkpoint(...)` with full 14-field forward-config & SHA-256 provenance verification, and **exact VJP force attribution** (`decompose_forces=True`, with exact second derivatives $\partial\mathbf{F}_{\mathrm{comp}}/\partial\theta$) separating `forces_coeff_feedback` ($-\sum_J \frac{\partial E}{\partial \mathbf{c}_{\rho,J}}\frac{\mathrm{d}\mathbf{c}_{\rho,J}}{\mathrm{d}\mathbf{R}_I}$), `forces_screen_feedback`, `forces_latent_electronic`, and `forces_epc_direct`.
 - **`vasp_io.py` & `trainer.py` (`AsymmetricEPCTrainer`)**:
-  Native support for high-pressure hard-PAW `POTCAR`s (`H_h`, `La`, `Y_sv`, `Ca_sv`) SAD subtraction, force-consistent electronic free energy (`TOTEN`) extraction, strict `OUTCAR`/`CHGCAR` geometry verification, strict `train / val / test` split isolation, unbiased with-replacement voxel importance sampling, and **same-parameter bidirectional paired perturbation training** ($\mathcal{L}_\rho + \mathcal{L}_{\Delta\rho} + \mathcal{L}_{\Delta F}$).
+  Native support for high-pressure hard-PAW `POTCAR`s (`H_h`, `La`, `Y_sv`, `Ca_sv`) SAD subtraction, force-consistent electronic free energy (`TOTEN`) extraction, strict `OUTCAR`/`CHGCAR`/multi-frame manifest prechecks, strict `train / val / test` split isolation & decoupled shuffle/probe RNG streams, unbiased with-replacement voxel importance sampling, and **same-parameter bidirectional paired perturbation training** ($\mathcal{L}_\rho + \mathcal{L}_{\Delta\rho} + \mathcal{L}_{\Delta F}$).
 
 ---
 
@@ -69,18 +71,21 @@ Evaluated across **117 VASP 6.3.2 hard-PAW (`H_h`, `S_h`, `Ca_sv`, `La`; `ENCUT 
 
 ## Quick Verification & Usage
 
-### 1. Run Physics & Equivariance Test Suite
+### 1. Run Physics, Equivariance & Audit Regression Test Suites
 
 ```bash
 pip install -e .
+pytest tests -q
+# Or run individual suites directly:
 python tests/test_pxd_epc_physics.py
+python tests/test_codex_review_fixes.py
 ```
 
-Verifies:
-- Exact step-0 warm-start identity (`ΔE_epc = 0`, `E_screen = 0`, `F == F_base`, `h_1 == h_0`) and compatibility with `PxD-Bridge` checkpoints;
-- Full $O(3)$ equivariance ($SO(3)$ rotation, spatial inversion, atom permutation) across $(E_{\mathrm{tot}}, \mathbf{F}, \mathbf{F}_{\mathrm{density\_feedback}}, \boldsymbol{\sigma}, q, \mathbf{p}, k_{\mathrm{TF}}, N(E_F))$;
-- Analytical vs. central finite-difference forces (`max_err < 1e-7 eV/Å`) and Voigt virial stress (`max_err < 1e-7 eV/Å³`) in `float64`;
-- Asymmetric hydride fine-tuning loop & VASP5 `CHGCAR(.gz)` round-trip.
+Verifies (`13/13` tests):
+- Exact step-0 warm-start identity (`ΔE_epc = 0`, `E_screen = 0`, `F == F_base`, `h_1 == h_0`), from-scratch screening wake-up, and upstream `PxD-Bridge` vs. full `PxD-EPC` checkpoint guards;
+- Supercell-extensive screened electrostatics (`1×` through `65×` supercells and small-cutoff boundary continuity to `< 10⁻¹² eV/cell`), plus full $O(3)$ equivariance ($SO(3)$ rotation, spatial inversion, atom permutation);
+- Analytical vs. central finite-difference forces (`max_err < 1e-7 eV/Å`), Voigt virial stress (`max_err < 1e-7 eV/Å³`), and active-screening 5-pathway force-component parameter derivatives (`d(F_comp)/d(theta)` to `< 1e-8`);
+- Exact triclinic `ProbeMesh` cutoffs, LLL-reduced Voronoi minimum-image secant stiffness, unbiased importance sampling, same-parameter symmetric paired losses, non-force partial-label gradients, and `train / val / test` group-holdout safety.
 
 ### 2. Asymmetric Fine-Tuning on Hydride VASP Datasets
 
@@ -102,6 +107,7 @@ pxd-epc-train \
 ### 3. Simultaneous Force, Stress (GPa), EPC Force Decomposition & `CHGCAR` Prediction
 
 ```bash
+# Total pseudo-valence density CHGCAR (FFT grid only; requires --potcar for PAW SAD reconstruction):
 pxd-epc-predict POSCAR \
   --ckpt runs/hydride_epc/best.pt \
   --eqv3 omat24_gradient.pt \
@@ -111,6 +117,8 @@ pxd-epc-predict POSCAR \
   --chgcar-out CHGCAR.gz \
   --decompose-forces \
   --json-out epc_report.json
+
+# Or export valence deformation density (rho - SAD) directly without POTCAR via --deform-chgcar-out.
 ```
 
 ### 4. Use with ASE / Phonopy / SSCHA in Python
@@ -144,7 +152,7 @@ deform_rho = atoms.calc.get_deformation_density((64, 64, 64))
 
 | Checkpoint | Training Set (`Hyd81`) | Size | SHA-256 |
 | :--- | :--- | :---: | :--- |
-| **[`checkpoints/PxD-ERC-Hyd81.pt`](checkpoints/PxD-ERC-Hyd81.pt)** ([Release `v0.1.0`](https://github.com/klsk007/PxD-EPC/releases/tag/v0.1.0)) | **81 megabar VASP hard-PAW structures** (`H3S`, `CaH6`, `LaH10`, 140–225 GPa; 45 paired `CHGCAR+DOSCAR+OUTCAR` + 36 SSCHA force/stress frames) | `28.84 MiB` | `7494d6157fbb6a30b3112aa79ee26e4c3f1214ac931a314765d9b94ef900932d` |
+| **[`checkpoints/PxD-ERC-Hyd81.pt`](checkpoints/PxD-ERC-Hyd81.pt)** ([Release `v0.1.0`](https://github.com/klsk007/PxD-EPC/releases/tag/v0.1.0)) | **81 megabar VASP hard-PAW structures** (`H3S`, `CaH6`, `LaH10`, 140–225 GPa nominal; 45 paired `CHGCAR+DOSCAR+OUTCAR` + 36 element-scaled Gaussian random force/stress frames) | `28.84 MiB` | `7494d6157fbb6a30b3112aa79ee26e4c3f1214ac931a314765d9b94ef900932d` |
 | Upstream base EqV3 encoder (`omat24_gradient.pt`) | OMat24 (>100M energies/forces/stresses) | `115.7 MiB` | `1c4b9139c1a14094ed724c3addd584ce07afaf0032e1ec77490d2c60ed8b8a2b` |
 
 ---

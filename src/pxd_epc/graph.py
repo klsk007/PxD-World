@@ -1,0 +1,238 @@
+"""Differentiable periodic crystal graph & strain/displacement mechanics for PxD-EPC.
+
+Key requirement for architectural electron-phonon coupling:
+All edge vectors `vec` (and reciprocal-space wavevectors `G`) MUST remain live in the
+PyTorch autograd graph with respect to atomic positions `pos` and virtual symmetric
+strain `strain`, so that `F = -dE_tot/dR` and `stress = (1/V) dE_tot/d(eps)` capture
+the exact chain-rule feedback `-sum_J (dE/dc_rho_J) * (dc_rho_J/dR_I)`.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from itertools import product
+import numpy as np
+from scipy.spatial import cKDTree
+import torch
+from ase import Atoms
+
+
+def validate_periodic_atoms(atoms: Atoms) -> Atoms:
+    """Validate 3D periodic ASE Atoms without stripping unwrapped trajectory continuity."""
+    if (
+        not len(atoms)
+        or not atoms.pbc.all()
+        or atoms.cell.rank != 3
+        or abs(np.linalg.det(atoms.cell.array)) < 1e-10
+    ):
+        raise ValueError("Supply a nonempty structure in a 3D periodic cell")
+    if (
+        not np.isfinite(atoms.positions).all()
+        or not np.isfinite(atoms.cell.array).all()
+    ):
+        raise ValueError("Nonfinite atomic positions or cell")
+    if atoms.numbers.min() < 1 or atoms.numbers.max() >= 100:
+        raise ValueError("Atomic numbers must lie in [1, 99]")
+    return atoms
+
+
+def find_periodic_neighbors(
+    positions: np.ndarray, cell: np.ndarray, cutoff: float = 4.0
+) -> tuple[np.ndarray, np.ndarray]:
+    """Find directed periodic neighbor pairs (center, neighbor) and integer lattice shifts.
+
+    The returned integer shift `S` satisfies for the *input* (possibly unwrapped) positions:
+        r_ij = positions[neighbor] - positions[center] + S @ cell,   0 < ||r_ij|| <= cutoff.
+
+    Uses `vesin` if installed for C++ speed, with an exact SciPy `cKDTree` fallback that
+    handles arbitrary triclinic cells and compressed high-pressure lattices (100-300 GPa).
+    """
+    positions = np.asarray(positions, dtype=np.float64)
+    cell = np.asarray(cell, dtype=np.float64)
+
+    try:
+        from vesin import NeighborList
+
+        indices, shifts = NeighborList(cutoff=float(cutoff), full_list=True).compute(
+            points=positions, box=cell, periodic=True, quantities="PS"
+        )
+        edge_index = np.asarray(indices.T, dtype=np.int64).copy()
+        cell_shifts = np.asarray(shifts, dtype=np.int64).copy()
+        return edge_index, cell_shifts
+    except ImportError:
+        pass
+
+    inv_cell = np.linalg.inv(cell)
+    frac_raw = positions @ inv_cell
+    wrap_shift = np.floor(frac_raw).astype(np.int64)
+    pos_wrapped = positions - wrap_shift @ cell
+
+    # Supercell search bounds along each lattice vector using reciprocal metric norms
+    extent = np.ceil(float(cutoff) * np.linalg.norm(inv_cell, axis=0)).astype(int) + 1
+    grid_shifts = np.array(
+        list(product(*(range(-n, n + 1) for n in extent))), dtype=np.int64
+    )  # (M, 3)
+
+    n_atoms = len(positions)
+    n_shifts = len(grid_shifts)
+    shift_cart = grid_shifts @ cell  # (M, 3)
+    images = (pos_wrapped[None, :, :] + shift_cart[:, None, :]).reshape(-1, 3)
+
+    tree_center = cKDTree(pos_wrapped)
+    tree_images = cKDTree(images)
+    pairs = tree_center.sparse_distance_matrix(
+        tree_images, float(cutoff), output_type="ndarray"
+    )
+
+    centers = pairs["i"].astype(np.int64)
+    img_idx = pairs["j"].astype(np.int64)
+    dists = pairs["v"]
+
+    shift_id = img_idx // n_atoms
+    neighbors = img_idx % n_atoms
+    m_vec = grid_shifts[shift_id]
+
+    # Exclude self-edges (center == neighbor and m_vec == (0, 0, 0))
+    not_self = ~(
+        (centers == neighbors)
+        & (m_vec[:, 0] == 0)
+        & (m_vec[:, 1] == 0)
+        & (m_vec[:, 2] == 0)
+    )
+    keep = not_self & (dists > 1e-12) & (dists <= float(cutoff))
+
+    centers = centers[keep]
+    neighbors = neighbors[keep]
+    m_vec = m_vec[keep]
+
+    # Reconstruct exact integer shift for original (unwrapped) positions:
+    # pos_w[j] + m @ cell - pos_w[i] = pos[j] - pos[i] + (m - wrap[j] + wrap[i]) @ cell
+    orig_shifts = m_vec - wrap_shift[neighbors] + wrap_shift[centers]
+
+    # Sort deterministically by (center, neighbor, sx, sy, sz) for reproducibility
+    order = np.lexsort(
+        (
+            orig_shifts[:, 2],
+            orig_shifts[:, 1],
+            orig_shifts[:, 0],
+            neighbors,
+            centers,
+        )
+    )
+    edge_index = np.vstack([centers[order], neighbors[order]]).astype(np.int64)
+    cell_shifts = orig_shifts[order].astype(np.int64)
+    return edge_index, cell_shifts
+
+
+class ProbeMesh:
+    """Periodic 4.0 A atom-to-voxel probe search following the PxD-Bridge / Eden convention."""
+
+    def __init__(self, atoms: Atoms, shape: tuple[int, int, int], cutoff: float = 4.0):
+        self.shape = np.asarray(shape, dtype=np.int64)
+        self.cutoff = float(cutoff)
+        cell = np.asarray(atoms.cell.array, dtype=np.float64)
+        wrapped = atoms.copy()
+        wrapped.wrap(eps=0.0)
+        pos = wrapped.positions
+
+        self.grid = cell / self.shape[:, None]
+        anchors = np.rint((pos @ np.linalg.inv(cell)) * self.shape).astype(np.int64)
+        self.residual = (pos - anchors @ self.grid).astype(np.float32)
+        extent = 1 + np.ceil(
+            self.cutoff * np.linalg.norm(np.linalg.inv(cell), axis=0)
+        ).astype(int)
+        shifts = np.array(
+            list(product(*(range(-n, n + 1) for n in extent))), dtype=np.int64
+        )
+        self.images = (anchors[None] + shifts[:, None] * self.shape).reshape(-1, 3)
+        self.sites = np.tile(np.arange(len(atoms), dtype=np.int64), len(shifts))
+        self.tree = cKDTree(self.images @ self.grid)
+
+    def query_flat_indices(
+        self, flat_indices: np.ndarray
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """Return (point_idx, atom_idx, cyclic_vec_yzx) for selected flat voxel indices."""
+        ijk = np.column_stack(np.unravel_index(flat_indices, self.shape))
+        q = ijk @ self.grid
+        pairs = cKDTree(q).sparse_distance_matrix(
+            self.tree, self.cutoff + 1e-5, output_type="ndarray"
+        )
+        points = pairs["i"].astype(np.int64)
+        images = pairs["j"].astype(np.int64)
+        delta = (ijk[points] - self.images[images]) @ self.grid
+        keep = (delta**2).sum(axis=1) <= (self.cutoff**2)
+        atoms = self.sites[images[keep]]
+        cart_vec = delta[keep].astype(np.float32) - self.residual[atoms]
+        vec_cyclic = cart_vec[:, [1, 2, 0]].copy()
+        return points[keep].copy(), atoms.copy(), vec_cyclic
+
+
+@dataclass
+class DifferentiableCrystalGraph:
+    """Autograd-ready periodic crystal graph supporting position & strain derivatives."""
+
+    z: torch.Tensor  # (N,) int64
+    pos: torch.Tensor  # (N, 3) float32/float64 Cartesian (x, y, z)
+    cell: torch.Tensor  # (3, 3) float32/float64 row-lattice vectors [a; b; c]
+    edge_index: torch.Tensor  # (2, E) int64 [center, neighbor]
+    cell_shifts: torch.Tensor  # (E, 3) float32/float64 integer lattice shifts
+
+    def to(self, device=None, dtype=None) -> "DifferentiableCrystalGraph":
+        return DifferentiableCrystalGraph(
+            z=self.z.to(device=device),
+            pos=self.pos.to(device=device, dtype=dtype),
+            cell=self.cell.to(device=device, dtype=dtype),
+            edge_index=self.edge_index.to(device=device),
+            cell_shifts=self.cell_shifts.to(device=device, dtype=dtype),
+        )
+
+    def deformed_geometry(
+        self,
+        pos: torch.Tensor | None = None,
+        cell: torch.Tensor | None = None,
+        strain_raw: torch.Tensor | None = None,
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+        """Apply optional symmetric strain and compute differentiable edge vectors.
+
+        Returns
+        -------
+        pos_def : (N, 3) Cartesian positions
+        cell_def : (3, 3) Cartesian lattice matrix
+        cart_vec : (E, 3) Cartesian neighbor displacements (x, y, z)
+        cyclic_vec : (E, 3) Eden/Bridge cyclic basis vectors (y, z, x)
+        """
+        p = self.pos if pos is None else pos
+        c = self.cell if cell is None else cell
+        if strain_raw is not None:
+            eps = 0.5 * (strain_raw + strain_raw.transpose(0, 1))
+            eye = torch.eye(3, dtype=p.dtype, device=p.device)
+            scale = eye + eps
+            p = p @ scale
+            c = c @ scale
+
+        center, neighbor = self.edge_index[0], self.edge_index[1]
+        shifts = self.cell_shifts.to(dtype=p.dtype, device=p.device)
+        cart_vec = p[neighbor] - p[center] + shifts @ c
+        cyclic_vec = cart_vec[:, [1, 2, 0]]
+        return p, c, cart_vec, cyclic_vec
+
+
+def build_crystal_graph(
+    atoms: Atoms,
+    cutoff: float = 4.0,
+    device: str | torch.device = "cpu",
+    dtype: torch.dtype = torch.float32,
+) -> DifferentiableCrystalGraph:
+    """Build a DifferentiableCrystalGraph from an ASE Atoms structure."""
+    atoms = validate_periodic_atoms(atoms)
+    edge_np, shifts_np = find_periodic_neighbors(
+        atoms.positions, atoms.cell.array, cutoff=cutoff
+    )
+    dev = torch.device(device)
+    return DifferentiableCrystalGraph(
+        z=torch.as_tensor(atoms.numbers.copy(), dtype=torch.long, device=dev),
+        pos=torch.as_tensor(atoms.positions.copy(), dtype=dtype, device=dev),
+        cell=torch.as_tensor(atoms.cell.array.copy(), dtype=dtype, device=dev),
+        edge_index=torch.as_tensor(edge_np, dtype=torch.long, device=dev),
+        cell_shifts=torch.as_tensor(shifts_np, dtype=dtype, device=dev),
+    )

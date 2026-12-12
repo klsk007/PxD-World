@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pxd-epc"
+version = "0.1.0"
+description = "Closed-loop O(3)-equivariant Electron-Phonon Coupling (R <-> rho <-> E, F, stress) architecture for hydride superconductors, built on PxD-Bridge and FlowRefiner"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "Xin Chen", email = "<HPC_USER>@iat.cn" }]
+dependencies = [
+  "ase>=3.22",
+  "e3nn>=0.5.1",
+  "numpy>=1.24",
+  "scipy>=1.10",
+  "torch>=2.2",
+]
+
+[project.optional-dependencies]
+full = [
+  "vesin>=0.4",
+  "omegaconf>=2.3",
+  "torch-geometric>=2.5",
+]
+dev = [
+  "pytest>=7.4",
+]
+
+[project.scripts]
+pxd-epc-train = "pxd_epc.cli:train_main"
+pxd-epc-predict = "pxd_epc.cli:predict_main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

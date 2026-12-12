@@ -1,0 +1,33 @@
+[
+  {
+    "id": "LaH10_200GPa_Fm3m_eq",
+    "outcar": "vasp_runs/LaH10_200GPa_eq/OUTCAR",
+    "chgcar": "vasp_runs/LaH10_200GPa_eq/CHGCAR.gz",
+    "potcar": "vasp_runs/POTCAR_La_sv_H_h",
+    "doscar": "vasp_runs/LaH10_200GPa_eq/DOSCAR",
+    "split": "train"
+  },
+  {
+    "id": "LaH10_200GPa_optical_H_mode1",
+    "outcar": "vasp_runs/LaH10_200GPa_ph1/OUTCAR",
+    "chgcar": "vasp_runs/LaH10_200GPa_ph1/CHGCAR.gz",
+    "potcar": "vasp_runs/POTCAR_La_sv_H_h",
+    "doscar": "vasp_runs/LaH10_200GPa_ph1/DOSCAR",
+    "ref_id": "LaH10_200GPa_Fm3m_eq",
+    "split": "train"
+  },
+  {
+    "id": "LaH10_200GPa_sscha_traj",
+    "outcar": "vasp_runs/LaH10_200GPa_sscha/OUTCAR",
+    "frame": ":",
+    "split": "train"
+  },
+  {
+    "id": "LaH10_200GPa_val_rattle",
+    "outcar": "vasp_runs/LaH10_200GPa_val/OUTCAR",
+    "chgcar": "vasp_runs/LaH10_200GPa_val/CHGCAR.gz",
+    "potcar": "vasp_runs/POTCAR_La_sv_H_h",
+    "ref_id": "LaH10_200GPa_Fm3m_eq",
+    "split": "val"
+  }
+]

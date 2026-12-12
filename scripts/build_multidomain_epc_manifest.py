@@ -600,8 +600,15 @@ def _ingest_public_databases(
         raw_entries = json.loads(mpath.read_text(encoding="utf-8"))
 
         # Group paired entries (`ref_id`) together so a compound's ref + displaced supercells
-        # always share one consistent split even if the equilibrium geometry appeared earlier.
+        # always share one consistent split even if the equilibrium geometry appeared earlier
+        # (including intra-manifest collisions regardless of entry ordering).
+        ref_targets = {
+            str(other["ref_id"]) for other in raw_entries if other.get("ref_id")
+        }
         group_overrides: dict[str, str] = {}
+        group_order: list[str] = []
+        group_hashes: dict[str, list[str]] = {}
+        group_default_split: dict[str, str] = {}
         entry_hashes: list[str] = []
         traj_cache: dict[str, list[Atoms]] = {}
         for item in raw_entries:
@@ -609,8 +616,25 @@ def _ingest_public_databases(
             gh = geometry_sha256(atoms)
             entry_hashes.append(gh)
             grp_key = str(item.get("ref_id") or item.get("id"))
-            if gh in seen_hashes and grp_key not in group_overrides:
-                group_overrides[grp_key] = seen_hashes[gh]
+            if grp_key not in group_hashes:
+                group_order.append(grp_key)
+                group_hashes[grp_key] = []
+                group_default_split[grp_key] = str(item.get("split", "train"))
+            elif not item.get("ref_id"):
+                # Prefer the equilibrium parent's declared split as the group's default
+                group_default_split[grp_key] = str(item.get("split", "train"))
+            group_hashes[grp_key].append(gh)
+
+        intra_seen: dict[str, str] = dict(seen_hashes)
+        for grp_key in group_order:
+            matched_split = next(
+                (intra_seen[h] for h in group_hashes[grp_key] if h in intra_seen),
+                None,
+            )
+            grp_split = matched_split if matched_split is not None else group_default_split[grp_key]
+            group_overrides[grp_key] = grp_split
+            for h in group_hashes[grp_key]:
+                intra_seen.setdefault(h, grp_split)
 
         kept = 0
         skipped_dup = 0
@@ -618,15 +642,14 @@ def _ingest_public_databases(
         by_split: Counter[str] = Counter()
 
         for item, gh in zip(raw_entries, entry_hashes):
-            has_density = bool(item.get("chgcar"))
-            is_paired_group = bool(item.get("ref_id")) or any(
-                other.get("ref_id") == item.get("id") for other in raw_entries
-            )
+            has_density = bool(item.get("chgcar") or item.get("deform_npz"))
+            item_id = str(item.get("id"))
+            is_paired_group = bool(item.get("ref_id")) or (item_id in ref_targets)
             if gh in seen_hashes and not has_density and not is_paired_group:
                 skipped_dup += 1
                 continue
 
-            grp_key = str(item.get("ref_id") or item.get("id"))
+            grp_key = str(item.get("ref_id") or item_id)
             split = group_overrides.get(grp_key, seen_hashes.get(gh, str(item.get("split", "train"))))
             if split != item.get("split"):
                 split_realigned += 1

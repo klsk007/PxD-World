@@ -242,6 +242,81 @@ def _read_vasp_header_from_stream(f, path: Path) -> tuple[Atoms, np.ndarray]:
     return atoms, lat
 
 
+def read_chgcar_header(path: str | Path) -> tuple[Atoms, tuple[int, int, int]]:
+    """Read only the POSCAR header and `(Nx, Ny, Nz)` grid shape from VASP5 CHGCAR(.gz)."""
+    p = Path(path)
+    opener = gzip.open if p.suffix.lower() == ".gz" else open
+    with opener(p, "rt", encoding="latin1") as f:
+        atoms, _ = _read_vasp_header_from_stream(f, p)
+        line = next(f)
+        while not _strip_vasp_comment(line):
+            line = next(f)
+        toks = _strip_vasp_comment(line).split()
+        if len(toks) < 3:
+            raise ValueError(f"Malformed CHGCAR grid dimension line in {p}: {line!r}")
+        shape = tuple(int(x) for x in toks[:3])
+        if any(s <= 0 for s in shape):
+            raise ValueError(f"Non-positive CHGCAR grid dimensions {shape} in {p}")
+    return atoms, shape
+
+
+def _read_chgcar_grid_floats(f, n: int, path: Path) -> np.ndarray:
+    """Parse `n` whitespace-separated grid floats in C batches without reading trailing PAW blocks."""
+    if n <= 0:
+        raise ValueError(f"Non-positive CHGCAR voxel count {n} in {path}")
+    raw = np.empty(n, dtype=np.float64)
+    filled = 0
+    cols = 0
+
+    while filled < n:
+        rem = n - filled
+        if cols > 0 and rem >= 2 * cols:
+            n_lines = min(8192, rem // cols)
+            lines_buf = list(itertools.islice(f, n_lines))
+            if not lines_buf:
+                break
+            try:
+                vals = np.fromstring("".join(lines_buf), dtype=np.float64, sep=" ")
+            except ValueError:
+                vals = None
+            if vals is not None and 0 < vals.size <= rem:
+                raw[filled : filled + vals.size] = vals
+                filled += int(vals.size)
+                continue
+            for ln in lines_buf:
+                if filled >= n:
+                    break
+                for tok in ln.split():
+                    try:
+                        raw[filled] = float(tok)
+                    except ValueError as exc:
+                        raise ValueError(f"Incomplete or nonfinite CHGCAR grid in {path}") from exc
+                    filled += 1
+                    if filled >= n:
+                        break
+        else:
+            try:
+                ln = next(f)
+            except StopIteration:
+                break
+            toks = ln.split()
+            if not toks:
+                continue
+            if cols == 0:
+                cols = len(toks)
+            take = toks[:rem]
+            try:
+                vals = np.array([float(x) for x in take], dtype=np.float64)
+            except ValueError as exc:
+                raise ValueError(f"Incomplete or nonfinite CHGCAR grid in {path}") from exc
+            raw[filled : filled + vals.size] = vals
+            filled += int(vals.size)
+
+    if filled != n or not np.isfinite(raw).all():
+        raise ValueError(f"Incomplete or nonfinite CHGCAR grid in {path}")
+    return raw
+
+
 def read_chgcar(path: str | Path) -> tuple[Atoms, np.ndarray]:
     """Read VASP5 CHGCAR(.gz) -> (Atoms, total_density_e_per_A3) with shape (Nx, Ny, Nz)."""
     p = Path(path)
@@ -251,15 +326,14 @@ def read_chgcar(path: str | Path) -> tuple[Atoms, np.ndarray]:
         line = next(f)
         while not _strip_vasp_comment(line):
             line = next(f)
-        shape = tuple(map(int, _strip_vasp_comment(line).split()[:3]))
+        toks = _strip_vasp_comment(line).split()
+        if len(toks) < 3:
+            raise ValueError(f"Malformed CHGCAR grid dimension line in {p}: {line!r}")
+        shape = tuple(int(x) for x in toks[:3])
+        if any(s <= 0 for s in shape):
+            raise ValueError(f"Non-positive CHGCAR grid dimensions {shape} in {p}")
         n = math.prod(shape)
-        raw = np.fromiter(
-            itertools.chain.from_iterable(l.split() for l in f),
-            dtype=np.float64,
-            count=n,
-        )
-        if raw.size != n or not np.isfinite(raw).all():
-            raise ValueError(f"Incomplete or nonfinite CHGCAR grid in {p}")
+        raw = _read_chgcar_grid_floats(f, n, p)
     vol = abs(float(np.linalg.det(lat)))
     density = (raw.reshape(shape, order="F") / vol).astype(np.float32)
     return atoms, density

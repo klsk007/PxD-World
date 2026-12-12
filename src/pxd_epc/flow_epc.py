@@ -919,6 +919,8 @@ class NativeMultipoleDecoder(nn.Module):
         chunk_size: int = 8192,
     ) -> torch.Tensor:
         """Evaluate real-space deformation density delta_rho(r) at `count` probe voxels."""
+        if len(vectors_cyclic) == 0:
+            return coeff.new_zeros(count) + coeff.sum() * 0.0
         dtype = coeff.dtype
         values = coeff.new_zeros(count)
         z_emb_all = self.z_embed(z)
@@ -998,6 +1000,8 @@ class EdenMultipoleDecoderWrapper(nn.Module):
         count: int,
         chunk_size: int = 8192,
     ) -> torch.Tensor:
+        if len(vectors_cyclic) == 0:
+            return coeff.new_zeros(count) + coeff.sum() * 0.0
         species = self.probe.z_net(
             nn.functional.one_hot(z, num_classes=100).to(coeff.dtype)
         )

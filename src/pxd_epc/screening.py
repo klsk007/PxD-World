@@ -244,6 +244,8 @@ class ScreenedHartreeLayer(nn.Module):
         k_tf: torch.Tensor,
         pos_def: torch.Tensor,
         cell_def: torch.Tensor,
+        *,
+        max_gn_elements: int = 2_000_000,
     ) -> dict[str, torch.Tensor]:
         """Compute screened energy E_screen, site potential Phi_I (0e), and field E_I (1o)."""
         n_sites = pos_def.shape[0]
@@ -254,6 +256,8 @@ class ScreenedHartreeLayer(nn.Module):
             )
         if cell_def.shape != (3, 3):
             raise ValueError(f"Expected cell_def shape (3, 3), got {tuple(cell_def.shape)}")
+        if max_gn_elements < 1:
+            raise ValueError(f"max_gn_elements must be >= 1, got {max_gn_elements}")
         if self.g_cutoff <= 0.0:
             zero_e = (q.sum() + p_cart.sum() + k_tf) * 0.0
             return dict(
@@ -267,7 +271,8 @@ class ScreenedHartreeLayer(nn.Module):
         g_vecs, g_norm, w_taper, omega = self._reciprocal_vectors(cell_def)
         prefac = (4.0 * math.pi * COULOMB_EV_A) / omega
 
-        if g_vecs.shape[0] > 0:
+        n_g = int(g_vecs.shape[0])
+        if n_g > 0:
             g2 = g_norm.square()
             kernel = (
                 prefac
@@ -276,25 +281,50 @@ class ScreenedHartreeLayer(nn.Module):
                 * w_taper
             )  # (G,)
 
-            # Phase theta_{g, I} = G_g . R_I and dipole projection gamma_{g, I} = G_g . p_I
-            theta = g_vecs @ pos_def.transpose(0, 1)  # (G, N)
-            gamma = g_vecs @ p_cart.transpose(0, 1)  # (G, N)
-            cos_t = torch.cos(theta)
-            sin_t = torch.sin(theta)
-
-            # S(G) = sum_I (q_I - i * gamma_{g,I}) * (cos(theta) - i * sin(theta))
-            re_s = (q[None, :] * cos_t - gamma * sin_t).sum(dim=1)  # (G,)
-            im_s = (-q[None, :] * sin_t - gamma * cos_t).sum(dim=1)  # (G,)
-
-            s_sq = re_s.square() + im_s.square()  # (G,)
-            e_recip_nz = 0.5 * (kernel * s_sq).sum()
-            phi_recip_nz = (
-                kernel[:, None] * (re_s[:, None] * cos_t - im_s[:, None] * sin_t)
-            ).sum(dim=0)
-            coeff_e = kernel[:, None] * (
-                re_s[:, None] * sin_t + im_s[:, None] * cos_t
-            )  # (G, N)
-            field_recip_nz = coeff_e.transpose(0, 1) @ g_vecs
+            pos_t = pos_def.transpose(0, 1)
+            p_t = p_cart.transpose(0, 1)
+            g_chunk = max(1, int(max_gn_elements) // max(n_sites, 1))
+            if n_g <= g_chunk:
+                theta = g_vecs @ pos_t  # (G, N)
+                gamma = g_vecs @ p_t  # (G, N)
+                cos_t = torch.cos(theta)
+                sin_t = torch.sin(theta)
+                re_s = (q[None, :] * cos_t - gamma * sin_t).sum(dim=1)
+                im_s = (-q[None, :] * sin_t - gamma * cos_t).sum(dim=1)
+                s_sq = re_s.square() + im_s.square()
+                e_recip_nz = 0.5 * (kernel * s_sq).sum()
+                phi_recip_nz = (
+                    kernel[:, None] * (re_s[:, None] * cos_t - im_s[:, None] * sin_t)
+                ).sum(dim=0)
+                coeff_e = kernel[:, None] * (
+                    re_s[:, None] * sin_t + im_s[:, None] * cos_t
+                )
+                field_recip_nz = coeff_e.transpose(0, 1) @ g_vecs
+            else:
+                # Chunk over independent G-vectors so large vacuum boxes / nanotubes (e.g. 288-atom
+                # 64x64x7 A cells with >40k G-vectors) bound peak (G_chunk, N) autograd memory.
+                e_parts: list[torch.Tensor] = []
+                phi_parts: list[torch.Tensor] = []
+                field_parts: list[torch.Tensor] = []
+                for g_start in range(0, n_g, g_chunk):
+                    g_stop = min(g_start + g_chunk, n_g)
+                    gv_c = g_vecs[g_start:g_stop]
+                    ker_c = kernel[g_start:g_stop]
+                    theta_c = gv_c @ pos_t
+                    gamma_c = gv_c @ p_t
+                    cos_c = torch.cos(theta_c)
+                    sin_c = torch.sin(theta_c)
+                    re_c = (q[None, :] * cos_c - gamma_c * sin_c).sum(dim=1)
+                    im_c = (-q[None, :] * sin_c - gamma_c * cos_c).sum(dim=1)
+                    e_parts.append(0.5 * (ker_c * (re_c.square() + im_c.square())).sum())
+                    phi_parts.append(
+                        (ker_c[:, None] * (re_c[:, None] * cos_c - im_c[:, None] * sin_c)).sum(dim=0)
+                    )
+                    coeff_c = ker_c[:, None] * (re_c[:, None] * sin_c + im_c[:, None] * cos_c)
+                    field_parts.append(coeff_c.transpose(0, 1) @ gv_c)
+                e_recip_nz = torch.stack(e_parts).sum()
+                phi_recip_nz = torch.stack(phi_parts, dim=0).sum(dim=0)
+                field_recip_nz = torch.stack(field_parts, dim=0).sum(dim=0)
         else:
             # Small-cell / small-cutoff regime where all non-zero G lie >= g_cutoff:
             # only the G != 0 reciprocal sum vanishes; G = 0 and isolated self-energy

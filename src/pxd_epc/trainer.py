@@ -27,12 +27,14 @@ from .graph import (
     DifferentiableCrystalGraph,
     ProbeMesh,
     build_crystal_graph,
+    find_periodic_neighbors,
     minimum_image_displacement,
 )
 from .model import PxDEPCModel
 from .vasp_io import (
     compute_sad_from_potcar,
     read_chgcar,
+    read_chgcar_header,
     read_doscar_fermi_dos,
     read_vasp_trajectory_frames,
 )
@@ -142,6 +144,7 @@ def validate_samples_dataset(samples: list[HydrideSample]) -> None:
             )
         by_id[s.sample_id] = s
 
+    ref_clear_05_cache: dict[tuple[str, int], bool] = {}
     for s in samples:
         if s.ref_id is None:
             continue
@@ -174,29 +177,48 @@ def validate_samples_dataset(samples: list[HydrideSample]) -> None:
                 f"(max |d_cell| = {max_dc:.6f} A > 1e-3 A; paired Delta_F and fixed-voxel Delta_rho "
                 "require matching unit-cell lattice vectors)"
             )
-        # Verify identical-species atom indexing matches the minimum-displacement assignment
+        # Verify identical-species atom indexing matches the minimum-displacement assignment.
+        # Exact triangle-inequality fast path: if 2 * max_i ||u_i|| < 0.5 A and all same-species
+        # reference sites are separated by > 0.5 A, then every off-diagonal MIC distance strictly
+        # exceeds its row diagonal, making the identity permutation uniquely optimal without O(M^3) assignment.
         s_pos = np.asarray(s.atoms.positions, dtype=np.float64)
         rs_pos = np.asarray(rs.atoms.positions, dtype=np.float64)
         cell_arr = np.asarray(s.atoms.cell.array, dtype=np.float64)
+        u_diag_all = minimum_image_displacement(s_pos, rs_pos, cell_arr)
+        u_norms_all = np.linalg.norm(u_diag_all, axis=1)
         for z_val in np.unique(s.atoms.numbers):
+            z_int = int(z_val)
             idx_z = np.flatnonzero(s.atoms.numbers == z_val)
             m_z = int(idx_z.size)
             if m_z <= 1:
                 continue
-            d2_mat = np.empty((m_z, m_z), dtype=np.float64)
+            u_max_z = float(np.max(u_norms_all[idx_z]))
+            if u_max_z <= 1e-12:
+                continue
             rs_sub = rs_pos[idx_z]
-            for a_i in range(m_z):
-                disp_row = minimum_image_displacement(
-                    np.broadcast_to(s_pos[idx_z[a_i]], (m_z, 3)), rs_sub, cell_arr
-                )
-                d2_mat[a_i] = np.sum(disp_row * disp_row, axis=1)
+            if 2.0 * u_max_z < 0.5 - 1e-6:
+                ckey = (s.ref_id, z_int)
+                is_clear = ref_clear_05_cache.get(ckey)
+                if is_clear is None:
+                    close_e, _ = find_periodic_neighbors(rs_sub, cell_arr, cutoff=0.5)
+                    is_clear = close_e.shape[1] == 0
+                    ref_clear_05_cache[ckey] = is_clear
+                if is_clear:
+                    continue
+            s_sub = s_pos[idx_z]
+            disp_pairs = minimum_image_displacement(
+                np.repeat(s_sub, m_z, axis=0),
+                np.tile(rs_sub, (m_z, 1)),
+                cell_arr,
+            )
+            d2_mat = np.sum(disp_pairs * disp_pairs, axis=1).reshape(m_z, m_z)
             row_ind, col_ind = linear_sum_assignment(d2_mat)
             diag_cost = float(np.trace(d2_mat))
             opt_cost = float(d2_mat[row_ind, col_ind].sum())
             if not np.array_equal(col_ind, np.arange(m_z)) and opt_cost < diag_cost - 1e-8:
                 raise ValueError(
                     f"Paired identical-species atom ordering mismatch between sample {s.sample_id!r} "
-                    f"and ref_id={s.ref_id!r} for Z={int(z_val)} (diagonal MIC sum d^2={diag_cost:.6f} A^2 "
+                    f"and ref_id={s.ref_id!r} for Z={z_int} (diagonal MIC sum d^2={diag_cost:.6f} A^2 "
                     f"vs optimal assignment {opt_cost:.6f} A^2)"
                 )
         if (
@@ -245,8 +267,12 @@ class EPCTrainConfig:
     select_metric: str = "force"  # "force" (consistent across ablation arms), "joint", or "loss"
 
 
-def load_samples_from_manifest(manifest_path: str | Path) -> list[HydrideSample]:
-    """Load an asymmetric hydride dataset from a JSON manifest.
+def load_samples_from_manifest(
+    manifest_path: str | Path,
+    *,
+    trust_deform_npz: bool = False,
+) -> list[HydrideSample]:
+    """Load an asymmetric hydride / multi-domain EPC dataset from a JSON manifest.
 
     Manifest format (list of dicts):
       [
@@ -380,12 +406,12 @@ def load_samples_from_manifest(manifest_path: str | Path) -> list[HydrideSample]
         nelect = item.get("nelect")
         if item.get("chgcar"):
             cpath = base_dir / item["chgcar"]
-            chg_atoms, total_rho = read_chgcar(cpath)
-            if atoms is None:
-                atoms = chg_atoms
-            else:
-                assert_structures_compatible(atoms, chg_atoms, sample_id=sid)
             if item.get("potcar"):
+                chg_atoms, total_rho = read_chgcar(cpath)
+                if atoms is None:
+                    atoms = chg_atoms
+                else:
+                    assert_structures_compatible(atoms, chg_atoms, sample_id=sid)
                 sad_rho, pot_nelect = compute_sad_from_potcar(
                     chg_atoms, total_rho.shape, base_dir / item["potcar"]
                 )
@@ -397,39 +423,95 @@ def load_samples_from_manifest(manifest_path: str | Path) -> list[HydrideSample]
                     deform_rho = npz_data["deformation_density"].astype(np.float32)
                     if nelect is None and "nelect" in npz_data:
                         nelect = float(np.asarray(npz_data["nelect"]).item())
-                if deform_rho.shape != total_rho.shape:
+                if (
+                    deform_rho.ndim != 3
+                    or any(s <= 0 for s in deform_rho.shape)
+                    or not np.isfinite(deform_rho).all()
+                ):
                     raise ValueError(
-                        f"Sample {sid!r}: deform_npz shape {deform_rho.shape} != CHGCAR shape {total_rho.shape}"
+                        f"Sample {sid!r}: deform_npz must contain a finite 3D 'deformation_density' array, "
+                        f"got shape={deform_rho.shape}"
                     )
-                chg_vol = abs(float(np.linalg.det(chg_atoms.cell.array)))
-                chg_nelect = chg_vol * float(np.mean(total_rho, dtype=np.float64))
-                if nelect is None:
-                    if not math.isfinite(chg_nelect) or chg_nelect <= 1e-3:
-                        raise ValueError(
-                            f"Sample {sid!r}: 'chgcar' + 'deform_npz' omitted 'nelect', and CHGCAR "
-                            f"integrated valence electron count ({chg_nelect:.6f}) is not positive; "
-                            "specify 'nelect' explicitly in the manifest."
-                        )
-                    nelect = chg_nelect
-                else:
+                if trust_deform_npz and nelect is not None:
                     ne_val = float(nelect)
                     if not math.isfinite(ne_val) or ne_val <= 0.0:
                         raise ValueError(
                             f"Sample {sid!r}: invalid explicit nelect={nelect!r}; expected finite > 0"
                         )
-                    if (
-                        math.isfinite(chg_nelect)
-                        and chg_nelect > 1e-3
-                        and abs(ne_val - chg_nelect) > max(0.25, 0.05 * ne_val)
-                    ):
+                    chg_atoms, chg_shape = read_chgcar_header(cpath)
+                    if atoms is None:
+                        atoms = chg_atoms
+                    else:
+                        assert_structures_compatible(atoms, chg_atoms, sample_id=sid)
+                    if deform_rho.shape != chg_shape:
                         raise ValueError(
-                            f"Sample {sid!r}: explicit nelect={ne_val:.6f} disagrees with CHGCAR "
-                            f"integrated valence electrons ({chg_nelect:.6f})"
+                            f"Sample {sid!r}: deform_npz shape {deform_rho.shape} != CHGCAR shape {chg_shape}"
                         )
+                    nelect = ne_val
+                else:
+                    chg_atoms, total_rho = read_chgcar(cpath)
+                    if atoms is None:
+                        atoms = chg_atoms
+                    else:
+                        assert_structures_compatible(atoms, chg_atoms, sample_id=sid)
+                    if deform_rho.shape != total_rho.shape:
+                        raise ValueError(
+                            f"Sample {sid!r}: deform_npz shape {deform_rho.shape} != CHGCAR shape {total_rho.shape}"
+                        )
+                    chg_vol = abs(float(np.linalg.det(chg_atoms.cell.array)))
+                    chg_nelect = chg_vol * float(np.mean(total_rho, dtype=np.float64))
+                    if nelect is None:
+                        if not math.isfinite(chg_nelect) or chg_nelect <= 1e-3:
+                            raise ValueError(
+                                f"Sample {sid!r}: 'chgcar' + 'deform_npz' omitted 'nelect', and CHGCAR "
+                                f"integrated valence electron count ({chg_nelect:.6f}) is not positive; "
+                                "specify 'nelect' explicitly in the manifest."
+                            )
+                        nelect = chg_nelect
+                    else:
+                        ne_val = float(nelect)
+                        if not math.isfinite(ne_val) or ne_val <= 0.0:
+                            raise ValueError(
+                                f"Sample {sid!r}: invalid explicit nelect={nelect!r}; expected finite > 0"
+                            )
+                        if (
+                            math.isfinite(chg_nelect)
+                            and chg_nelect > 1e-3
+                            and abs(ne_val - chg_nelect) > max(0.25, 0.05 * ne_val)
+                        ):
+                            raise ValueError(
+                                f"Sample {sid!r}: explicit nelect={ne_val:.6f} disagrees with CHGCAR "
+                                f"integrated valence electrons ({chg_nelect:.6f})"
+                            )
             else:
                 raise ValueError(
                     f"Sample {sid} specifies 'chgcar' without 'potcar' (needed for hard-PAW SAD)"
                 )
+        elif item.get("deform_npz"):
+            with np.load(base_dir / item["deform_npz"]) as npz_data:
+                deform_rho = npz_data["deformation_density"].astype(np.float32)
+                if nelect is None and "nelect" in npz_data:
+                    nelect = float(np.asarray(npz_data["nelect"]).item())
+            if (
+                deform_rho.ndim != 3
+                or any(s <= 0 for s in deform_rho.shape)
+                or not np.isfinite(deform_rho).all()
+            ):
+                raise ValueError(
+                    f"Sample {sid!r}: standalone deform_npz must contain a finite 3D 'deformation_density' array, "
+                    f"got shape={deform_rho.shape}"
+                )
+            if nelect is None:
+                raise ValueError(
+                    f"Sample {sid!r}: standalone 'deform_npz' without 'chgcar' requires explicit 'nelect' "
+                    "(in manifest item or inside deform_npz['nelect'])."
+                )
+            ne_val = float(nelect)
+            if not math.isfinite(ne_val) or ne_val <= 0.0:
+                raise ValueError(
+                    f"Sample {sid!r}: invalid nelect={nelect!r} for standalone 'deform_npz'; expected finite > 0"
+                )
+            nelect = ne_val
 
         if atoms is None:
             raise ValueError(f"Sample {sid} did not provide any structure source")
@@ -490,18 +572,19 @@ class _PreparedSample:
         dtype: torch.dtype,
     ):
         self.raw = raw
+        self._cutoff = float(cutoff)
         self.graph: DifferentiableCrystalGraph = build_crystal_graph(
             raw.atoms, cutoff=cutoff, device=device, dtype=dtype
         )
-        self.mesh: ProbeMesh | None = None
+        self._mesh: ProbeMesh | None = None
         self.flat_deform: np.ndarray | None = None
         self._block_cdf: np.ndarray | None = None
         self._abs_sum: float = 0.0
         self.grid_shape: tuple[int, int, int] | None = None
+        self.has_density: bool = raw.deform_density is not None
 
         if raw.deform_density is not None:
             self.grid_shape = tuple(int(s) for s in raw.deform_density.shape)
-            self.mesh = ProbeMesh(raw.atoms, shape=self.grid_shape, cutoff=cutoff)
             if (
                 isinstance(raw.deform_density, np.ndarray)
                 and raw.deform_density.dtype == np.float32
@@ -522,6 +605,25 @@ class _PreparedSample:
                 block_sums[b_i] = float(np.abs(sl, dtype=np.float32).sum(dtype=np.float64)) + 1e-6 * sl.size
             self._block_cdf = np.cumsum(block_sums, dtype=np.float64)
             self._abs_sum = float(self._block_cdf[-1])
+
+    @property
+    def mesh(self) -> ProbeMesh | None:
+        """Lazily construct and cache `ProbeMesh` only when voxel probes are queried."""
+        if self.grid_shape is None:
+            return None
+        if self._mesh is None:
+            self._mesh = ProbeMesh(
+                self.raw.atoms, shape=self.grid_shape, cutoff=self._cutoff
+            )
+        return self._mesh
+
+    def graph_on(
+        self, device: torch.device, dtype: torch.dtype
+    ) -> DifferentiableCrystalGraph:
+        """Return crystal graph on `(device, dtype)`, streaming from CPU on demand."""
+        if self.graph.pos.device == device and self.graph.pos.dtype == dtype:
+            return self.graph
+        return self.graph.to(device=device, dtype=dtype)
 
     @property
     def imp_probs(self) -> np.ndarray | None:
@@ -700,9 +802,10 @@ class AsymmetricEPCTrainer:
         self.val_ids: list[str] = []
         self.test_ids: list[str] = []
 
+        cpu_dev = torch.device("cpu")
         for s in samples:
             prep = _PreparedSample(
-                s, cutoff=model.config.cutoff, device=self.dev, dtype=dtype
+                s, cutoff=model.config.cutoff, device=cpu_dev, dtype=dtype
             )
             self.prepared[s.sample_id] = prep
             if s.split == "train":
@@ -780,8 +883,8 @@ class AsymmetricEPCTrainer:
 
         paired_rho_active = (
             ref_prep is not None
-            and prep.mesh is not None
-            and ref_prep.mesh is not None
+            and prep.has_density
+            and ref_prep.has_density
             and ref_prep.grid_shape == prep.grid_shape
             and self.cfg.delta_density_weight > 0.0
         )
@@ -798,7 +901,7 @@ class AsymmetricEPCTrainer:
         probe_tuple = None
         rho_target = None
         rho_weights = None
-        if prep.mesh is not None:
+        if prep.has_density:
             paired_ref_for_sampling = (
                 ref_prep
                 if (
@@ -818,7 +921,7 @@ class AsymmetricEPCTrainer:
             )
 
         out = self.model.forward_graph(
-            prep.graph,
+            prep.graph_on(self.dev, self.dtype),
             compute_forces=want_forces,
             compute_stress=want_stress,
             probe_tuple=probe_tuple,
@@ -834,7 +937,7 @@ class AsymmetricEPCTrainer:
                     voxel_idx, device=self.dev, dtype=self.dtype
                 )
             ref_out = self.model.forward_graph(
-                ref_prep.graph,
+                ref_prep.graph_on(self.dev, self.dtype),
                 compute_forces=paired_force_active,
                 compute_stress=False,
                 probe_tuple=ref_probe,
@@ -974,7 +1077,8 @@ class AsymmetricEPCTrainer:
             n_atoms = len(raw.atoms)
             probe_tuple = None
             rho_tgt = None
-            if prep.mesh is not None:
+            if prep.has_density:
+                assert prep.flat_deform is not None
                 _, probe_tuple, rho_tgt, _ = prep.sample_voxels(
                     n_probes=min(4096, prep.flat_deform.size),
                     imp_frac=0.0,  # strictly uniform evaluation
@@ -983,7 +1087,7 @@ class AsymmetricEPCTrainer:
                     dtype=self.dtype,
                 )
             out = self.model.forward_graph(
-                prep.graph,
+                prep.graph_on(self.dev, self.dtype),
                 compute_forces=(raw.forces is not None),
                 compute_stress=(raw.stress is not None),
                 probe_tuple=probe_tuple,

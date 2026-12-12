@@ -1099,6 +1099,149 @@ def test_multidomain_manifest_unconstrained_forces_d3_and_block_cdf():
     print("[PASS] Multi-domain FixAtoms unconstrained forces, D3 subtraction, and 2-level block-CDF HT unbiasedness verified")
 
 
+def test_global_audit_22k_scaling_chunked_hartree_and_deform_npz():
+    """Verify C-batched CHGCAR + PAW footer handling, standalone/trusted deform_npz, lazy ProbeMesh, chunked G-sum, and all-vacuum probe grads."""
+    import json
+    from ase.io import write as ase_write
+    from pxd_epc.trainer import load_samples_from_manifest
+    from pxd_epc.vasp_io import read_chgcar, read_chgcar_header, write_chgcar
+
+    # 1. Chunked G-vector accumulation in ScreenedHartreeLayer matches unchunked to <1e-13 (energy, phi, field, forces, stress)
+    solver = ScreenedHartreeLayer(g_cutoff=4.5, smearing=0.35).double()
+    rng = np.random.default_rng(20261213)
+    cell0 = torch.tensor([[6.2, 0.3, 0.0], [0.1, 6.4, 0.2], [0.0, 0.15, 5.8]], dtype=torch.float64)
+    pos_np = rng.uniform(0.0, 5.0, size=(12, 3))
+    q_np = rng.normal(0.0, 0.25, size=(12,))
+    q_np -= q_np.mean()
+    p_np = rng.normal(0.0, 0.08, size=(12, 3))
+
+    outs = []
+    grads = []
+    for max_gn in (2_000_000, 53):  # 53 forces dozens of uneven G-vector chunks across 12 sites
+        pos = torch.tensor(pos_np, dtype=torch.float64, requires_grad=True)
+        strain = torch.zeros((3, 3), dtype=torch.float64, requires_grad=True)
+        eps = 0.5 * (strain + strain.T)
+        scale = torch.eye(3, dtype=torch.float64) + eps
+        q = torch.tensor(q_np, dtype=torch.float64, requires_grad=True)
+        p = torch.tensor(p_np, dtype=torch.float64, requires_grad=True)
+        ktf = torch.tensor(1.28, dtype=torch.float64, requires_grad=True)
+        res = solver.solve_electrostatics(
+            q, p, ktf, pos @ scale, cell0 @ scale, max_gn_elements=max_gn
+        )
+        outs.append(res)
+        grads.append(torch.autograd.grad(res["energy"], [pos, strain, q, p, ktf]))
+
+    assert abs(float(outs[0]["energy"].item() - outs[1]["energy"].item())) < 1e-13
+    assert torch.allclose(outs[0]["phi"], outs[1]["phi"], atol=1e-13, rtol=1e-13)
+    assert torch.allclose(outs[0]["field_cart"], outs[1]["field_cart"], atol=1e-13, rtol=1e-13)
+    for g_full, g_chk in zip(grads[0], grads[1]):
+        assert torch.allclose(g_full, g_chk, atol=1e-13, rtol=1e-13)
+
+    # 2. C-batched read_chgcar with trailing VASP PAW augmentation + ISPIN=2 blocks, read_chgcar_header,
+    #    standalone deform_npz, and trust_deform_npz fast header validation
+    at = Atoms("MgB2", positions=[[0, 0, 0], [1.5, 0.9, 1.7], [0.0, 1.8, 1.7]], cell=[3.1, 3.1, 3.5], pbc=True)
+    rho_ref = (np.arange(6 * 6 * 8, dtype=np.float32).reshape(6, 6, 8) + 1.0) * 0.01
+    ne_true = abs(float(np.linalg.det(at.cell.array))) * float(np.mean(rho_ref, dtype=np.float64))
+    deform_ref = (rho_ref - float(np.mean(rho_ref))).astype(np.float32)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp)
+        chg_path = t / "CHGCAR"
+        write_chgcar(chg_path, at, rho_ref)
+        # Append realistic VASP PAW augmentation block + ISPIN=2 magnetization grid after main grid
+        with chg_path.open("a", encoding="ascii", newline="\n") as fp:
+            fp.write("augmentation occupancies   1   4\n")
+            fp.write("  0.1234567E+00 -0.2345678E-01  0.3456789E+00  0.4567890E-02\n")
+            fp.write("   6   6   8\n")
+            fp.write(" " + " ".join(["0.10000000000E+00"] * 5) + "\n")
+
+        h_atoms, h_shape = read_chgcar_header(chg_path)
+        assert h_shape == (6, 6, 8) and len(h_atoms) == 3
+        c_atoms, c_rho = read_chgcar(chg_path)
+        assert np.allclose(c_rho, rho_ref, rtol=1e-6, atol=1e-6)
+
+        struct_p = t / "pos.extxyz"
+        ase_write(str(struct_p), c_atoms, format="extxyz")
+        npz_p = t / "deform.npz"
+        np.savez(npz_p, deformation_density=deform_ref)
+        npz_with_ne = t / "deform_ne.npz"
+        np.savez(npz_with_ne, deformation_density=deform_ref, nelect=np.float64(ne_true))
+
+        # Standalone deform_npz without nelect must raise ValueError (never silently use len(atoms)=3!)
+        mf_no_ne = t / "mf_no_ne.json"
+        mf_no_ne.write_text(
+            json.dumps([dict(id="s_bad", structure="pos.extxyz", deform_npz="deform.npz")]),
+            encoding="utf-8",
+        )
+        rejected_no_ne = False
+        try:
+            load_samples_from_manifest(mf_no_ne)
+        except ValueError:
+            rejected_no_ne = True
+        assert rejected_no_ne
+
+        # Standalone deform_npz with explicit or embedded nelect + trusted header-only deform_npz
+        mf_ok = t / "mf_ok.json"
+        mf_ok.write_text(
+            json.dumps([
+                dict(id="standalone_exp", structure="pos.extxyz", deform_npz="deform.npz", nelect=ne_true),
+                dict(id="standalone_npz", structure="pos.extxyz", deform_npz="deform_ne.npz"),
+                dict(id="trusted_hdr", chgcar="CHGCAR", deform_npz="deform.npz", nelect=ne_true),
+            ]),
+            encoding="utf-8",
+        )
+        loaded_fast = load_samples_from_manifest(mf_ok, trust_deform_npz=True)
+        assert len(loaded_fast) == 3
+        for smp in loaded_fast:
+            assert smp.deform_density is not None and np.allclose(smp.deform_density, deform_ref)
+            assert abs(float(smp.nelect) - ne_true) < 1e-5
+
+        # trust_deform_npz=True must STILL reject shape mismatch against CHGCAR header!
+        bad_npz = t / "bad_shape.npz"
+        np.savez(bad_npz, deformation_density=np.zeros((4, 6, 8), dtype=np.float32))
+        mf_bad_shape = t / "mf_bad_shape.json"
+        mf_bad_shape.write_text(
+            json.dumps([dict(id="bad_sh", chgcar="CHGCAR", deform_npz="bad_shape.npz", nelect=ne_true)]),
+            encoding="utf-8",
+        )
+        rejected_shape = False
+        try:
+            load_samples_from_manifest(mf_bad_shape, trust_deform_npz=True)
+        except ValueError:
+            rejected_shape = True
+        assert rejected_shape
+
+    # 3. Lazy ProbeMesh + CPU-staged graph + all-vacuum probe batch clean zero-gradient step
+    vac_atoms = Atoms("H", positions=[[1.0, 1.0, 1.0]], cell=[20.0, 20.0, 20.0], pbc=True)
+    vac_rho = np.zeros((4, 4, 4), dtype=np.float32)  # voxel (10,10,10) A at idx (2,2,2) is >15 A from H (>4.0 A cutoff!)
+    s_vac = HydrideSample("vac", vac_atoms, deform_density=vac_rho, nelect=1.0)
+    m_vac = PxDEPCModel().train()
+    tr_vac = AsymmetricEPCTrainer(
+        m_vac,
+        [s_vac],
+        EPCTrainConfig(
+            probes_per_step=1,
+            anchor_weight=0.0,
+            flow_straight_weight=0.0,
+            flow_ke_weight=0.0,
+        ),
+    )
+    prep_vac = tr_vac.prepared["vac"]
+    assert prep_vac._mesh is None  # lazy before first voxel query!
+    assert prep_vac.graph.pos.device.type == "cpu"
+
+    # Query purely vacuum voxel index (flat idx 42 -> (2, 2, 2) at [10, 10, 10] A, zero atoms within 4.0 A)
+    ptup_vac, _ = prep_vac.query_fixed_voxels(
+        np.array([42], dtype=np.int64), device=torch.device("cpu"), dtype=torch.float32
+    )
+    assert prep_vac._mesh is not None
+    assert int(ptup_vac[0].numel()) == 0
+    out_vac = m_vac.forward_graph(prep_vac.graph, compute_forces=False, probe_tuple=ptup_vac)
+    assert out_vac["probe_density"].requires_grad
+    assert float(out_vac["probe_density"].abs().max().item()) == 0.0
+    print("[PASS] Global 22k scaling audit: chunked G-sum (<1e-13), C-batched CHGCAR, standalone deform_npz, lazy ProbeMesh & vacuum probe grads verified")
+
+
 if __name__ == "__main__":
     test_1_screening_unlock_and_wakeup()
     test_2_supercell_extensive_screening_and_derivatives()
@@ -1112,4 +1255,5 @@ if __name__ == "__main__":
     test_round4_ase_cache_frozen_eqv3_coord_hessian_and_guards()
     test_round5_cutoff_continuity_nelect_in_place_load_and_guards()
     test_multidomain_manifest_unconstrained_forces_d3_and_block_cdf()
+    test_global_audit_22k_scaling_chunked_hartree_and_deform_npz()
     print("\nALL ROUND-1 THROUGH ROUND-5 + MULTIDOMAIN REGRESSION TESTS PASSED!")

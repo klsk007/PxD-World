@@ -172,6 +172,26 @@ def test_public_db_cross_source_dedup_and_split_realignment(tmp_path: Path):
                     include_stress=False,
                     split="train",
                 ),
+                # Intra-manifest collision where displaced child appears BEFORE its equilibrium parent
+                dict(
+                    id="nims_intra_d1",
+                    domain="nims_phonondb_pbe",
+                    outcar="MgB2.extxyz",
+                    frame="1",
+                    ref_id="nims_intra_eq",
+                    include_energy=False,
+                    include_stress=False,
+                    split="train",
+                ),
+                dict(
+                    id="nims_intra_eq",
+                    domain="nims_phonondb_pbe",
+                    outcar="MgB2.extxyz",
+                    frame="0",
+                    include_energy=False,
+                    include_stress=False,
+                    split="train",
+                ),
             ]
         ),
         encoding="utf-8",
@@ -218,17 +238,19 @@ def test_public_db_cross_source_dedup_and_split_realignment(tmp_path: Path):
     out_dir = tmp_path / "merged"
     out_dir.mkdir()
     merged_entries, rep = build_mod._ingest_public_databases(pub_root, out_dir, seen_hashes)
-    assert len(merged_entries) == 4  # 1 MP + 2 NIMS paired + 1 unique Alexandria (dup skipped)
+    assert len(merged_entries) == 6  # 1 MP + 4 NIMS paired (2 groups) + 1 unique Alexandria (dup skipped)
     assert rep["alexandria_lowdim_pbe"]["skipped_exact_force_duplicates"] == 1
 
     by_id = {e["id"]: e for e in merged_entries}
     assert by_id["mpchg_mp-763_BMg2"]["split"] == "val"
     assert by_id["nims_MgB2_eq"]["split"] == "val"
     assert by_id["nims_MgB2_d1"]["split"] == "val"
+    assert by_id["nims_intra_eq"]["split"] == "val"
+    assert by_id["nims_intra_d1"]["split"] == "val"
     assert by_id["alex_uniq"]["split"] == "train"
 
     merged_manifest = out_dir / "manifest.json"
     merged_manifest.write_text(json.dumps(merged_entries, indent=2), encoding="utf-8")
     loaded = load_samples_from_manifest(merged_manifest)
     validate_samples_dataset(loaded)
-    assert len(loaded) == 4
+    assert len(loaded) == 6

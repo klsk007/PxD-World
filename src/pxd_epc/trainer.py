@@ -362,6 +362,31 @@ class AsymmetricEPCTrainer:
         self.scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
             self.optimizer, T_max=total_steps, eta_min=1e-6
         )
+        self._epoch_ref_cache: dict[str, dict[str, torch.Tensor]] = {}
+
+    def refresh_reference_cache(self):
+        """Cache detached (forces, coeff) for the distinct equilibrium references once per half-epoch."""
+        ref_ids = {
+            self.prepared[sid].raw.ref_id
+            for sid in self.train_ids
+            if self.prepared[sid].raw.ref_id in self.prepared
+        }
+        self._epoch_ref_cache.clear()
+        if not ref_ids:
+            return
+        self.model.eval()
+        for rid in ref_ids:
+            rprep = self.prepared[rid]
+            need_f = rprep.raw.forces is not None
+            rout = self.model.forward_graph(
+                rprep.graph,
+                compute_forces=need_f,
+                compute_stress=False,
+            )
+            entry: dict[str, torch.Tensor] = dict(coeff=rout["coeff"].detach())
+            if need_f:
+                entry["forces"] = rout["forces"].detach()
+            self._epoch_ref_cache[rid] = entry
 
     def _l2sp_loss(self) -> torch.Tensor:
         if not self.anchors or self.cfg.anchor_weight <= 0.0:
@@ -392,8 +417,7 @@ class AsymmetricEPCTrainer:
                 dtype=self.dtype,
             )
 
-        # Evaluate paired equilibrium reference first without 2nd-order graph (saves 50% peak VRAM;
-        # the reference structure itself is updated with full 2nd-order gradients on its own step).
+        # Retrieve paired equilibrium reference from fast epoch cache (eliminates 72 redundant EqV3 passes/epoch!)
         ref_forces_detached = None
         ref_rho_pred_detached = None
         ref_rho_tgt = None
@@ -402,32 +426,37 @@ class AsymmetricEPCTrainer:
             ref_prep = self.prepared[raw.ref_id]
             ref_raw = ref_prep.raw
             ref_volume = ref_raw.volume
-            ref_probe = None
+            cached_ref = self._epoch_ref_cache.get(raw.ref_id)
+            if cached_ref is None:
+                self.refresh_reference_cache()
+                cached_ref = self._epoch_ref_cache.get(raw.ref_id, {})
+
             if (
                 voxel_idx is not None
                 and ref_prep.mesh is not None
                 and ref_prep.grid_shape == prep.grid_shape
+                and "coeff" in cached_ref
             ):
                 ref_probe, ref_rho_tgt = ref_prep.query_fixed_voxels(
                     voxel_idx, device=self.dev, dtype=self.dtype
                 )
-            need_ref_f = (
+                r_pts, r_sites, r_vecs, r_cnt = ref_probe
+                with torch.no_grad():
+                    ref_rho_pred_detached = self.model.decoder.field(
+                        cached_ref["coeff"],
+                        ref_prep.graph.z,
+                        r_pts,
+                        r_sites,
+                        r_vecs,
+                        r_cnt,
+                    ).detach()
+
+            if (
                 raw.forces is not None
                 and ref_raw.forces is not None
                 and len(ref_raw.atoms) == len(raw.atoms)
-            )
-            self.model.eval()
-            ref_out = self.model.forward_graph(
-                ref_prep.graph,
-                compute_forces=need_ref_f,
-                compute_stress=False,
-                probe_tuple=ref_probe,
-            )
-            if need_ref_f:
-                ref_forces_detached = ref_out["forces"].detach()
-            if ref_probe is not None and "probe_density" in ref_out:
-                ref_rho_pred_detached = ref_out["probe_density"].detach()
-            del ref_out
+            ):
+                ref_forces_detached = cached_ref.get("forces")
 
         self.model.train()
         out = self.model.forward_graph(
@@ -573,9 +602,13 @@ class AsymmetricEPCTrainer:
         best_score = float("inf")
 
         for ep in range(1, self.cfg.epochs + 1):
+            self.refresh_reference_cache()
             order = self.rng.permutation(len(self.train_ids)).tolist()
             ep_stats: dict[str, list[float]] = {}
-            for idx in order:
+            half = max(1, len(order) // 2)
+            for step_i, idx in enumerate(order):
+                if step_i == half:
+                    self.refresh_reference_cache()
                 m = self.step_sample(self.train_ids[idx])
                 for k, v in m.items():
                     ep_stats.setdefault(k, []).append(v)

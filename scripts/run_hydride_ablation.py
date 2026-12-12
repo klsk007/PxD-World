@@ -212,8 +212,14 @@ def main():
     ap.add_argument("--flow-steps", type=int, default=2)
     ap.add_argument("--epochs", type=int, default=25)
     ap.add_argument("--probes", type=int, default=1024)
+    ap.add_argument(
+        "--arms",
+        default="0,1,2,3",
+        help="Comma-separated arm indices to run in this process (e.g. '1' or '0,1,2,3')",
+    )
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = ap.parse_args()
+    selected_arms = {int(x.strip()) for x in args.arms.split(",") if x.strip()}
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -230,99 +236,110 @@ def main():
 
     # Arm 0: Pretrained Zero-Shot
     t0 = time.time()
-    print("\n=== [Arm 0/3] Evaluating Zero-Shot Pretrained Model ===", flush=True)
-    m0 = build_fresh_model(args)
-    results["0_zero_shot"] = evaluate_full_benchmark(m0, samples)
-    print("Zero-shot summary:", json.dumps(results["0_zero_shot"], indent=2), flush=True)
-    del m0
-    if torch.cuda.is_available():
-        torch.cuda.empty_cache()
+    if 0 in selected_arms:
+        print("\n=== [Arm 0/3] Evaluating Zero-Shot Pretrained Model ===", flush=True)
+        m0 = build_fresh_model(args)
+        results["0_zero_shot"] = evaluate_full_benchmark(m0, samples)
+        (out_dir / "res_arm0.json").write_text(json.dumps(results["0_zero_shot"], indent=2), encoding="utf-8")
+        print("Zero-shot summary:", json.dumps(results["0_zero_shot"], indent=2), flush=True)
+        del m0
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
 
     # Arm 1: Pure MLIP fine-tuning (EPC & ScreenedHartree frozen at 0)
-    print("\n=== [Arm 1/3] Training Pure MLIP Baseline (`eqv3_only`, EPC/Screening disabled) ===", flush=True)
-    t1 = time.time()
-    m1 = build_fresh_model(args)
-    m1.bridge.requires_grad_(False)
-    m1.decoder.requires_grad_(False)
-    m1.epc_head.requires_grad_(False)
-    if m1.dos_head is not None:
-        m1.dos_head.requires_grad_(False)
-    cfg1 = EPCTrainConfig(
-        epochs=args.epochs,
-        probes_per_step=args.probes,
-        backbone_lr=2e-5,
-        density_weight=0.0,
-        delta_density_weight=0.0,
-        dos_weight=0.0,
-        anchor_weight=0.0,
-    )
-    tr1 = AsymmetricEPCTrainer(model=m1, samples=strip_chgcar_targets(samples), config=cfg1)
-    hist1 = tr1.fit(save_path=out_dir / "arm1_eqv3_only.pt")
-    m1.load_epc_checkpoint(out_dir / "arm1_eqv3_only.pt")
-    res1 = evaluate_full_benchmark(m1, samples)
-    res1["wall_sec"] = round(time.time() - t1, 1)
-    res1["final_train_loss"] = hist1[-1]["loss"]
-    results["1_eqv3_only"] = res1
-    print("Arm 1 (`eqv3_only`) summary:", json.dumps(res1, indent=2), flush=True)
-    del m1, tr1
-    if torch.cuda.is_available():
-        torch.cuda.empty_cache()
+    if 1 in selected_arms:
+        print("\n=== [Arm 1/3] Training Pure MLIP Baseline (`eqv3_only`, EPC/Screening disabled) ===", flush=True)
+        t1 = time.time()
+        m1 = build_fresh_model(args)
+        m1.bridge.requires_grad_(False)
+        m1.decoder.requires_grad_(False)
+        m1.epc_head.requires_grad_(False)
+        if m1.dos_head is not None:
+            m1.dos_head.requires_grad_(False)
+        cfg1 = EPCTrainConfig(
+            epochs=args.epochs,
+            probes_per_step=args.probes,
+            backbone_lr=2e-5,
+            density_weight=0.0,
+            delta_density_weight=0.0,
+            dos_weight=0.0,
+            anchor_weight=0.0,
+        )
+        tr1 = AsymmetricEPCTrainer(model=m1, samples=strip_chgcar_targets(samples), config=cfg1)
+        hist1 = tr1.fit(save_path=out_dir / "arm1_eqv3_only.pt")
+        m1.load_epc_checkpoint(out_dir / "arm1_eqv3_only.pt")
+        res1 = evaluate_full_benchmark(m1, samples)
+        res1["wall_sec"] = round(time.time() - t1, 1)
+        res1["final_train_loss"] = hist1[-1]["loss"]
+        results["1_eqv3_only"] = res1
+        (out_dir / "res_arm1.json").write_text(json.dumps(res1, indent=2), encoding="utf-8")
+        print("Arm 1 (`eqv3_only`) summary:", json.dumps(res1, indent=2), flush=True)
+        del m1, tr1
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
 
     # Arm 2: Matched-capacity PxD-EPC WITHOUT CHGCAR density supervision
-    print("\n=== [Arm 2/3] Training Matched-Capacity Control (`epc_no_chgcar`) ===", flush=True)
-    t2 = time.time()
-    m2 = build_fresh_model(args)
-    cfg2 = EPCTrainConfig(
-        epochs=args.epochs,
-        probes_per_step=args.probes,
-        bridge_lr=1e-4,
-        decoder_lr=1.5e-5,
-        epc_lr=2e-4,
-        backbone_lr=2e-5,
-        density_weight=0.0,
-        delta_density_weight=0.0,
-        dos_weight=0.0,
-    )
-    tr2 = AsymmetricEPCTrainer(model=m2, samples=strip_chgcar_targets(samples), config=cfg2)
-    hist2 = tr2.fit(save_path=out_dir / "arm2_epc_no_chgcar.pt")
-    m2.load_epc_checkpoint(out_dir / "arm2_epc_no_chgcar.pt")
-    res2 = evaluate_full_benchmark(m2, samples)
-    res2["wall_sec"] = round(time.time() - t2, 1)
-    res2["final_train_loss"] = hist2[-1]["loss"]
-    results["2_epc_no_chgcar"] = res2
-    print("Arm 2 (`epc_no_chgcar`) summary:", json.dumps(res2, indent=2), flush=True)
-    del m2, tr2
-    if torch.cuda.is_available():
-        torch.cuda.empty_cache()
+    if 2 in selected_arms:
+        print("\n=== [Arm 2/3] Training Matched-Capacity Control (`epc_no_chgcar`) ===", flush=True)
+        t2 = time.time()
+        m2 = build_fresh_model(args)
+        cfg2 = EPCTrainConfig(
+            epochs=args.epochs,
+            probes_per_step=args.probes,
+            bridge_lr=1e-4,
+            decoder_lr=1.5e-5,
+            epc_lr=2e-4,
+            backbone_lr=2e-5,
+            density_weight=0.0,
+            delta_density_weight=0.0,
+            dos_weight=0.0,
+        )
+        tr2 = AsymmetricEPCTrainer(model=m2, samples=strip_chgcar_targets(samples), config=cfg2)
+        hist2 = tr2.fit(save_path=out_dir / "arm2_epc_no_chgcar.pt")
+        m2.load_epc_checkpoint(out_dir / "arm2_epc_no_chgcar.pt")
+        res2 = evaluate_full_benchmark(m2, samples)
+        res2["wall_sec"] = round(time.time() - t2, 1)
+        res2["final_train_loss"] = hist2[-1]["loss"]
+        results["2_epc_no_chgcar"] = res2
+        (out_dir / "res_arm2.json").write_text(json.dumps(res2, indent=2), encoding="utf-8")
+        print("Arm 2 (`epc_no_chgcar`) summary:", json.dumps(res2, indent=2), flush=True)
+        del m2, tr2
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
 
     # Arm 3: Full Closed-Loop PxD-EPC (Joint E/F/stress + CHGCAR rho & Delta_rho + N(E_F))
-    print("\n=== [Arm 3/3] Training Full Closed-Loop `PxD-EPC` (`pxd_epc_full`) ===", flush=True)
-    t3 = time.time()
-    m3 = build_fresh_model(args)
-    cfg3 = EPCTrainConfig(
-        epochs=args.epochs,
-        probes_per_step=args.probes,
-        bridge_lr=1e-4,
-        decoder_lr=1.5e-5,
-        epc_lr=2e-4,
-        backbone_lr=2e-5,
-        density_weight=5.0,
-        delta_density_weight=12.0,
-        dos_weight=0.2,
-    )
-    tr3 = AsymmetricEPCTrainer(model=m3, samples=samples, config=cfg3)
-    hist3 = tr3.fit(save_path=out_dir / "arm3_pxd_epc_full.pt")
-    m3.load_epc_checkpoint(out_dir / "arm3_pxd_epc_full.pt")
-    res3 = evaluate_full_benchmark(m3, samples)
-    res3["wall_sec"] = round(time.time() - t3, 1)
-    res3["final_train_loss"] = hist3[-1]["loss"]
-    results["3_pxd_epc_full"] = res3
-    print("Arm 3 (`pxd_epc_full`) summary:", json.dumps(res3, indent=2), flush=True)
+    if 3 in selected_arms:
+        print("\n=== [Arm 3/3] Training Full Closed-Loop `PxD-EPC` (`pxd_epc_full`) ===", flush=True)
+        t3 = time.time()
+        m3 = build_fresh_model(args)
+        cfg3 = EPCTrainConfig(
+            epochs=args.epochs,
+            probes_per_step=args.probes,
+            bridge_lr=1e-4,
+            decoder_lr=1.5e-5,
+            epc_lr=2e-4,
+            backbone_lr=2e-5,
+            density_weight=5.0,
+            delta_density_weight=12.0,
+            dos_weight=0.2,
+        )
+        tr3 = AsymmetricEPCTrainer(model=m3, samples=samples, config=cfg3)
+        hist3 = tr3.fit(save_path=out_dir / "arm3_pxd_epc_full.pt")
+        m3.load_epc_checkpoint(out_dir / "arm3_pxd_epc_full.pt")
+        res3 = evaluate_full_benchmark(m3, samples)
+        res3["wall_sec"] = round(time.time() - t3, 1)
+        res3["final_train_loss"] = hist3[-1]["loss"]
+        results["3_pxd_epc_full"] = res3
+        (out_dir / "res_arm3.json").write_text(json.dumps(res3, indent=2), encoding="utf-8")
+        print("Arm 3 (`pxd_epc_full`) summary:", json.dumps(res3, indent=2), flush=True)
 
-    (out_dir / "ablation_results.json").write_text(
-        json.dumps(results, indent=2), encoding="utf-8"
+    out_json = (
+        out_dir / "ablation_results.json"
+        if len(selected_arms) > 1
+        else out_dir / f"ablation_arm_{'_'.join(map(str, sorted(selected_arms)))}.json"
     )
-    print(f"\nALL 4 ARMS COMPLETE in {time.time() - t0:.1f}s -> {out_dir / 'ablation_results.json'}", flush=True)
+    out_json.write_text(json.dumps(results, indent=2), encoding="utf-8")
+    print(f"\nSELECTED ARMS {sorted(selected_arms)} COMPLETE in {time.time() - t0:.1f}s -> {out_json}", flush=True)
 
 
 if __name__ == "__main__":

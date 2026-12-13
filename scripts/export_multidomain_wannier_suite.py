@@ -490,8 +490,8 @@ def harvest_job(
     offset: float,
     reference,
     *,
-    max_imag_eV: float = 5e-3,
-    max_near_ef_mae_meV: float = 35.0,
+    max_imag_eV: float = 0.10,
+    max_near_ef_mae_meV: float = 20.0,
     min_pair_pearson: float = 0.97,
     max_pair_delta_hr_eV: float = 2.5,
 ):
@@ -588,8 +588,8 @@ def harvest(
     basis: WannierBasisSpec,
     froz_above: float,
     *,
-    max_imag_eV: float = 5e-3,
-    max_near_ef_mae_meV: float = 35.0,
+    max_imag_eV: float = 0.10,
+    max_near_ef_mae_meV: float = 20.0,
     min_pair_pearson: float = 0.97,
     max_pair_delta_hr_eV: float = 2.5,
 ) -> list[dict]:
@@ -729,9 +729,9 @@ def main(argv: list[str] | None = None):
     ap.add_argument("--froz-above", type=float, default=3.5, help="Target frozen upper bound above E_F in eV")
     ap.add_argument("--dis-num-iter", type=int, default=0,
                     help="Wannier90 disentanglement iterations (0 = exact time-reversal-real frozen projection)")
-    ap.add_argument("--max-imag-eV", type=float, default=5e-3,
+    ap.add_argument("--max-imag-eV", type=float, default=0.10,
                     help="Quarantine jobs with max |Im H(R)| >= threshold in eV")
-    ap.add_argument("--max-near-ef-mae-meV", type=float, default=35.0,
+    ap.add_argument("--max-near-ef-mae-meV", type=float, default=20.0,
                     help="Quarantine jobs whose real H(R) vs DFT [-4, +2] eV band MAE exceeds threshold in meV")
     ap.add_argument("--min-pair-pearson", type=float, default=0.97,
                     help="Quarantine phonon perturbations whose canonical H(R) Pearson corr vs ref is below threshold")

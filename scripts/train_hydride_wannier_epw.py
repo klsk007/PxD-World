@@ -610,6 +610,10 @@ def _load_dataset(model, wannier_root, tb_cutoff, cache_file, align_fermi, valen
                     raise ValueError(f"{sid}: expected real bands and k points.")
                 kpts = kpts.astype(np.float64, copy=False)
                 dft_eigs = dft_eigs.astype(np.float64, copy=False)  # already stripped of semi-core bands
+                if not src.has_hr and dft_eigs.ndim == 2 and dft_eigs.shape[1] > 1:
+                    # VASP EIGENVAL 4-decimal rounding can invert near-degenerate levels by ~1 meV,
+                    # whereas bloch_eigvalsh_fast returns strictly ascending eigenvalues at each k.
+                    dft_eigs = np.sort(dft_eigs, axis=1)
                 ef = float(data["fermi_eV"])
                 window = np.asarray(data.get("froz_window_eV", []), dtype=np.float64).ravel()
                 froz_max = float(window[1]) if window.size >= 2 else ef + 3.5
@@ -662,11 +666,18 @@ def _load_dataset(model, wannier_root, tb_cutoff, cache_file, align_fermi, valen
                     aligned_ref = _gather_hr(ref_r, ref_hr, r_vecs)
                     ref_target = torch.as_tensor(aligned_ref, dtype=dtype, device=dev)
                     _, ref_sig = _shell_masks(ref_target, r_vecs, ref.pos, ref.cell, tb_cutoff, r0_idx)
+                    max_dhr = float(np.max(np.abs(hr_canon - aligned_ref)))
+                    corr = None
                     if np.std(aligned_ref) > 0 and np.std(hr_canon) > 0:
-                        corr = np.corrcoef(aligned_ref.ravel(), hr_canon.ravel())[0, 1]
+                        corr = float(np.corrcoef(aligned_ref.ravel(), hr_canon.ravel())[0, 1])
                         for gc in group_reports.get(src.group, {}).get("gauge_continuity", []):
                             if gc["id"] == sid:
-                                gc["pearson_corr_canonical"] = round(float(corr), 6)
+                                gc["pearson_corr_canonical"] = round(corr, 6)
+                    if not src.legacy and (max_dhr > 3.5 or (corr is not None and corr < 0.95)):
+                        raise ValueError(
+                            f"{sid}: poisoned phonon-pair H(R) jump vs {ref.sample_id} "
+                            f"(pearson_corr={corr}, max_abs_delta_hr={max_dhr:.4f} eV)."
+                        )
             if align_fermi:
                 dft_eigs -= ef
                 froz_max -= ef

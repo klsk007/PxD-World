@@ -1730,7 +1730,7 @@ def test_multidomain_fast_stage5_run_and_harvest(tmp_path, monkeypatch):
             fits.append(cfg)
             assert cwd.name == "fit_iter0" and cmd[-1] == "wannier90"
             win = (cwd / "wannier90.win").read_text()
-            assert setting(win, "num_iter") == "0" and setting(win, "dis_num_iter") == "400"
+            assert setting(win, "num_iter") == "0" and setting(win, "dis_num_iter") == "0"
             assert setting(win, "num_bands") == "6"
             assert setting(win, "mp_grid").split() == ["2", "1", "1"]
             # Ref is capped at 5.15 - .15 = 5.0, so opt01_p must inherit +2.0, not +3.5.
@@ -1815,7 +1815,7 @@ def test_multidomain_fast_isolated_and_empty_frozen_windows(tmp_path, monkeypatc
         if energies.shape[1] == 1:
             assert "dis_" not in text
         else:
-            assert "dis_num_iter = 400" in text and "dis_win_min" in text and "dis_win_max" in text
+            assert "dis_num_iter = 0" in text and "dis_win_min" in text and "dis_win_max" in text
 
 
 def test_multidomain_fast_taper_gradient_and_anchor_schedule(monkeypatch):
@@ -2131,6 +2131,118 @@ def test_multidomain_audit_fixes_auto_k_predict_gapped_hr_and_minibatch(tmp_path
     monkeypatch.setenv("OMP_NUM_THREADS", "2")
     export._run(["wannier90.x", "wannier90"], tmp_path, "w2.log", default_omp_threads=4)
     assert captured_omp == ["1", "4", "2"]
+
+
+def test_wannier_poison_quarantine_and_buffer_band_exclusion(tmp_path, monkeypatch):
+    import json
+    from pxd_epc import write_band_spectrum_npz, write_wannier90_hr
+
+    script = _wannier_training_script(monkeypatch)
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    import export_multidomain_wannier_suite as export
+
+    # 1. outer_window_max excludes VASP's top 4 unconverged Davidson buffer bands and centers on a gap
+    eigs = np.array([
+        [-5.0, -2.0, 0.5, 2.2, 4.0, 5.2, 6.8, 9.5, 13.0, 14.2, 15.1, 16.4],
+        [-4.8, -1.8, 0.7, 2.4, 4.3, 5.4, 7.0, 9.8, 12.8, 14.0, 15.3, 16.8],
+    ])
+    wmax_ref = export.outer_window_max(eigs, nw=5, ef=1.0)
+    assert 4.35 <= wmax_ref <= 12.78  # strictly above band #5 (4.3) and strictly below top-4 buffer (12.8)
+    assert float(np.min(np.abs(eigs - wmax_ref))) >= 0.15
+    # Family-locked win_offset preserves outer window across small phonon E_F shift
+    wmax_child = export.outer_window_max(eigs + 0.03, nw=5, ef=1.03, win_offset=wmax_ref - 1.0)
+    assert wmax_child == pytest.approx(wmax_ref + 0.03)
+
+    # 2. Poison-data quarantine gates in Stage-5 harvest (imag H(R), SCF NELM, near-EF MAE, pair jump, poisoned ref)
+    bundle = tmp_path / "poison_bundle"
+    bundle.mkdir()
+    atoms = Atoms("H", positions=[[0.0, 0.0, 0.0]], cell=[4.0, 4.0, 4.0], pbc=True)
+    index_rows = []
+
+    def make_job(job_id, part, family, cfg, ref_id, *, imag=0.0, nelm_hit=False, eig_val=0.2, hr_val=0.2):
+        jdir = bundle / job_id
+        (jdir / "fit_iter0").mkdir(parents=True)
+        atoms.write(jdir / "POSCAR", format="vasp", direct=True)
+        spec = {
+            "mode": "nscf_icharg11" if part == "partA_nscf" else "scf_phonon_pair",
+            "species_order": ["H"], "potcar_blocks": ["H"], "kgrid": [1, 1, 1],
+            "num_wann": 1, "n_semicore_bands": 0, "nbands_vasp": 2,
+        }
+        if part == "partA_nscf":
+            spec["chgcar_gz_source"] = "CHGCAR.gz"
+        (jdir / "job_spec.json").write_text(json.dumps(spec), encoding="utf-8")
+        outcar = "E-fermi : 0.0 eV\n"
+        if nelm_hit:
+            outcar = "   NELM   =     60;\n--- Iteration    1(  60) ---\n" + outcar
+        (jdir / "OUTCAR").write_text(outcar, encoding="utf-8")
+        (jdir / "wannier90.win").write_text("begin projections\nH: s\nend projections\nbegin kpoints\n0 0 0\nend kpoints\n")
+        (jdir / "fit_iter0" / "wannier90.win").write_text(
+            "num_bands = 2\nnum_wann = 1\nnum_iter = 0\ndis_num_iter = 0\n"
+            "dis_win_min = -2.0\ndis_win_max = 3.0\ndis_froz_min = -2.0\ndis_froz_max = 1.5\n"
+        )
+        np.savetxt(jdir / "wannier90.eig", [[1, 1, eig_val], [2, 1, 4.0]])
+        hr = np.array([[[complex(hr_val, imag)]]], dtype=np.complex128)
+        write_wannier90_hr(jdir / "wannier90_hr.dat", [[0, 0, 0]], [1], hr)
+        row = {
+            "job_id": job_id, "job_dir": job_id, "part": part, "split": "train",
+            "num_wann": 1, "n_semicore_bands": 0, "nelect_wannier": 1.0,
+        }
+        if part == "partB_phonon_scf":
+            row.update(family=family, cfg=cfg, ref_id=ref_id)
+        index_rows.append(row)
+
+    # Clean group + 4 distinct poison failure modes
+    make_job("clean_nscf", "partA_nscf", "clean_nscf", "ref", None, eig_val=0.2, hr_val=0.2)
+    make_job("bad_imag", "partA_nscf", "bad_imag", "ref", None, imag=0.25)
+    make_job("bad_bands", "partA_nscf", "bad_bands", "ref", None, eig_val=0.2, hr_val=0.45)  # 250 meV MAE
+    make_job("nelm_ref", "partB_phonon_scf", "fam_nelm", "ref", None, nelm_hit=True)
+    make_job("nelm_child", "partB_phonon_scf", "fam_nelm", "opt01_p", "nelm_ref")  # skipped since ref quarantined
+    make_job("jump_ref", "partB_phonon_scf", "fam_jump", "ref", None, eig_val=0.2, hr_val=0.2)
+    make_job("jump_child", "partB_phonon_scf", "fam_jump", "opt01_p", "jump_ref", eig_val=3.2, hr_val=3.2)  # 3.0 eV jump
+    (bundle / "hpc_wannier_jobs_index.json").write_text(json.dumps(index_rows), encoding="utf-8")
+
+    out_hr = tmp_path / "harvested_clean"
+    exported = export.main(["--mode", "harvest", "--bundle-dir", str(bundle), "--out-dir", str(out_hr)])
+    assert [r["id"] for r in exported] == ["clean_nscf", "jump_ref"]
+    summary = json.loads((out_hr / "summary_wannier_hr.json").read_text(encoding="utf-8"))
+    q_ids = {q["id"] for q in summary["quarantined_poison_jobs"]}
+    assert q_ids == {"bad_imag", "bad_bands", "nelm_ref", "jump_child"}
+    assert summary["incomplete_or_missing_ref"] == ["nelm_child"]
+
+    # 3. Tier-2 unsorted VASP 4-decimal rounding inversion is sorted on load, and unharvested pair jump is blocked
+    model = PxDEPCModel(PxDEPCConfig(flow_steps=0, cutoff=2.3), device="cpu")
+    spec = WannierBasisSpec.unified_multidomain(symbols=["C", "H"])
+    c_atoms = Atoms("C", positions=[[0.0, 0.0, 0.0]], cell=[3.5, 3.5, 3.5], pbc=True)
+    unsorted_eigs = np.array([[-4.0, 0.102, 0.100, 1.5]])  # 2 meV band-order inversion at k=0
+    b_row = write_band_spectrum_npz(tmp_path / "c_inv.npz", c_atoms, np.zeros((1, 3)), unsorted_eigs,
+                                    fermi_eV=0.0, basis_spec=spec)
+    b_row.update(id="mpband_C_inv", split="train", band_npz="c_inv.npz")
+    b_manifest = tmp_path / "bands_inv.json"
+    b_manifest.write_text(json.dumps([b_row]), encoding="utf-8")
+    loaded, _, _ = script.load_and_cache_wannier_dataset(model, band_manifest=[b_manifest], align_fermi=True, tb_cutoff=2.2)
+    np.testing.assert_allclose(loaded[0].dft_grid_eigs[0], [-4.0, 0.100, 0.102, 1.5])
+
+    # Unharvested manifest_hr pair with >3.5 eV jump must raise ValueError at dataset load
+    for tag, val, ref_id in [("p_ref", 0.1, ""), ("p_bad", 5.5, "p_ref")]:
+        h_mat = np.diag([val, val + 0.2, val + 0.4, val + 0.6])
+        np.savez(
+            tmp_path / f"{tag}.npz",
+            sample_id=tag, split="train", ref_id=ref_id,
+            numbers=c_atoms.numbers, cell=c_atoms.cell.array, positions=c_atoms.positions, num_wann=4,
+            projections=["C: s;p"], k_points=np.zeros((1, 3)),
+            dft_eigs=np.linalg.eigvalsh(h_mat)[None], fermi_eV=0.0,
+            r_vectors=np.zeros((1, 3), dtype=int), deg=np.ones(1), h_r=h_mat[None],
+            nelect_wannier=4.0, n_semicore_bands=0, froz_window_eV=[-5.0, 3.0],
+        )
+    bad_hr_manifest = tmp_path / "bad_pair_hr.json"
+    bad_hr_manifest.write_text(json.dumps([
+        dict(id="p_ref", family="fam_p", split="train", cfg="ref", ref_id="", wannier_npz="p_ref.npz",
+             num_wann=4, projections=["C: s;p"], valence_electrons={"C": 4.0}),
+        dict(id="p_bad", family="fam_p", split="train", cfg="opt01_p", ref_id="p_ref", wannier_npz="p_bad.npz",
+             num_wann=4, projections=["C: s;p"], valence_electrons={"C": 4.0}),
+    ]), encoding="utf-8")
+    with pytest.raises(ValueError, match="poisoned phonon-pair"):
+        script.load_and_cache_wannier_dataset(model, hr_manifest=[bad_hr_manifest], align_fermi=True, tb_cutoff=2.2)
 
 
 if __name__ == "__main__":

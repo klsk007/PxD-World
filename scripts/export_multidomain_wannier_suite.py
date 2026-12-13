@@ -53,6 +53,10 @@ HARVEST_FILES = ("wannier90_hr.dat", "wannier90.eig", "wannier90.win",
                  "OUTCAR", "POSCAR", "job_spec.json")
 
 
+class PoisonedWannierJobError(ValueError):
+    """Raised when a completed VASP/Wannier90 job fails physics quality gates."""
+
+
 def _read_json(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -235,17 +239,86 @@ def fit_window(eigs: np.ndarray, nw: int, ef: float, target_offset: float) -> tu
     return low, min(ef + target_offset, float(eigs[:, nw - 1].min()) - 0.15)
 
 
-def write_fit_win(job: Job, kpts: np.ndarray, eigs: np.ndarray, window: tuple[float, float]) -> None:
+def outer_window_max(
+    eigs: np.ndarray,
+    nw: int,
+    ef: float,
+    win_offset: float | None = None,
+    n_drop_buffer: int = 4,
+) -> float:
+    """Choose a gap-centered dis_win_max excluding VASP's unconverged top buffer bands.
+
+    VASP's Davidson eigensolver leaves the highest ~4 buffer bands unconverged;
+    including them in dis_win_max breaks +k/-k time-reversal conjugacy under
+    ISYM=-1 (contaminating Im H(R)) and induces subspace jumps across phonon
+    displacements. Placing dis_win_max inside a spectral gap strictly below the
+    top buffer bands guarantees >= nw active bands at every k-point and exact
+    real H(R) under one-shot projection (dis_num_iter = 0).
+    """
+    nb = eigs.shape[1]
+    if nb <= nw:
+        return float(eigs.max()) + 0.5
+    e_floor = float(np.max(eigs[:, nw - 1])) + 0.05
+    e_ceil = None
+    used_drop = 0
+    for nd in range(min(n_drop_buffer, nb - nw), 0, -1):
+        cand = float(np.min(eigs[:, nb - nd])) - 0.02
+        if cand > e_floor + 0.08:
+            e_ceil = cand
+            used_drop = nd
+            break
+    if e_ceil is None:
+        safe_idx = max(nw - 1, nb - 1 - min(n_drop_buffer, nb - nw))
+        cand_hi = float(np.max(eigs[:, safe_idx])) + 0.25
+        e_ceil = min(float(eigs.max()) - 0.02, max(e_floor + 0.20, cand_hi))
+        if e_ceil <= e_floor + 0.02:
+            return float(eigs.max()) + 0.5
+
+    soft_cap = float(np.max(eigs[:, min(nb - max(used_drop, 1) - 1, nw + 8)])) + 0.5
+    if soft_cap > e_floor + 0.25:
+        e_ceil = min(e_ceil, soft_cap)
+
+    flat = np.sort(eigs.ravel())
+    in_band = flat[(flat >= e_floor - 0.05) & (flat <= e_ceil + 0.05)]
+    pts = np.concatenate([[e_floor], in_band[(in_band > e_floor) & (in_band < e_ceil)], [e_ceil]])
+
+    if win_offset is not None:
+        target = ef + win_offset
+        if e_floor <= target <= e_ceil:
+            min_dist = float(np.min(np.abs(flat - target))) if flat.size else 1.0
+            if min_dist >= 0.015:
+                return float(target)
+            gaps = np.diff(pts)
+            valid = np.flatnonzero(gaps >= 0.01)
+            if valid.size:
+                mids = 0.5 * (pts[valid] + pts[valid + 1])
+                return float(mids[int(np.argmin(np.abs(mids - target)))])
+
+    gaps = np.diff(pts)
+    best = int(np.argmax(gaps))
+    return float(0.5 * (pts[best] + pts[best + 1]))
+
+
+def write_fit_win(
+    job: Job,
+    kpts: np.ndarray,
+    eigs: np.ndarray,
+    window: tuple[float, float],
+    *,
+    win_max: float | None = None,
+    dis_num_iter: int = 0,
+) -> float:
     def xyz(row):
         return " ".join(f"{x:.15f}" for x in row)
 
     nb = eigs.shape[1]
+    resolved_win_max = outer_window_max(eigs, job.nw, 0.0) if win_max is None else float(win_max)
     lines = [f"num_bands = {nb}", f"num_wann = {job.nw}", "num_iter = 0"]
     if nb > job.nw:
         low, high = window
         lines.extend([
-            "dis_num_iter = 400", "dis_mix_ratio = 0.5", "dis_conv_tol = 1.0e-10",
-            f"dis_win_min = {low:.12f}", f"dis_win_max = {eigs.max() + 0.5:.12f}",
+            f"dis_num_iter = {int(dis_num_iter)}", "dis_mix_ratio = 0.5", "dis_conv_tol = 1.0e-10",
+            f"dis_win_min = {low:.12f}", f"dis_win_max = {resolved_win_max:.12f}",
         ])
         if high > low + 0.1:
             lines.extend([f"dis_froz_min = {low:.12f}", f"dis_froz_max = {high:.12f}"])
@@ -260,6 +333,7 @@ def write_fit_win(job: Job, kpts: np.ndarray, eigs: np.ndarray, window: tuple[fl
         "begin kpoints", *map(xyz, kpts), "end kpoints",
     ])
     (job.directory / "fit_iter0" / "wannier90.win").write_text("\n".join(lines) + "\n", encoding="ascii")
+    return resolved_win_max
 
 
 def saved_window(job: Job, eigs: np.ndarray, ef: float, offset: float) -> tuple[float, float]:
@@ -270,8 +344,8 @@ def saved_window(job: Job, eigs: np.ndarray, ef: float, offset: float) -> tuple[
     settings = dict(re.findall(r"(?m)^\s*(\w+)\s*=\s*([^!#\s]+)", win.read_text().lower()))
     if int(settings.get("num_iter", "0")) != 0:
         raise ValueError(f"{win}: localized MLWFs must use convert-mlwf.")
-    if eigs.shape[1] > job.nw and settings.get("dis_num_iter") == "0":
-        raise ValueError(f"{win}: entangled bands were fitted without disentanglement. "
+    if eigs.shape[1] > job.nw and "dis_win_max" not in settings:
+        raise ValueError(f"{win}: entangled bands were fitted without an outer disentanglement window. "
                          "Run the Stage 5 Python exporter before harvesting.")
     if "dis_froz_max" in settings:
         low = float(settings.get("dis_froz_min", eigs.min() - 0.5))
@@ -295,7 +369,7 @@ def _run(command: list[str], directory: Path, log: str, *, default_omp_threads: 
         subprocess.run(command, cwd=directory, env=env, stdout=stream, stderr=subprocess.STDOUT, check=True)
 
 
-def run_job(job: Job, args: argparse.Namespace, offset: float) -> float:
+def run_job(job: Job, args: argparse.Namespace, offset: float, *, win_offset: float | None = None) -> float:
     """Return the realized upper bound relative to this configuration's Fermi energy."""
     directory = job.directory
     done = directory / "WANNIER_DONE"
@@ -307,7 +381,11 @@ def run_job(job: Job, args: argparse.Namespace, offset: float) -> float:
         return saved_window(job, eigs, ef, offset)[1] - ef
     print(f"Running {job.row['job_id']} ({job.row['split']})", flush=True)
     done.unlink(missing_ok=True)
-    if not vasp_done.is_file():
+    has_vasp_w90 = vasp_done.is_file() and all(
+        (directory / f"wannier90.{ext}").is_file() for ext in ("amn", "mmn", "eig")
+    )
+    if not has_vasp_w90:
+        vasp_done.unlink(missing_ok=True)
         assemble_potcar(job, args.potcar_root)
         patch_vasp_inputs(job)
         if job.spec["mode"] == "nscf_icharg11":
@@ -331,8 +409,16 @@ def run_job(job: Job, args: argparse.Namespace, offset: float) -> float:
         except OSError:  # Windows without symlink privileges
             shutil.copy2(src, dst)
     _write_json(vasp_done, job.input_metadata())
+    if win_offset is None and job.row.get("ref_id"):
+        ref_done = directory.parent / str(job.row["ref_id"]) / "WANNIER_DONE"
+        if ref_done.is_file() and ref_done.read_text().lstrip().startswith("{"):
+            win_offset = _read_json(ref_done).get("win_offset_eV")
     window = fit_window(eigs, job.nw, ef, offset)
-    write_fit_win(job, kpts, eigs, window)
+    win_max = outer_window_max(eigs, job.nw, ef, win_offset=win_offset)
+    write_fit_win(
+        job, kpts, eigs, window,
+        win_max=win_max, dis_num_iter=int(getattr(args, "dis_num_iter", 0)),
+    )
     products = ("wannier90_hr.dat", "wannier90.wout")
     for name in products:
         (fit / name).unlink(missing_ok=True)
@@ -341,7 +427,7 @@ def run_job(job: Job, args: argparse.Namespace, offset: float) -> float:
         if not (fit / name).stat().st_size:
             raise ValueError(f"Empty Wannier90 output {fit / name}.")
         shutil.copy2(fit / name, directory / name)
-    _write_json(done, dict(froz_offset_eV=window[1] - ef))
+    _write_json(done, dict(froz_offset_eV=window[1] - ef, win_offset_eV=win_max - ef))
     if not args.keep_scratch:
         for name in ("wannier90.mmn", "wannier90.amn"):
             (fit / name).unlink(missing_ok=True)
@@ -370,17 +456,57 @@ def paired_pearson(ref_r, ref_hr, cur_r, cur_hr) -> float | None:
     return float(np.clip(xy / math.sqrt(xx * yy), -1.0, 1.0))
 
 
-def harvest_job(job: Job, out: Path, basis: WannierBasisSpec, offset: float, reference):
+def paired_max_delta_hr(ref_r, ref_hr, cur_r, cur_hr) -> float:
+    """Max |Delta H(R)| in eV across the union of canonical R grids."""
+    left = dict(zip(map(tuple, ref_r), ref_hr))
+    right = dict(zip(map(tuple, cur_r), cur_hr))
+    union = left.keys() | right.keys()
+    if not union:
+        return 0.0
+    zero = np.zeros_like(ref_hr[0])
+    return float(max(np.max(np.abs(right.get(r, zero) - left.get(r, zero))) for r in union))
+
+
+def check_scf_converged(job: Job) -> None:
+    """Quarantine SCF phonon jobs whose VASP electronic loop hit NELM without converging."""
+    if job.spec.get("mode") != "scf_phonon_pair":
+        return
+    outcar = (job.directory / "OUTCAR").read_text(encoding="utf-8", errors="replace")
+    m_nelm = re.search(r"\bNELM\s*=\s*(\d+)", outcar)
+    iters = [int(x) for x in re.findall(r"Iteration\s+\d+\(\s*(\d+)\s*\)", outcar)]
+    if m_nelm and iters and iters[-1] >= int(m_nelm.group(1)):
+        raise PoisonedWannierJobError(
+            f"{job.row['job_id']}: VASP SCF hit NELM={m_nelm.group(1)} without converging."
+        )
+
+
+def harvest_job(
+    job: Job,
+    out: Path,
+    basis: WannierBasisSpec,
+    offset: float,
+    reference,
+    *,
+    max_imag_eV: float = 5e-3,
+    max_near_ef_mae_meV: float = 35.0,
+    min_pair_pearson: float = 0.97,
+    max_pair_delta_hr_eV: float = 2.5,
+):
     sid = job.row["job_id"]
+    check_scf_converged(job)
     ef, kpts, eigs = read_vasp_output(job)
     low, high = saved_window(job, eigs, ef, offset)
     # With no safe frozen subspace, a zero-width interval below the lowest
     # eigenvalue records that no states were frozen, even if the cap was lower.
     window = (low, low if eigs.shape[1] > job.nw and high <= low + 0.1 else high)
     r, deg, h = read_wannier90_hr(job.directory / "wannier90_hr.dat")
+    if h.shape[1] != job.nw:
+        raise ValueError(f"{sid}: invalid HR size {h.shape} (expected num_wann={job.nw}).")
     max_imag = float(np.max(np.abs(h.imag)))
-    if h.shape[1] != job.nw or max_imag >= 1e-4:
-        raise ValueError(f"{sid}: invalid HR size {h.shape} or imaginary H(R) component {max_imag}.")
+    if max_imag >= max_imag_eV:
+        raise PoisonedWannierJobError(
+            f"{sid}: imaginary H(R) component {max_imag:.6g} eV >= {max_imag_eV:.6g} eV."
+        )
     h = h.real
     atoms = job.atoms
     if reference is not None:
@@ -403,13 +529,30 @@ def harvest_job(job: Job, out: Path, basis: WannierBasisSpec, offset: float, ref
     metrics = None
     if np.any((eigs >= ef - 4.0) & (eigs <= ef + top)):
         metrics = injective_window_metrics_np(eigs, bands, ef, -4.0, top)
+    near_top = min(2.0, window[1] - ef)
+    if np.any((eigs >= ef - 4.0) & (eigs <= ef + near_top)):
+        near_metrics = injective_window_metrics_np(eigs, bands, ef, -4.0, near_top)
+        if near_metrics["mae_meV"] > max_near_ef_mae_meV:
+            raise PoisonedWannierJobError(
+                f"{sid}: near-E_F real H(R) vs DFT band MAE {near_metrics['mae_meV']:.2f} meV "
+                f"> {max_near_ef_mae_meV:.2f} meV."
+            )
 
     gauge = None
     if reference is None:
         reference = (atoms, canonical[0], canonical[2])
     else:
         corr = paired_pearson(ref_r, ref_hr, canonical[0], canonical[2])
-        gauge = dict(id=sid, ref_id=job.row["ref_id"], split=job.row["split"], pearson_corr=corr)
+        max_dhr = paired_max_delta_hr(ref_r, ref_hr, canonical[0], canonical[2])
+        if (corr is not None and corr < min_pair_pearson) or max_dhr > max_pair_delta_hr_eV:
+            raise PoisonedWannierJobError(
+                f"{sid}: phonon-pair subspace jump vs {job.row['ref_id']} "
+                f"(pearson_corr={corr}, max_abs_delta_hr_eV={max_dhr:.4f})."
+            )
+        gauge = dict(
+            id=sid, ref_id=job.row["ref_id"], split=job.row["split"],
+            pearson_corr=corr, max_abs_delta_hr_eV=round(max_dhr, 6),
+        )
     poscar = out / "poscars" / sid / "POSCAR"
     poscar.parent.mkdir(exist_ok=True, parents=True)
     shutil.copy2(job.directory / "POSCAR", poscar)
@@ -435,10 +578,20 @@ def harvest_job(job: Job, out: Path, basis: WannierBasisSpec, offset: float, ref
     return record, reference, gauge
 
 
-def harvest(bundle: Path, groups: list[list[dict]], out: Path, basis: WannierBasisSpec,
-            froz_above: float) -> list[dict]:
+def harvest(
+    bundle: Path,
+    groups: list[list[dict]],
+    out: Path,
+    basis: WannierBasisSpec,
+    froz_above: float,
+    *,
+    max_imag_eV: float = 5e-3,
+    max_near_ef_mae_meV: float = 35.0,
+    min_pair_pearson: float = 0.97,
+    max_pair_delta_hr_eV: float = 2.5,
+) -> list[dict]:
     out.mkdir(parents=True, exist_ok=True)
-    records, gauge_checks, skipped = [], [], []
+    records, gauge_checks, skipped, quarantined = [], [], [], []
     for group in groups:
         reference = None
         offset = froz_above
@@ -449,7 +602,22 @@ def harvest(bundle: Path, groups: list[list[dict]], out: Path, basis: WannierBas
                 skipped.append(row["job_id"])
                 continue
             job = load_job(bundle, row, basis)
-            record, reference, gauge = harvest_job(job, out, basis, offset, reference)
+            try:
+                record, reference, gauge = harvest_job(
+                    job, out, basis, offset, reference,
+                    max_imag_eV=max_imag_eV,
+                    max_near_ef_mae_meV=max_near_ef_mae_meV,
+                    min_pair_pearson=min_pair_pearson,
+                    max_pair_delta_hr_eV=max_pair_delta_hr_eV,
+                )
+            except PoisonedWannierJobError as exc:
+                quarantined.append({
+                    "id": row["job_id"],
+                    "cfg": row["cfg"],
+                    "split": row["split"],
+                    "reason": str(exc),
+                })
+                continue
             if row["cfg"] == "ref":
                 offset = record["froz_offset_eV"]
             if gauge:
@@ -458,11 +626,15 @@ def harvest(bundle: Path, groups: list[list[dict]], out: Path, basis: WannierBas
     summary = dict(
         n_exported=len(records), by_split=dict(Counter(r["split"] for r in records)),
         gauge_continuity=gauge_checks, incomplete_or_missing_ref=skipped,
+        quarantined_poison_jobs=quarantined,
         frozen_window_metrics={r["id"]: r["frozen_window_metrics"] for r in records},
     )
     _write_json(out / "manifest_wannier_hr.json", records)
     _write_json(out / "summary_wannier_hr.json", summary)
-    print(f"Exported {len(records)} jobs to {out} ({len(skipped)} incomplete or missing a reference).")
+    print(
+        f"Exported {len(records)} jobs to {out} "
+        f"({len(quarantined)} quarantined poison jobs, {len(skipped)} incomplete or missing a reference)."
+    )
     return records
 
 
@@ -552,6 +724,16 @@ def main(argv: list[str] | None = None):
     ap.add_argument("--w90-bin", default=os.getenv("W90_BIN", f"{bin_dir}/wannier90.x"))
     ap.add_argument("--np", type=int, default=16)
     ap.add_argument("--froz-above", type=float, default=3.5, help="Target frozen upper bound above E_F in eV")
+    ap.add_argument("--dis-num-iter", type=int, default=0,
+                    help="Wannier90 disentanglement iterations (0 = exact time-reversal-real frozen projection)")
+    ap.add_argument("--max-imag-eV", type=float, default=5e-3,
+                    help="Quarantine jobs with max |Im H(R)| >= threshold in eV")
+    ap.add_argument("--max-near-ef-mae-meV", type=float, default=35.0,
+                    help="Quarantine jobs whose real H(R) vs DFT [-4, +2] eV band MAE exceeds threshold in meV")
+    ap.add_argument("--min-pair-pearson", type=float, default=0.97,
+                    help="Quarantine phonon perturbations whose canonical H(R) Pearson corr vs ref is below threshold")
+    ap.add_argument("--max-pair-delta-hr-eV", type=float, default=2.5,
+                    help="Quarantine phonon perturbations whose max |Delta H(R)| vs ref exceeds threshold in eV")
     ap.add_argument("--shard-idx", type=int, default=0)
     ap.add_argument("--num-shards", type=int, default=1)
     ap.add_argument("--keep-scratch", action="store_true")
@@ -559,8 +741,9 @@ def main(argv: list[str] | None = None):
                     help="JSON list of {id, split, hr, poscar/atoms, fermi_eV} or directory with meta.json sidecars")
     ap.add_argument("--kmesh", nargs="+", default=["auto"], help="MLWF sampling mesh, auto or three integers")
     args = ap.parse_args(argv)
-    if args.np < 1 or not 0 <= args.shard_idx < args.num_shards or not math.isfinite(args.froz_above):
-        ap.error("Expected --np >= 1, 0 <= --shard-idx < --num-shards and a finite --froz-above.")
+    if (args.np < 1 or args.dis_num_iter < 0
+            or not 0 <= args.shard_idx < args.num_shards or not math.isfinite(args.froz_above)):
+        ap.error("Expected --np >= 1, --dis-num-iter >= 0, 0 <= --shard-idx < --num-shards and a finite --froz-above.")
     basis = (WannierBasisSpec.unified_multidomain(fermi_aligned=False) if args.basis_spec == "unified"
              else WannierBasisSpec.from_json(args.basis_spec, fermi_aligned=False))
     if args.mode == "convert-mlwf":
@@ -589,16 +772,26 @@ def main(argv: list[str] | None = None):
                 setattr(args, key, str(Path(binary).resolve()))
         for group in groups:
             offset = args.froz_above
+            win_offset = None
             for row in group:
                 job = load_job(bundle, row, basis)
-                realized = run_job(job, args, offset)
+                realized = run_job(job, args, offset, win_offset=win_offset)
                 if row["cfg"] == "ref":
                     offset = realized
+                    done = job.directory / "WANNIER_DONE"
+                    if done.is_file() and done.read_text().lstrip().startswith("{"):
+                        win_offset = _read_json(done).get("win_offset_eV")
     if args.mode in ("harvest", "run-and-harvest"):
         out = args.out_dir or bundle / "exported_wannier_hr"
         if args.num_shards > 1:
             out = out / f"shard-{args.shard_idx:05d}-of-{args.num_shards:05d}"
-        return harvest(bundle, groups, out, basis, args.froz_above)
+        return harvest(
+            bundle, groups, out, basis, args.froz_above,
+            max_imag_eV=args.max_imag_eV,
+            max_near_ef_mae_meV=args.max_near_ef_mae_meV,
+            min_pair_pearson=args.min_pair_pearson,
+            max_pair_delta_hr_eV=args.max_pair_delta_hr_eV,
+        )
 
 
 if __name__ == "__main__":

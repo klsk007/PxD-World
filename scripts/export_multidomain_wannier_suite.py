@@ -410,9 +410,12 @@ def run_job(job: Job, args: argparse.Namespace, offset: float, *, win_offset: fl
             shutil.copy2(src, dst)
     _write_json(vasp_done, job.input_metadata())
     if win_offset is None and job.row.get("ref_id"):
-        ref_done = directory.parent / str(job.row["ref_id"]) / "WANNIER_DONE"
-        if ref_done.is_file() and ref_done.read_text().lstrip().startswith("{"):
-            win_offset = _read_json(ref_done).get("win_offset_eV")
+        for cand_name in ("ref", str(job.row["ref_id"])):
+            ref_done = directory.parent / cand_name / "WANNIER_DONE"
+            if ref_done.is_file() and ref_done.read_text().lstrip().startswith("{"):
+                win_offset = _read_json(ref_done).get("win_offset_eV")
+                if win_offset is not None:
+                    break
     window = fit_window(eigs, job.nw, ef, offset)
     win_max = outer_window_max(eigs, job.nw, ef, win_offset=win_offset)
     write_fit_win(

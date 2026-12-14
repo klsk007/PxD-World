@@ -19,6 +19,16 @@ from .graph import (
     minimum_image_displacement,
 )
 from .model import PxDEPCCalculator, PxDEPCConfig, PxDEPCModel
+from .sadl import (
+    SusceptibilitySADLLoss,
+    extract_invariant_electronic_features,
+    extract_polar_susceptibility_features,
+    representation_diagnostics,
+    sadl_excitation,
+    sadl_regularizer_readout,
+    sadl_supply_loss,
+    sadl_transmission,
+)
 from .screening import ScreenedHartreeLayer
 from .wannier_epw import (
     DEFAULT_WANNIER_VALENCE_BY_SYMBOL,
@@ -57,6 +67,14 @@ __all__ = [
     "PxDEPCConfig",
     "PxDEPCModel",
     "PxDEPCCalculator",
+    "SusceptibilitySADLLoss",
+    "extract_invariant_electronic_features",
+    "extract_polar_susceptibility_features",
+    "representation_diagnostics",
+    "sadl_excitation",
+    "sadl_regularizer_readout",
+    "sadl_supply_loss",
+    "sadl_transmission",
     "DEFAULT_WANNIER_VALENCE_BY_SYMBOL",
     "UNIFIED_WANNIER_SPECS",
     "AtomShellSlice",
@@ -79,3 +97,10 @@ __all__ = [
     "auto_epw_k_mesh",
     "compute_epw_tc_and_conductivity",
 ]
+
+# Response is an opt-in wrapper. No legacy modules, defaults or checkpoint
+# registrations are modified when importing this API.
+from . import dielectric
+from .dielectric import *  # noqa: F403
+
+__all__ += dielectric.__all__

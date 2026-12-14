@@ -19,6 +19,14 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+dielectric = [
+  "phonopy>=2.30",
+  "pyyaml>=6",
+  "spglib>=2.5",
+  "pyarrow>=17",
+  "requests>=2.31",
+  "psutil>=5.9",
+]
 full = [
   "vesin>=0.4",
   "omegaconf>=2.3",

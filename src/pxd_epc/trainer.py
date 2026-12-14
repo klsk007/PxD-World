@@ -31,6 +31,12 @@ from .graph import (
     minimum_image_displacement,
 )
 from .model import PxDEPCModel
+from .sadl import (
+    SusceptibilitySADLLoss,
+    extract_invariant_electronic_features,
+    extract_polar_susceptibility_features,
+    representation_diagnostics,
+)
 from .vasp_io import (
     compute_sad_from_potcar,
     read_chgcar,
@@ -245,6 +251,13 @@ def validate_samples_dataset(samples: list[HydrideSample]) -> None:
 
 @dataclass
 class EPCTrainConfig:
+    """Training controls for partial labels and optional susceptibility regularization.
+
+    Set sadl_weight > 0 to add the scalar deficit and, on paired samples, the
+    polar deficit. With sadl_demand=None the endpoint sets demand. The scalar
+    history holds up to sadl_buffer_frames previous detached training frames.
+    """
+
     epochs: int = 30
     probes_per_step: int = 1024
     importance_fraction: float = 0.5
@@ -265,6 +278,11 @@ class EPCTrainConfig:
     grad_clip: float = 1.0
     seed: int = 42
     select_metric: str = "force"  # "force" (consistent across ablation arms), "joint", or "loss"
+    sadl_weight: float = 0.0
+    sadl_gamma: float = 9.0
+    sadl_ridge: float = 1e-3
+    sadl_demand: float | None = None
+    sadl_buffer_frames: int = 8
 
 
 def load_samples_from_manifest(
@@ -789,6 +807,9 @@ class AsymmetricEPCTrainer:
             )
         self.dtype = dtype
         self.dev = model.dev
+        if not 0 <= self.cfg.sadl_weight < math.inf:
+            raise ValueError("sadl_weight must be finite and nonnegative")
+        self.sadl = self._make_sadl() if self.cfg.sadl_weight > 0 else None
         # Decouple epoch-order shuffling RNG from voxel-probe sampling RNG and validation RNG
         # so enabling/disabling CHGCAR density supervision NEVER alters training sample order!
         self.shuffle_rng = np.random.default_rng(self.cfg.seed)
@@ -850,6 +871,41 @@ class AsymmetricEPCTrainer:
             self.optimizer, T_max=total_steps, eta_min=1e-6
         )
         self._epoch_ref_cache: dict[str, dict[str, torch.Tensor]] = {}
+
+    def _make_sadl(self) -> SusceptibilitySADLLoss:
+        return SusceptibilitySADLLoss(
+            gamma=self.cfg.sadl_gamma, ridge=self.cfg.sadl_ridge,
+            demand=self.cfg.sadl_demand, buffer_frames=self.cfg.sadl_buffer_frames,
+        )
+
+    def _sadl_matrices(
+        self,
+        raw: HydrideSample,
+        out: dict[str, Any],
+        ref_raw: HydrideSample | None,
+        ref_out: dict[str, Any] | None,
+    ) -> tuple[tuple[torch.Tensor, torch.Tensor], tuple[torch.Tensor, torch.Tensor] | None]:
+        """Use force magnitudes as site scalars and total force changes as polar targets."""
+        def target(sample: HydrideSample) -> torch.Tensor:
+            return torch.as_tensor(sample.forces, dtype=self.dtype, device=self.dev)
+
+        forces = target(raw) if raw.forces is not None else out["forces"].detach()
+        invariant = (extract_invariant_electronic_features(out), forces.norm(dim=1, keepdim=True))
+        polar = None
+        if ref_raw is not None:
+            assert ref_out is not None
+            u = minimum_image_displacement(
+                raw.atoms.positions, ref_raw.atoms.positions, raw.atoms.cell.array
+            )
+            # Never mix a prediction on one side with a label on the other.
+            df = None
+            if raw.forces is not None and ref_raw.forces is not None:
+                df = forces - target(ref_raw)
+            polar = extract_polar_susceptibility_features(
+                out, ref_out, torch.as_tensor(u, dtype=self.dtype, device=self.dev),
+                delta_forces=df,
+            )
+        return invariant, polar
 
     def refresh_reference_cache(self):
         """Clear legacy reference cache (paired references are now evaluated live at current parameters)."""
@@ -922,7 +978,7 @@ class AsymmetricEPCTrainer:
 
         out = self.model.forward_graph(
             prep.graph_on(self.dev, self.dtype),
-            compute_forces=want_forces,
+            compute_forces=want_forces or self.sadl is not None,
             compute_stress=want_stress,
             probe_tuple=probe_tuple,
         )
@@ -930,7 +986,7 @@ class AsymmetricEPCTrainer:
         ref_out = None
         ref_rho_tgt = None
         ref_volume = ref_raw.volume if ref_raw is not None else 1.0
-        if ref_prep is not None and (paired_rho_active or paired_force_active):
+        if ref_prep is not None and (paired_rho_active or paired_force_active or self.sadl is not None):
             ref_probe = None
             if paired_rho_active and voxel_idx is not None:
                 ref_probe, ref_rho_tgt = ref_prep.query_fixed_voxels(
@@ -938,7 +994,9 @@ class AsymmetricEPCTrainer:
                 )
             ref_out = self.model.forward_graph(
                 ref_prep.graph_on(self.dev, self.dtype),
-                compute_forces=paired_force_active,
+                compute_forces=paired_force_active or (
+                    self.sadl is not None and (raw.forces is None or ref_raw.forces is None)
+                ),
                 compute_stress=False,
                 probe_tuple=ref_probe,
             )
@@ -1026,6 +1084,23 @@ class AsymmetricEPCTrainer:
                     (df_pred.detach() - df_dft).abs().mean().item()
                 )
 
+        if self.sadl is not None:
+            invariant, polar = self._sadl_matrices(raw, out, ref_raw, ref_out)
+            if raw.split == "train":
+                penalty, scalars = self.sadl.invariant(*invariant)
+            else:
+                penalty, scalars = self.sadl(*invariant)
+            branches = {"invariant": scalars}
+            if polar is not None:
+                polar_loss, branches["polar"] = self.sadl(*polar, center=False)
+                penalty = penalty + polar_loss
+            loss = loss + self.cfg.sadl_weight * penalty
+            metrics["sadl_loss"] = float(penalty.detach())
+            for key in ("k_exc", "k_tr", "q"):
+                for name, values in branches.items():
+                    metrics[f"sadl_{name}_{key}"] = values[key]
+                metrics[f"sadl_{key}"] = sum(b[key] for b in branches.values()) / len(branches)
+
         return loss, metrics
 
     def step_sample(self, sid: str) -> dict[str, float]:
@@ -1063,6 +1138,60 @@ class AsymmetricEPCTrainer:
 
         metrics["loss"] = loss_val
         return metrics
+
+    @torch.no_grad()
+    def diagnose_supply_demand(self, split: str = "val") -> dict[str, dict[str, float]]:
+        """Pool scalar sites over the split and average polar scores over pairs.
+
+        Available even with training SADL disabled. An absent branch returns
+        an empty dictionary. Does not sample probes or read/update history.
+        """
+        if split not in ALLOWED_SPLITS:
+            raise ValueError(f"Unknown split {split!r}, expected one of {ALLOWED_SPLITS}")
+        sadl = self.sadl if self.sadl is not None else self._make_sadl()
+        result: dict[str, dict[str, float]] = {"invariant": {}, "polar": {}}
+
+        def diagnose(h: torch.Tensor, z: torch.Tensor, center: bool) -> dict[str, float]:
+            _, stats = sadl(h, z, center=center)
+            diag = representation_diagnostics(h, center=center)
+            # Averaging Cartesian components as if they were independent
+            # sites would make mean_norm and offdiag_cos axis-dependent.
+            keys = diag.keys() if center else ("f_var", "erank")
+            stats.update({key: float(diag[key]) for key in keys})
+            return stats
+
+        sites, pairs = [], []
+        modes = {m: m.training for m in self.model.modules()}
+        try:
+            self.model.eval()
+            for sid in getattr(self, f"{split}_ids"):
+                prep = self.prepared[sid]
+                raw = prep.raw
+                ref = self.prepared.get(raw.ref_id)
+                ref_raw = ref.raw if ref is not None else None
+                need_df = ref is not None and (raw.forces is None or ref_raw.forces is None)
+                out = self.model.forward_graph(
+                    prep.graph_on(self.dev, self.dtype),
+                    compute_forces=raw.forces is None or need_df,
+                )
+                ref_out = None
+                if ref is not None:
+                    ref_out = self.model.forward_graph(
+                        ref.graph_on(self.dev, self.dtype), compute_forces=need_df,
+                    )
+                invariant, polar = self._sadl_matrices(raw, out, ref_raw, ref_out)
+                sites.append(invariant)
+                if polar is not None:
+                    pairs.append(diagnose(*polar, center=False))
+        finally:
+            for module, training in modes.items():
+                module.training = training
+        if sites:
+            h, z = zip(*sites)
+            result["invariant"] = diagnose(torch.cat(h), torch.cat(z), center=True)
+        if pairs:
+            result["polar"] = {k: float(np.mean([p[k] for p in pairs])) for k in pairs[0]}
+        return result
 
     def evaluate_split(
         self, eval_ids: list[str], prefix: str = "val"

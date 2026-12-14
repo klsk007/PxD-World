@@ -65,6 +65,26 @@ def train_main(argv: list[str] | None = None):
     ap.add_argument("--probes", type=int, default=1024)
     ap.add_argument("--bridge-lr", type=float, default=1e-4)
     ap.add_argument("--epc-lr", type=float, default=2e-4)
+    ap.add_argument(
+        "--sadl-weight",
+        type=float,
+        default=0.0,
+        help="Opt-in PxD-SADL supply-demand regularizer weight (default 0.0 = disabled)",
+    )
+    ap.add_argument("--sadl-gamma", type=float, default=9.0)
+    ap.add_argument("--sadl-ridge", type=float, default=1e-3)
+    ap.add_argument(
+        "--sadl-demand",
+        type=float,
+        default=None,
+        help="Optional fixed demand target in (0, 1); default None uses adaptive endpoint demand",
+    )
+    ap.add_argument("--sadl-buffer-frames", type=int, default=8)
+    ap.add_argument(
+        "--sadl-diagnostics-out",
+        default=None,
+        help="Optional JSON path to export supply-demand diagnostics across populated splits",
+    )
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     ap.add_argument("--metrics-out", default=None, help="Optional JSON history output")
     args = ap.parse_args(argv)
@@ -115,6 +135,11 @@ def train_main(argv: list[str] | None = None):
         probes_per_step=args.probes,
         bridge_lr=args.bridge_lr,
         epc_lr=args.epc_lr,
+        sadl_weight=args.sadl_weight,
+        sadl_gamma=args.sadl_gamma,
+        sadl_ridge=args.sadl_ridge,
+        sadl_demand=args.sadl_demand,
+        sadl_buffer_frames=args.sadl_buffer_frames,
     )
     trainer = AsymmetricEPCTrainer(model=model, samples=samples, config=tcfg)
     history = trainer.fit(save_path=args.output)
@@ -122,6 +147,15 @@ def train_main(argv: list[str] | None = None):
     if args.metrics_out:
         Path(args.metrics_out).write_text(
             json.dumps(history, indent=2, allow_nan=False), encoding="utf-8"
+        )
+    if args.sadl_diagnostics_out:
+        diag_payload = {
+            sp: trainer.diagnose_supply_demand(sp)
+            for sp in ("train", "val", "test")
+            if getattr(trainer, f"{sp}_ids")
+        }
+        Path(args.sadl_diagnostics_out).write_text(
+            json.dumps(diag_payload, indent=2, allow_nan=False), encoding="utf-8"
         )
     print(f"Saved best PxD-EPC checkpoint to {args.output}", flush=True)
 

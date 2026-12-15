@@ -1122,6 +1122,13 @@ class AsymmetricEPCTrainer:
         return loss, metrics
 
     def step_sample(self, sid: str) -> dict[str, float]:
+        if sid not in self.prepared:
+            raise KeyError(f"Unknown sample_id {sid!r}")
+        split = self.prepared[sid].raw.split
+        if split != "train":
+            raise ValueError(
+                f"Refusing optimizer step on non-train sample {sid!r} (split={split!r})."
+            )
         loss, metrics = self.compute_sample_loss(sid)
         if not loss.requires_grad:
             raise RuntimeError(

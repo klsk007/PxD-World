@@ -14,6 +14,7 @@ import torch
 from .graph import build_crystal_graph
 from .model import EV_A3_TO_GPA, PxDEPCConfig, PxDEPCModel, _wannier_k_grid
 from .trainer import AsymmetricEPCTrainer, EPCTrainConfig, load_samples_from_manifest
+from .variational_scf import PxDSCFModel, VariationalSCFConfig
 from .vasp_io import compute_sad_from_potcar, write_chgcar
 from .wannier_epw import (
     MissingWannierValenceError,
@@ -24,6 +25,39 @@ from .wannier_epw import (
     solve_fermi_level,
     write_wannier90_hr,
 )
+
+
+def _load_checkpoint_auto(
+    ckpt_path: str | Path,
+    *,
+    eqv3_checkpoint: str | Path | None = None,
+    eden_yaml_path: str | Path | None = None,
+    reinit_dead_screening: bool = False,
+    config_overrides: dict[str, object] | None = None,
+    device: str | torch.device = "cpu",
+):
+    """Dispatch checkpoints safely to PxDSCFModel (when SCF metadata is present) or PxDEPCModel."""
+    state = torch.load(Path(ckpt_path), map_location="cpu", weights_only=True)
+    if not isinstance(state, dict):
+        raise ValueError(f"Checkpoint {ckpt_path} must contain a dictionary.")
+    has_scf = any(k in state for k in ("scf_version", "scf_config", "scf_layer"))
+    if has_scf:
+        return PxDSCFModel.from_checkpoint(
+            ckpt_path,
+            eqv3_checkpoint=eqv3_checkpoint,
+            eden_yaml_path=eden_yaml_path,
+            reinit_dead_screening=reinit_dead_screening,
+            config_overrides=config_overrides,
+            device=device,
+        )
+    return PxDEPCModel.from_checkpoint(
+        ckpt_path,
+        eqv3_checkpoint=eqv3_checkpoint,
+        eden_yaml_path=eden_yaml_path,
+        reinit_dead_screening=reinit_dead_screening,
+        config_overrides=config_overrides,
+        device=device,
+    )
 
 
 def train_main(argv: list[str] | None = None):
@@ -85,12 +119,47 @@ def train_main(argv: list[str] | None = None):
         default=None,
         help="Optional JSON path to export supply-demand diagnostics across populated splits",
     )
+    ap.add_argument(
+        "--variational-scf",
+        action="store_true",
+        help="Wrap model in PxD-SCF-v1 true variational multipole SCF (PxDSCFModel / PxDWorldModel)",
+    )
+    ap.add_argument("--scf-max-iters", type=int, default=30)
+    ap.add_argument("--scf-tol", type=float, default=None)
+    ap.add_argument("--eta-min", type=float, default=0.25)
+    ap.add_argument("--drive-init-scale", type=float, default=1e-3)
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     ap.add_argument("--metrics-out", default=None, help="Optional JSON history output")
     args = ap.parse_args(argv)
 
+    if args.epochs < 1:
+        raise ValueError(f"--epochs must be >= 1, got {args.epochs}")
+    out_paths = [
+        (flag, Path(val).resolve())
+        for flag, val in (
+            ("--output", args.output),
+            ("--metrics-out", args.metrics_out),
+            ("--sadl-diagnostics-out", args.sadl_diagnostics_out),
+        )
+        if val is not None
+    ]
+    seen_out: dict[Path, str] = {}
+    for flag, resolved in out_paths:
+        if resolved in seen_out:
+            raise ValueError(
+                f"Output path collision between {seen_out[resolved]} and {flag}: {resolved}"
+            )
+        seen_out[resolved] = flag
+
     if args.pxd_weights and args.resume_ckpt:
         raise ValueError("Specify at most one of --pxd-weights (upstream Bridge warm-start) or --resume-ckpt (full PxD-EPC checkpoint).")
+
+    scf_cfg = VariationalSCFConfig(
+        eta_min=args.eta_min,
+        drive_init_scale=args.drive_init_scale,
+        max_scf_iters=args.scf_max_iters,
+        scf_tol=args.scf_tol,
+    )
 
     if args.resume_ckpt:
         overrides: dict[str, object] = {}
@@ -98,7 +167,7 @@ def train_main(argv: list[str] | None = None):
             overrides["eqv3_train_mode"] = args.eqv3_mode
         if args.flow_steps is not None:
             overrides["flow_steps"] = int(args.flow_steps)
-        model = PxDEPCModel.from_checkpoint(
+        model = _load_checkpoint_auto(
             args.resume_ckpt,
             eqv3_checkpoint=args.eqv3,
             eden_yaml_path=args.eden_yaml,
@@ -106,9 +175,11 @@ def train_main(argv: list[str] | None = None):
             config_overrides=overrides or None,
             device=args.device,
         )
+        if args.variational_scf and not isinstance(model, PxDSCFModel):
+            model = PxDSCFModel(model, scf_config=scf_cfg)
         print(
-            f"Resumed full PxD-EPC checkpoint {args.resume_ckpt} "
-            f"(reinit_dead_screening={args.reinit_dead_screening}, "
+            f"Resumed checkpoint {args.resume_ckpt} ({type(model).__name__}, "
+            f"reinit_dead_screening={args.reinit_dead_screening}, "
             f"eqv3_mode={model.config.eqv3_train_mode}, flow_steps={model.config.flow_steps})",
             flush=True,
         )
@@ -119,15 +190,16 @@ def train_main(argv: list[str] | None = None):
             eqv3_train_mode=args.eqv3_mode or "frozen",
             decoder_type="edengnn" if args.eden_yaml else "native",
         )
-        model = PxDEPCModel(
+        base_model = PxDEPCModel(
             config=cfg,
             eqv3_checkpoint=args.eqv3,
             eden_yaml_path=args.eden_yaml,
             device=args.device,
         )
         if args.pxd_weights:
-            info = model.load_pxd_bridge_checkpoint(args.pxd_weights)
+            info = base_model.load_pxd_bridge_checkpoint(args.pxd_weights)
             print(f"Warm-started from {args.pxd_weights}: {info}", flush=True)
+        model = PxDSCFModel(base_model, scf_config=scf_cfg) if args.variational_scf else base_model
 
     samples = load_samples_from_manifest(args.manifest)
     tcfg = EPCTrainConfig(
@@ -141,7 +213,8 @@ def train_main(argv: list[str] | None = None):
         sadl_demand=args.sadl_demand,
         sadl_buffer_frames=args.sadl_buffer_frames,
     )
-    trainer = AsymmetricEPCTrainer(model=model, samples=samples, config=tcfg)
+    model_dtype = next(model.bridge.parameters()).dtype
+    trainer = AsymmetricEPCTrainer(model=model, samples=samples, config=tcfg, dtype=model_dtype)
     history = trainer.fit(save_path=args.output)
 
     if args.metrics_out:
@@ -149,6 +222,8 @@ def train_main(argv: list[str] | None = None):
             json.dumps(history, indent=2, allow_nan=False), encoding="utf-8"
         )
     if args.sadl_diagnostics_out:
+        if Path(args.output).is_file():
+            model.load_epc_checkpoint(args.output)
         diag_payload = {
             sp: trainer.diagnose_supply_demand(sp)
             for sp in ("train", "val", "test")
@@ -157,7 +232,7 @@ def train_main(argv: list[str] | None = None):
         Path(args.sadl_diagnostics_out).write_text(
             json.dumps(diag_payload, indent=2, allow_nan=False), encoding="utf-8"
         )
-    print(f"Saved best PxD-EPC checkpoint to {args.output}", flush=True)
+    print(f"Saved best {type(model).__name__} checkpoint to {args.output}", flush=True)
 
 
 class _EPWKMeshAction(argparse.Action):
@@ -257,7 +332,7 @@ def predict_main(argv: list[str] | None = None):
             "To export deformation density (rho - SAD) without a POTCAR, use --deform-chgcar-out."
         )
 
-    model = PxDEPCModel.from_checkpoint(
+    model = _load_checkpoint_auto(
         args.ckpt,
         eqv3_checkpoint=args.eqv3,
         eden_yaml_path=args.eden_yaml,
@@ -295,6 +370,11 @@ def predict_main(argv: list[str] | None = None):
         forces_eV_A=res["forces"].detach().cpu().numpy().tolist(),
         charges_e=res["charges"].detach().cpu().numpy().tolist(),
     )
+    if "energy_scf_relax" in res:
+        report["energy_scf_relax_eV"] = float(res["energy_scf_relax"].detach().item())
+        report["scf_converged"] = bool(res["scf_converged"])
+        report["scf_iters"] = int(res["scf_iters"])
+        report["scf_residual_rms"] = float(res["scf_residual_rms"].detach().item())
     if args.decompose_forces:
         report["forces_base_eV_A"] = res["forces_base"].detach().cpu().numpy().tolist()
         report["forces_epc_direct_eV_A"] = (
@@ -432,7 +512,7 @@ def epw_main(argv: list[str] | None = None):
     args = ap.parse_args(argv)
     _validate_wannier_args(args, epw=True)
 
-    model = PxDEPCModel.from_checkpoint(
+    model = _load_checkpoint_auto(
         args.ckpt,
         eqv3_checkpoint=args.eqv3,
         eden_yaml_path=args.eden_yaml,

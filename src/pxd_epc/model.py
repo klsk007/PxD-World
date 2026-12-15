@@ -327,11 +327,20 @@ class PxDEPCModel(nn.Module):
         config_overrides: dict[str, Any] | None = None,
         device: str | torch.device = "cpu",
         dtype: torch.dtype | None = None,
+        _allow_scf_payload: bool = False,
     ) -> "PxDEPCModel":
         """Construct a `PxDEPCModel` with the exact saved `PxDEPCConfig` and load weights."""
         state = torch.load(Path(ckpt_path), map_location="cpu", weights_only=True)
         if not isinstance(state, dict) or not isinstance(state.get("config"), dict):
             raise ValueError(f"Checkpoint {ckpt_path} does not contain a 'config' dictionary")
+        if not _allow_scf_payload and any(
+            k in state for k in ("scf_version", "scf_config", "scf_layer")
+        ):
+            raise ValueError(
+                f"Checkpoint {ckpt_path} contains PxD-SCF-v1 variational SCF weights; "
+                "load it with PxDSCFModel.from_checkpoint() / PxDWorldModel.from_checkpoint() "
+                "instead of PxDEPCModel.from_checkpoint()."
+            )
         if dtype is not None and dtype not in (torch.float32, torch.float64):
             raise ValueError("PxD-EPC inference requires dtype=torch.float32 or torch.float64.")
         cfg_dict = dict(state["config"])
@@ -593,11 +602,11 @@ class PxDEPCModel(nn.Module):
             compute_forces = True
         pos = graph.pos
         cell = graph.cell
-        caller_pos_grad = bool(pos.requires_grad)
+        caller_pos_grad = bool(pos.requires_grad or cell.requires_grad)
         need_geom_grad = compute_forces or compute_stress or caller_pos_grad
         enable_grad = self.training or need_geom_grad
         keep_higher_grad = self.training or caller_pos_grad
-        if need_geom_grad and not caller_pos_grad:
+        if need_geom_grad and not pos.requires_grad:
             pos = pos.clone().detach().requires_grad_(True)
         strain_raw = (
             torch.zeros((3, 3), dtype=pos.dtype, device=pos.device, requires_grad=True)
@@ -1084,10 +1093,26 @@ class PxDEPCCalculator(Calculator):
         self.results["charges"] = out["charges"].detach().cpu().numpy()
         self.results["dipoles"] = out["dipoles_cart"].detach().cpu().numpy()
         self.results["coeff"] = out["coeff"].detach()
+        if "energy_scf_relax" in out:
+            self.results["energy_scf_relax"] = float(
+                out["energy_scf_relax"].detach().cpu().item()
+            )
+        if "scf_converged" in out:
+            self.results["scf_converged"] = bool(out["scf_converged"])
+        if "scf_iters" in out:
+            self.results["scf_iters"] = int(out["scf_iters"])
+        if "scf_residual_rms" in out:
+            self.results["scf_residual_rms"] = float(
+                out["scf_residual_rms"].detach().cpu().item()
+            )
         if "dos_ef" in out:
             self.results["dos_ef"] = float(out["dos_ef"].detach().cpu().item())
         if self.decompose_forces:
             self.results["forces_base"] = out["forces_base"].detach().cpu().numpy()
+            if "forces_scf_relax" in out:
+                self.results["forces_scf_relax"] = (
+                    out["forces_scf_relax"].detach().cpu().numpy()
+                )
             self.results["forces_epc_direct"] = (
                 out["forces_epc_direct"].detach().cpu().numpy()
             )

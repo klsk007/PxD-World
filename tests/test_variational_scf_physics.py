@@ -497,3 +497,117 @@ def test_scf_paired_sadl_training_and_checkpoint(tmp_path):
     restored.load_epc_checkpoint(path)
     assert restored.scf_layer.w_q is parameter
     assert torch.equal(parameter, student.scf_layer.w_q)
+
+
+def test_p0_scf_checkpoint_guard_and_cli_dispatch(tmp_path):
+    """P0-1: PxDEPCModel rejects SCF checkpoints; CLI auto-dispatches and preserves SCF."""
+    import json
+    from ase.io import write as ase_write
+    from pxd_world import PxDWorldModel
+    from pxd_epc.cli import _load_checkpoint_auto, predict_main
+
+    model = _model(drive=0.14, tol=1e-12)
+    ckpt = tmp_path / "world_scf.pt"
+    model.save_checkpoint(ckpt)
+
+    with pytest.raises(ValueError, match="PxDSCFModel|PxDWorldModel"):
+        PxDEPCModel.from_checkpoint(ckpt)
+
+    auto_loaded = _load_checkpoint_auto(ckpt).eval()
+    assert isinstance(auto_loaded, PxDSCFModel)
+    assert auto_loaded.scf_layer.config == model.scf_layer.config
+    for k, v in model.state_dict().items():
+        assert torch.equal(v, auto_loaded.state_dict()[k]), k
+
+    atoms = make_compressed_h3s_hydride()
+    poscar = tmp_path / "POSCAR"
+    ase_write(poscar, atoms, format="vasp")
+    out_json = tmp_path / "pred.json"
+    predict_main([str(poscar), "--ckpt", str(ckpt), "--json-out", str(out_json)])
+
+    payload = json.loads(out_json.read_text(encoding="utf-8"))
+    direct = (
+        PxDWorldModel.from_checkpoint(ckpt)
+        .double()
+        .eval()
+        .forward_graph(_graph(atoms), compute_stress=True)
+    )
+    assert payload["scf_converged"] is True
+    assert payload["scf_iters"] > 0
+    assert np.isclose(payload["energy_eV"], float(direct["energy"]), atol=1e-10)
+    assert np.isclose(payload["energy_scf_relax_eV"], float(direct["energy_scf_relax"]), atol=1e-10)
+
+
+def test_p1_cell_only_stress_second_derivative():
+    """P1-3: Cell-only requires_grad preserves 2nd-order autograd graph for stress."""
+    model = _model(drive=0.14, tol=1e-13)
+    atoms = make_compressed_h3s_hydride()
+    base_cell = torch.tensor(atoms.get_cell().array, dtype=torch.float64)
+    eps = 1e-6
+
+    def stress0_at(cell_delta):
+        a = atoms.copy()
+        c = base_cell.clone()
+        c[0, 0] = c[0, 0] + cell_delta
+        a.set_cell(c.numpy(), scale_atoms=False)
+        out = model.forward_graph(_graph(a), compute_forces=True, compute_stress=True)
+        return float(out["stress"][0].detach())
+
+    fd = (stress0_at(+eps) - stress0_at(-eps)) / (2.0 * eps)
+
+    for decomp in (False, True):
+        g = _graph(atoms)
+        g.pos.requires_grad_(False)
+        g.cell.requires_grad_(True)
+        out = model.forward_graph(g, compute_forces=True, compute_stress=True, decompose_forces=decomp)
+        assert out["stress"].requires_grad
+        (grad_cell,) = torch.autograd.grad(out["stress"][0], g.cell)
+        assert abs(float(grad_cell[0, 0]) - fd) < 1e-6, f"decomp={decomp}: {float(grad_cell[0, 0])} vs {fd}"
+
+
+def test_p1_pxd_world_aliases_and_calculator_scf_outputs():
+    """P1-5: PxDWorldModel(config=PxDWorldConfig()) works and calculator exports SCF keys."""
+    from pxd_world import PxDWorldCalculator, PxDWorldConfig, PxDWorldModel
+
+    default_model = PxDWorldModel(config=PxDWorldConfig())
+    assert isinstance(default_model, PxDSCFModel)
+    assert hasattr(default_model, "wannier_head")
+
+    model = _model(drive=0.14, tol=1e-12)
+    atoms = make_compressed_h3s_hydride()
+    calc = PxDWorldCalculator(model=model, dtype=torch.float64, decompose_forces=True)
+    atoms.calc = calc
+    energy = atoms.get_potential_energy()
+    assert np.isfinite(energy)
+    for key in ("energy_scf_relax", "scf_converged", "scf_iters", "scf_residual_rms", "forces_scf_relax"):
+        assert key in calc.results, f"missing {key} in calculator results"
+    assert calc.results["scf_converged"] is True
+    assert calc.results["energy_scf_relax"] < 0.0
+    assert calc.results["forces_scf_relax"].shape == (len(atoms), 3)
+
+
+def test_p1_trainer_rejects_validation_sample_step():
+    """P1-7: AsymmetricEPCTrainer.step_sample rejects non-train split samples."""
+    from pxd_epc.trainer import AsymmetricEPCTrainer, EPCTrainConfig, HydrideSample
+
+    atoms = make_compressed_h3s_hydride()
+    val_sample = HydrideSample(
+        sample_id="val_0",
+        atoms=atoms,
+        energy=0.0,
+        forces=np.zeros((len(atoms), 3), dtype=np.float64),
+        stress=np.zeros(6, dtype=np.float64),
+        split="val",
+    )
+    train_sample = HydrideSample(
+        sample_id="train_0",
+        atoms=atoms,
+        energy=0.0,
+        forces=np.zeros((len(atoms), 3), dtype=np.float64),
+        stress=np.zeros(6, dtype=np.float64),
+        split="train",
+    )
+    model = _model(drive=0.14, tol=1e-12)
+    trainer = AsymmetricEPCTrainer(model, [train_sample, val_sample], EPCTrainConfig(epochs=1), dtype=torch.float64)
+    with pytest.raises(ValueError, match="split='val'"):
+        trainer.step_sample("val_0")

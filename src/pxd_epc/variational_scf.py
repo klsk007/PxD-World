@@ -534,6 +534,13 @@ class PxDSCFModel(nn.Module):
         **model_kwargs,
     ):
         super().__init__()
+        if isinstance(config, VariationalSCFConfig):
+            if scf_config is not None:
+                raise ValueError(
+                    "Pass VariationalSCFConfig as `scf_config=` or `config=`, not both"
+                )
+            scf_config = config
+            config = None
         if base is not None and (config is not None or model_kwargs):
             raise ValueError("Pass either a constructed base model or EPC construction arguments")
         self.base = base if base is not None else PxDEPCModel(config=config, **model_kwargs)
@@ -585,6 +592,10 @@ class PxDSCFModel(nn.Module):
     def dos_head(self):
         return self.base.dos_head
 
+    @property
+    def wannier_head(self):
+        return getattr(self.base, "wannier_head", None)
+
     def _inference_dtype(self, dtype=None):
         return self.base._inference_dtype(dtype)
 
@@ -628,11 +639,11 @@ class PxDSCFModel(nn.Module):
     ):
         """Solve SCF on the strained geometry. frozen_delta clamps a supplied shift for DFPT."""
         compute_forces = compute_forces or decompose_forces
-        caller_pos_grad = graph.pos.requires_grad
+        caller_pos_grad = bool(graph.pos.requires_grad or graph.cell.requires_grad)
         higher = self.training or caller_pos_grad
         mechanical = compute_forces or compute_stress
         pos = graph.pos
-        if mechanical and not caller_pos_grad:
+        if mechanical and not pos.requires_grad:
             pos = pos.detach().clone().requires_grad_(True)
         strain = pos.new_zeros(3, 3, requires_grad=True) if compute_stress else None
         with torch.set_grad_enabled(higher or mechanical):
@@ -822,7 +833,7 @@ class PxDSCFModel(nn.Module):
     @classmethod
     def from_checkpoint(cls, ckpt_path, *, scf_config=None, **kwargs):
         saved, weights = cls._read_scf(ckpt_path, kwargs.get("dtype"))
-        base = PxDEPCModel.from_checkpoint(ckpt_path, **kwargs)
+        base = PxDEPCModel.from_checkpoint(ckpt_path, _allow_scf_payload=True, **kwargs)
         model = cls(base, scf_config or saved)
         if saved is not None:
             model.scf_layer.load_state_dict(weights, strict=True)

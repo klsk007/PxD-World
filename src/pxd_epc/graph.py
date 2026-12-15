@@ -11,10 +11,25 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from itertools import product
+import math
 import numpy as np
 from scipy.spatial import cKDTree
 import torch
 from ase import Atoms
+
+
+def radial_envelope(module, dist: torch.Tensor) -> torch.Tensor:
+    """Legacy cosine, with an optional C2 splice for variational phonons.
+
+    The cosine has a double zero. Multiplying by a factor with a simple
+    zero makes the curvature vanish too. The splice joins with two zero
+    derivatives and preserves the pretrained envelope up to 0.99 r_c.
+    """
+    t = (dist / module.cutoff).clamp(max=1.0)
+    env = 0.5 * (1.0 + torch.cos(math.pi * t))
+    if getattr(module, "c2_cutoff", False):
+        env = env * (1 - (1 - 100 * (1 - t)).clamp_min(0).pow(3))
+    return env * (dist < module.cutoff).to(dist.dtype)
 
 
 def validate_periodic_atoms(atoms: Atoms) -> Atoms:

@@ -29,6 +29,7 @@ if hasattr(torch.serialization, "add_safe_globals"):
 from e3nn import o3
 
 from .flow_epc import ACTIVE_INDICES, GROUPS, angular_slice
+from .graph import radial_envelope
 
 
 class EPCFunctionalHead(nn.Module):
@@ -172,8 +173,7 @@ class EPCFunctionalHead(nn.Module):
             return e_onsite.sum(), e_onsite
 
         dist = (vec_cyclic.square().sum(dim=1) + 1e-24).sqrt()
-        env = 0.5 * (1.0 + torch.cos(math.pi * (dist / self.cutoff).clamp(max=1.0)))
-        env = env * (dist < self.cutoff).to(dtype)
+        env = radial_envelope(self, dist)
         rbf = torch.sin(dist[:, None] * self.freqs.to(dtype)[None, :]) * env[:, None]
 
         sh = o3.spherical_harmonics(

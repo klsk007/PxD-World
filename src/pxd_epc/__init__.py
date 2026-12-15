@@ -30,6 +30,15 @@ from .sadl import (
     sadl_transmission,
 )
 from .screening import ScreenedHartreeLayer
+from .variational_scf import (
+    ImplicitPCGSolve,
+    ImplicitVariationalSCF,
+    PxDSCFModel,
+    SCFFunctional,
+    VariationalMultipoleSCF,
+    VariationalSCFConfig,
+    solve_variational_scf,
+)
 from .wannier_epw import (
     DEFAULT_WANNIER_VALENCE_BY_SYMBOL,
     UNIFIED_WANNIER_SPECS,
@@ -66,6 +75,13 @@ __all__ = [
     "FermiDOSHead",
     "PxDEPCConfig",
     "PxDEPCModel",
+    "VariationalSCFConfig",
+    "VariationalMultipoleSCF",
+    "SCFFunctional",
+    "ImplicitPCGSolve",
+    "ImplicitVariationalSCF",
+    "solve_variational_scf",
+    "PxDSCFModel",
     "PxDEPCCalculator",
     "SusceptibilitySADLLoss",
     "extract_invariant_electronic_features",

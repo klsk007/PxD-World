@@ -1,6 +1,38 @@
-# PxD-EPC · Closed-Loop $O(3)$-Equivariant Electron–Phonon Coupling Architecture
+# PxD-World · Variational Self-Consistent Multipole Potential & Demand–Supply Electro-Atomic World Model (`v0.3.0`)
 
-**Bidirectional coupling between valence electron density $\rho(\mathbf{r})$ and conservative interatomic forces $\mathbf{F}$ / virial stress $\boldsymbol{\sigma}$ for compressed hydride superconductors** (`Private Research Repository`).
+**True test-time variational self-consistent field (`PxD-SCF-v1`, $\nabla_{\mathbf{c}}\mathcal{E}(\mathbf{R}, \mathbf{c}^*) = \mathbf{0}$) + $O(3)$-equivariant susceptibility supply–demand geometry (`PxD-SADL`), coupled with Wannier-EPW superconductivity and polar dielectric response** (`Private Research Repository`).
+
+---
+
+## What's New in `PxD-World` (`v0.3.0`)
+
+1. **True Variational Self-Consistent Multipole Potential (`variational_scf.py`, `PxDSCFModel` / `PxDWorldModel`)**:
+   - Breaks **inference-time static weights** by minimizing a strictly $\eta_{\min}$-strongly convex, $C^2$-cutoff-smooth, supercell-extensive $O(3)$-equivariant multipole energy functional $\mathcal{E}_{\mathrm{tot}}(\mathbf{R}, \mathbf{c}_0 + \boldsymbol{\delta})$ across all $147N$ natural-parity electronic degrees of freedom ($\ell = 0 \dots 6$, 3 radial shells) at every geometry $\mathbf{R}$:
+     $$\mathbf{c}^*(\mathbf{R}) = \arg\min_{\mathbf{c}} \mathcal{E}_{\mathrm{tot}}(\mathbf{R}, \mathbf{c}), \qquad \mathbf{r}_{\mathrm{SCF}}(\mathbf{c}^*) \equiv \nabla_{\mathbf{c}} \mathcal{E}_{\mathrm{tot}}(\mathbf{R}, \mathbf{c}^*) = \mathbf{0}$$
+   - Combines Schur-lemma $3\times 3$ SPD radial-shell chemical hardness, cancellation-free nonlinear anharmonic Pauli/XC saturation, symmetric & antisymmetric $C^2$ directional covalent bond-multipole couplings, and polarization-catastrophe-free positive-semidefinite reciprocal-space Yukawa/Thomas–Fermi Hartree electrostatics.
+   - **Exact Hellmann–Feynman Theorem & Implicit Sternheimer Differentiation**: Preconditioned Polak–Ribière+ nonlinear CG converges 100% of megabar hydride structures in `3.0` iterations (`residual ~ 6e-7` in FP32, `8e-14` in FP64), using **zero** backward PCG solves during inference (exact Hellmann–Feynman forces/virial stress to `< 2.1e-10 eV/Å` and `< 9.8e-12 eV/Å³` vs. re-converged SCF finite differences) and **one** first-order Sternheimer PCG solve during force training (`4.4e-10 eV/Å²` analytical DFPT phonon softening Hessian accuracy).
+2. **$O(3)$-Equivariant Susceptibility Supply–Demand Geometry (`sadl.py`, `SusceptibilitySADLLoss`)**:
+   - Breaks **training-time static regularization weights** via an $O(3)$-equivariant physical adaptation of Demand–Supply Geometry (*SADL*, arXiv:2611.21596): Cholesky/triangular-solve log-volume excitation $k_{\mathrm{exc}}$ and Landauer–CCA transmission $k_{\mathrm{tr}}$ ($C^\infty$-smooth across 3-fold cubic degeneracies), preserving space-group zero modes and $\Gamma$-point IR-active uniform dipolar polarization (`center=False` on reference-differenced `1o` susceptibilities).
+   - Eliminates hidden polar susceptibility rank-1 collapse (`pol_erank: 1.45 → 4.04`, **`2.78×`**) under a one-sided adaptive gate $[\log((q+\epsilon)/(k+\epsilon))]_+^2$.
+
+### Generation-by-Generation Megabar Hydride VASP DFT Benchmark (36 Val Crystals; 18 Full-Grid `CHGCAR`s)
+
+| Held-Out VASP Validation Metric | `v0.1.0` (`PxD-ERC-Hyd81.pt`) | `PxD-EPC-Hyd81-SADL.pt` (Unrolled + SADL) | **`PxD-SCF-Hyd81-SADL.pt` (`frozen_trial`, 0-iter)** | **`PxD-SCF-Hyd81-SADL.pt` (`converged` True SCF)** |
+| :--- | :---: | :---: | :---: | :---: |
+| **Force MAE** (`meV/Å`) | `19.82` `[19.17]` | `19.08` | `18.25` | **`18.16`** |
+| — $\mathrm{CaH_6}$ / $\mathrm{H_3S}$ / $\mathrm{LaH_{10}}$ Force MAE | — | `15.91 / 18.40 / 22.95` | `15.49 / 17.81 / 21.44` | **`15.44 / 17.72 / 21.32`** |
+| **Paired Force Difference $\Delta\mathbf{F}$ MAE** (`meV/Å`) | `19.59` | `19.03` | `18.21` | **`18.10`** |
+| **Optical Phonon Secant Stiffness MAE** (`eV/Å²`) | — | `0.3324` | `0.2933` | **`0.2999`** |
+| **Full-Grid Valence Deformation Density $E_\rho$** (`%` of $N_e$) | `0.952%` | `0.6028%` | `2.1045%` | **`0.5510%`** (`-73.8%` from SCF!) |
+| — $\mathrm{CaH_6}$ / $\mathrm{H_3S}$ / $\mathrm{LaH_{10}}$ $E_\rho$ | `0.700% / 1.285% / 0.869%` | `0.549% / 0.611% / 0.648%` | `1.97% / 2.21% / 2.13%` | **`0.501% / 0.560% / 0.592%`** |
+| **Paired Charge Redistribution $E_{\Delta, N_e}$** (`%`) | `0.416%` | `0.3062%` | `0.6093%` | **`0.2931%`** (`-51.9%` from SCF!) |
+| **Paired Relative Redistribution $E_{\Delta, \mathrm{rel}}$** (`%`) | `22.17%` | `16.51%` | `32.65%` | **`15.85%`** |
+| **Energy MAE** (`meV/atom`) | **`2.22`** | `2.39` | `3.61` | `2.43` (`-32.7%` from SCF!) |
+| **Virial Stress MAE** (`GPa`) | `0.408` | **`0.400`** | `0.593` | `0.413` (`-30.3%` from SCF!) |
+| **Fermi-Level DOS $N(E_F)$ MAE** (`states/eV/atom`) | `0.0201` | `0.0225` | `0.0190` | **`0.0190`** |
+| **Polar Susceptibility Effective Rank `pol_erank`** | — | `3.360` *(no-SADL: `1.386`)* | — | **`4.038`** *(no-SADL: `1.451`)* |
+
+Archived checkpoints & benchmark reports: [`checkpoints/PxD-SCF-Hyd81-SADL.pt`](checkpoints/PxD-SCF-Hyd81-SADL.pt), [`checkpoints/PxD-EPC-Hyd81-SADL.pt`](checkpoints/PxD-EPC-Hyd81-SADL.pt), [`benchmarks/hydride_117_plan_b_scf/`](benchmarks/hydride_117_plan_b_scf), [`benchmarks/hydride_117_sadl_ablation/`](benchmarks/hydride_117_sadl_ablation).
 
 ---
 

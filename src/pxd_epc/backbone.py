@@ -25,6 +25,8 @@ if hasattr(torch.serialization, "add_safe_globals"):
 
 from e3nn import o3
 
+from .graph import radial_envelope
+
 OMAT_SHA256 = "1c4b9139c1a14094ed724c3addd584ce07afaf0032e1ec77490d2c60ed8b8a2b"
 
 
@@ -274,8 +276,7 @@ class _EquivariantInteractionBlock(nn.Module):
             return torch.cat(parts, dim=-1)
 
         dist = (vec_cyclic.square().sum(dim=-1) + 1e-24).sqrt()
-        env = 0.5 * (1.0 + torch.cos(math.pi * (dist / self.cutoff).clamp(max=1.0)))
-        env = env * (dist < self.cutoff).to(dtype)
+        env = radial_envelope(self, dist)
         rbf = torch.sin(dist[:, None] * self.freqs.to(dtype)[None, :]) * env[:, None]
 
         norm = x.new_ones(n_atoms).index_add(0, center, env)
@@ -399,8 +400,7 @@ class StandaloneDualParityBackbone(nn.Module):
         # Short-range pair repulsion smoothly vanishing at cutoff (stabilizes compressed H-H)
         if edge_index.shape[1] > 0:
             dist = (cyclic_vec.square().sum(dim=-1) + 1e-24).sqrt()
-            env = 0.5 * (1.0 + torch.cos(math.pi * (dist / self.cutoff).clamp(max=1.0)))
-            env = env * (dist < self.cutoff).to(dtype)
+            env = radial_envelope(self, dist)
             e_rep = 0.25 * (env * torch.exp(-2.5 * dist)).sum()
         else:
             e_rep = e_manybody.new_zeros(())

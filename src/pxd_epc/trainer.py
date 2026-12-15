@@ -853,6 +853,11 @@ class AsymmetricEPCTrainer:
             dict(params=[p for p in self.model.decoder.parameters() if p.requires_grad], lr=self.cfg.decoder_lr),
             dict(params=[p for p in self.model.epc_head.parameters() if p.requires_grad], lr=self.cfg.epc_lr),
         ]
+        scf_layer = getattr(self.model, "scf_layer", None)
+        if scf_layer is not None:
+            raw_groups.append(
+                dict(params=[p for p in scf_layer.parameters() if p.requires_grad], lr=self.cfg.epc_lr)
+            )
         if self.model.dos_head is not None:
             raw_groups.append(
                 dict(params=[p for p in self.model.dos_head.parameters() if p.requires_grad], lr=self.cfg.epc_lr)
@@ -876,6 +881,18 @@ class AsymmetricEPCTrainer:
         return SusceptibilitySADLLoss(
             gamma=self.cfg.sadl_gamma, ridge=self.cfg.sadl_ridge,
             demand=self.cfg.sadl_demand, buffer_frames=self.cfg.sadl_buffer_frames,
+        )
+
+    @staticmethod
+    def _scf_metrics(out: dict[str, Any]) -> dict[str, float]:
+        """Report each primary frame once, independent of paired-reference reuse."""
+        if "scf_iters" not in out:
+            return {}
+        return dict(
+            scf_iters=float(out["scf_iters"]),
+            scf_res=float(out["scf_residual_rms"]),
+            scf_eV=float(out["energy_scf_relax"].detach()),
+            scf_converged=float(out["scf_converged"]),
         )
 
     def _sadl_matrices(
@@ -1014,6 +1031,7 @@ class AsymmetricEPCTrainer:
             p_rms=float(out["dipoles_cart"].detach().square().mean().sqrt().item()),
             screen_eV=float(out["energy_screen"].detach().item()),
         )
+        metrics.update(self._scf_metrics(out))
 
         n_atoms = len(raw.atoms)
         if raw.energy is not None:
@@ -1221,6 +1239,8 @@ class AsymmetricEPCTrainer:
                 compute_stress=(raw.stress is not None),
                 probe_tuple=probe_tuple,
             )
+            for key, value in self._scf_metrics(out).items():
+                agg.setdefault(f"{prefix}_{key}", []).append(value)
             if raw.energy is not None:
                 agg.setdefault(f"{prefix}_energy_mae_per_atom", []).append(
                     abs(float(out["energy"].detach().item()) - raw.energy) / n_atoms

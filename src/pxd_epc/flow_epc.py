@@ -20,6 +20,7 @@ if hasattr(torch.serialization, "add_safe_globals"):
 
 from e3nn import o3
 
+from .graph import radial_envelope
 from .screening import ScreenedHartreeLayer
 
 IRREPS = "64x0e+64x0o+20x1o+20x1e+16x2o+16x2e+8x3o+8x3e+6x4o+6x4e+5x5e+5x5o+4x6e+4x6o"
@@ -153,8 +154,7 @@ class LearnedBondMoments(nn.Module):
         sh = o3.spherical_harmonics(
             list(range(7)), vec, normalize=True, normalization="component"
         )
-        env = 0.5 * (1.0 + torch.cos(math.pi * (dist / self.cutoff).clamp(max=1.0)))
-        env = env * (dist < self.cutoff).to(dtype)
+        env = radial_envelope(self, dist)
         centers = self.centers.to(dtype)
         radial = torch.exp(-0.5 * ((dist[:, None] - centers[None, :]) / self.sigma) ** 2)
         radial = radial * env[:, None]
@@ -365,8 +365,7 @@ class NeighborCorrection(nn.Module):
         context = self.node(scalar)
 
         dist = (vec.square().sum(dim=1) + 1e-24).sqrt()
-        env = 0.5 * (1.0 + torch.cos(math.pi * (dist / self.cutoff).clamp(max=1.0)))
-        env = env * (dist < self.cutoff).to(dtype)
+        env = radial_envelope(self, dist)
         rbf = torch.sin(dist[:, None] * self.freqs.to(dtype)[None, :]) * env[:, None]
         radial = self.radial(rbf)
 
@@ -552,8 +551,7 @@ class ScreenedEquivariantFlowRefiner(nn.Module):
     def _precompute_geometry(self, n_atoms, edge, vec, dtype, device):
         center, neighbor = edge
         dist = (vec.square().sum(dim=1) + 1e-24).sqrt()
-        env = 0.5 * (1.0 + torch.cos(math.pi * (dist / self.cutoff).clamp(max=1.0)))
-        env = env * (dist < self.cutoff).to(dtype)
+        env = radial_envelope(self, dist)
         rbf = torch.sin(dist[:, None] * self.freqs.to(dtype)[None, :]) * env[:, None]
         norm = torch.ones(n_atoms, dtype=dtype, device=device).index_add(0, center, env)
         env_norm = env / norm[center]
@@ -873,8 +871,7 @@ class NativeMultipoleDecoder(nn.Module):
         center, neighbor = edge
 
         dist = (vec.square().sum(dim=1) + 1e-24).sqrt()
-        env = 0.5 * (1.0 + torch.cos(math.pi * (dist / self.cutoff).clamp(max=1.0)))
-        env = env * (dist < self.cutoff).to(dtype)
+        env = radial_envelope(self, dist)
         rbf = torch.sin(dist[:, None] * self.freqs.to(dtype)[None, :]) * env[:, None]
         norm = hidden.new_ones(n_atoms).index_add(0, center, env)
         env_norm = env / norm[center]
@@ -932,8 +929,7 @@ class NativeMultipoleDecoder(nn.Module):
             pts = points[sl]
 
             dist = (vec.square().sum(dim=-1) + 1e-24).sqrt()
-            env = 0.5 * (1.0 + torch.cos(math.pi * (dist / self.cutoff).clamp(max=1.0)))
-            env = env * (dist < self.cutoff).to(dtype)
+            env = radial_envelope(self, dist)
             rbf = torch.sin(dist[:, None] * self.freqs.to(dtype)[None, :]) * env[:, None]
 
             angular = o3.spherical_harmonics(

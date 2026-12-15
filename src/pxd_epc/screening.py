@@ -55,6 +55,7 @@ class ScreenedHartreeLayer(nn.Module):
         self.vector_channels = vector_channels
         self.g_cutoff = float(g_cutoff)
         self.g_taper = 0.75 * float(g_cutoff)
+        self.c2_taper = False
         self.smearing = float(smearing)
         self.init_k_tf = float(init_k_tf)
 
@@ -85,6 +86,25 @@ class ScreenedHartreeLayer(nn.Module):
         self.register_buffer("gl_g", gl_g, persistent=False)
         self.register_buffer("gl_w_base", gl_w_base, persistent=False)
 
+    def enable_c2_taper(self):
+        """Smooth the strain Hessian at both reciprocal taper boundaries.
+
+        The isolated-source quadrature must use exactly the same kernel.
+        """
+        self.c2_taper = True
+        g, w = self._build_isolated_self_quadrature()
+        self.gl_g = g.to(self.gl_g)
+        self.gl_w_base = w.to(self.gl_w_base)
+
+    def _taper(self, t):
+        # Shared by NumPy quadrature and the differentiable torch kernel.
+        cosine = torch.cos if isinstance(t, torch.Tensor) else np.cos
+        w = 0.5 * (1.0 + cosine(math.pi * t))
+        if self.c2_taper:
+            w = w + (1 - w) * (1 - 100 * t).clip(0, 1) ** 3
+            w = w * (1 - (1 - 100 * (1 - t)).clip(0, 1) ** 3)
+        return w
+
     def _build_isolated_self_quadrature(self) -> tuple[torch.Tensor, torch.Tensor]:
         if self.g_cutoff <= 0.0:
             z = torch.zeros(1, dtype=torch.float64)
@@ -93,7 +113,12 @@ class ScreenedHartreeLayer(nn.Module):
         if self.g_taper > 0.0:
             segments.append((0.0, self.g_taper, 48))
         if self.g_cutoff > self.g_taper:
-            segments.append((self.g_taper, self.g_cutoff, 32))
+            if self.c2_taper:
+                width = 0.01 * (self.g_cutoff - self.g_taper)
+                a, b = self.g_taper + width, self.g_cutoff - width
+                segments.extend([(self.g_taper, a, 12), (a, b, 32), (b, self.g_cutoff, 12)])
+            else:
+                segments.append((self.g_taper, self.g_cutoff, 32))
         g_list, w_list = [], []
         for a, b, n_pts in segments:
             xi, wi = np.polynomial.legendre.leggauss(n_pts)
@@ -102,7 +127,7 @@ class ScreenedHartreeLayer(nn.Module):
             gi = mid + half * xi
             wi_scaled = half * wi
             t = np.clip((gi - self.g_taper) / max(self.g_cutoff - self.g_taper, 1e-6), 0.0, 1.0)
-            w_taper = 0.5 * (1.0 + np.cos(math.pi * t))
+            w_taper = self._taper(t)
             env = np.exp(-(self.smearing**2) * (gi**2)) * w_taper
             g_list.append(gi)
             w_list.append(wi_scaled * env)
@@ -230,11 +255,11 @@ class ScreenedHartreeLayer(nn.Module):
         g_vecs = m_tensor @ recip_lat  # (G, 3) differentiable w.r.t. cell_def!
         g_norm = g_vecs.norm(dim=-1)
 
-        # C^1 raised-cosine window on [g_taper, g_cutoff]
+        # Raised-cosine window on [g_taper, g_cutoff], optionally C^2.
         t = ((g_norm - self.g_taper) / max(self.g_cutoff - self.g_taper, 1e-6)).clamp(
             0.0, 1.0
         )
-        w_taper = 0.5 * (1.0 + torch.cos(math.pi * t))
+        w_taper = self._taper(t)
         return g_vecs, g_norm, w_taper, omega
 
     def solve_electrostatics(

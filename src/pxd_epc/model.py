@@ -308,6 +308,10 @@ class PxDEPCModel(nn.Module):
         if "student" in state and isinstance(self.decoder, EdenMultipoleDecoderWrapper):
             self.decoder.load_state_dict(state["student"], strict=True)
             loaded_decoder = True
+        self._pretrained_bridge_keys = {
+            k for k in self.bridge.state_dict().keys() if k in bridge_sd
+        }
+        self._pretrained_decoder_loaded = loaded_decoder
 
         return dict(
             missing_bridge_keys=missing_b,

@@ -1222,6 +1222,7 @@ def _parse_phono3py_supercell_and_displacements(
 
     one_atom_frames: list[tuple[str, Atoms, np.ndarray]] = []
     two_atom_frames: list[tuple[str, Atoms, np.ndarray]] = []
+    eq_forces_samples: list[np.ndarray] = []
 
     i = disp_start
     cur_a1: int | None = None
@@ -1274,31 +1275,47 @@ def _parse_phono3py_supercell_and_displacements(
             i += 1
             if lines[i].strip() == "forces:":
                 i += 1
-                if len(two_atom_frames) < max_displaced * 4:
+                if len(two_atom_frames) < max_displaced * 4 or (
+                    a2 == cur_a1 and float(np.linalg.norm(cur_d1 + d2)) < 1e-6
+                ):
                     f_rows = [_extract_vec3(lines[i + k]) for k in range(natoms)]
                     f_arr = np.asarray(f_rows, dtype=np.float32)
                     if f_arr.shape == (natoms, 3) and np.isfinite(f_arr).all():
                         if float(np.linalg.norm(f_arr.sum(axis=0))) < 0.08:
-                            disp_atoms = ref_atoms.copy()
-                            pos = np.asarray(disp_atoms.positions, dtype=np.float64)
-                            pos[cur_a1] = pos[cur_a1] + cur_d1
-                            pos[a2] = pos[a2] + d2
-                            disp_atoms.set_positions(pos)
-                            two_atom_frames.append(
-                                (f"d2_id{disp_id:04d}", disp_atoms, f_arr)
-                            )
+                            if a2 == cur_a1 and float(np.linalg.norm(cur_d1 + d2)) < 1e-6:
+                                # Exact same-atom +u/-u cancellation recovers true DFT equilibrium
+                                # residual forces F(0) (essential for non-centrosymmetric wurtzite cells).
+                                eq_forces_samples.append(f_arr.astype(np.float64))
+                            elif len(two_atom_frames) < max_displaced * 4:
+                                disp_atoms = ref_atoms.copy()
+                                pos = np.asarray(disp_atoms.positions, dtype=np.float64)
+                                pos[cur_a1] = pos[cur_a1] + cur_d1
+                                pos[a2] = pos[a2] + d2
+                                disp_atoms.set_positions(pos)
+                                two_atom_frames.append(
+                                    (f"d2_id{disp_id:04d}", disp_atoms, f_arr)
+                                )
                 i += natoms
-                if len(one_atom_frames) >= max_displaced and len(two_atom_frames) >= max_displaced * 3:
+                if (
+                    len(one_atom_frames) >= max_displaced
+                    and len(two_atom_frames) >= max_displaced * 3
+                    and eq_forces_samples
+                ):
                     break
                 continue
         i += 1
 
+    eq_forces = (
+        np.mean(eq_forces_samples, axis=0).astype(np.float64)
+        if eq_forces_samples
+        else np.zeros((natoms, 3), dtype=np.float64)
+    )
     chosen: list[tuple[str, Atoms, np.ndarray]] = list(one_atom_frames[: max(4, max_displaced // 2)])
     need = max_displaced - len(chosen)
     if need > 0 and two_atom_frames:
         stride = max(1, len(two_atom_frames) // need)
         chosen.extend(two_atom_frames[::stride][:need])
-    return ref_atoms, chosen[:max_displaced]
+    return ref_atoms, chosen[:max_displaced], eq_forces
 
 
 def build_nims_phonondb_pbe_dataset(
@@ -1349,7 +1366,7 @@ def build_nims_phonondb_pbe_dataset(
     compound_stats: list[dict[str, Any]] = []
     for comp, _ in chosen_list:
         xz_path = raw_dir / f"{comp}_phono3py_params.yaml.xz"
-        ref_atoms, disp_frames = _parse_phono3py_supercell_and_displacements(
+        ref_atoms, disp_frames, eq_forces = _parse_phono3py_supercell_and_displacements(
             xz_path, max_displaced=displaced_per_compound
         )
         if _min_mic_distance(ref_atoms) < 0.75 or not disp_frames:
@@ -1359,7 +1376,7 @@ def build_nims_phonondb_pbe_dataset(
 
         frames_to_write: list[Atoms] = []
         eq_frame = ref_atoms.copy()
-        eq_frame.arrays["forces"] = np.zeros((len(eq_frame), 3), dtype=np.float64)
+        eq_frame.arrays["forces"] = np.asarray(eq_forces, dtype=np.float64)
         eq_frame.info["config_type"] = "phono3py_pbe_eq"
         frames_to_write.append(eq_frame)
 

@@ -808,3 +808,67 @@ def test_cli_sadl_flags_and_diagnostics_export(tmp_path):
     assert "invariant" in diag["train"] and "polar" in diag["val"]
     assert 0.0 <= diag["val"]["polar"]["k_exc"] <= 1.0
 
+
+def test_p1_pure_density_frame_skips_force_graph_and_sadl_history(tiny_hydride):
+    """P1.1: Unlabeled pure-density frames skip redundant force autograd and SADL history."""
+    model, samples = tiny_hydride
+    density_only = HydrideSample(
+        "density_only",
+        samples[0].atoms.copy(),
+        forces=None,
+        deform_density=np.linspace(-0.2, 0.2, 64).reshape(4, 4, 4),
+        nelect=9.0,
+        split="train",
+    )
+    trainer = AsymmetricEPCTrainer(
+        deepcopy(model),
+        [density_only, samples[0]],
+        EPCTrainConfig(probes_per_step=12, sadl_weight=0.01, sadl_buffer_frames=4),
+        dtype=torch.float64,
+    )
+    calls = []
+    orig_forward = trainer.model.forward_graph
+
+    def spy_forward(*args, **kwargs):
+        calls.append(kwargs.get("compute_forces"))
+        return orig_forward(*args, **kwargs)
+
+    with patch.object(trainer.model, "forward_graph", side_effect=spy_forward):
+        metrics = trainer.step_sample("density_only")
+
+    assert calls == [False]
+    assert len(trainer.sadl.history) == 0
+    assert "sadl_loss" not in metrics
+
+
+def test_p1_l2sp_protects_pretrained_flow_refiner(tmp_path):
+    """P1.4: Pretrained flow_refiner weights loaded from PxD-Bridge are protected by L2-SP."""
+    cfg = PxDEPCConfig(width=8, flow_steps=1, flow_channels=4, cutoff=2.2)
+    src = PxDEPCModel(cfg)
+    bridge_sd = {k: v for k, v in src.bridge.state_dict().items() if not k.startswith("flow_refiner.hartree.")}
+    ckpt = tmp_path / "upstream_bridge.pt"
+    torch.save({"bridge": bridge_sd}, ckpt)
+
+    model = PxDEPCModel(cfg)
+    model.load_pxd_bridge_checkpoint(ckpt)
+    atoms = Atoms(
+        "SH3",
+        cell=[3.05, 3.1, 3.2],
+        pbc=True,
+        positions=[[0, 0, 0], [1.4, 0.1, 0], [0, 1.5, 0.2], [0.1, 0, 1.6]],
+    )
+    trainer = AsymmetricEPCTrainer(
+        model,
+        [HydrideSample("eq", atoms, forces=np.zeros((4, 3), dtype=np.float64))],
+        EPCTrainConfig(epochs=1, anchor_weight=1e-2),
+    )
+    anchored_ids = {id(p) for p, _ in trainer.anchors}
+    flow_non_hartree = [
+        p for n, p in model.bridge.named_parameters() if "flow_refiner" in n and "hartree" not in n
+    ]
+    hartree_params = [
+        p for n, p in model.bridge.named_parameters() if "hartree" in n
+    ]
+    assert flow_non_hartree and all(id(p) in anchored_ids for p in flow_non_hartree)
+    assert hartree_params and all(id(p) not in anchored_ids for p in hartree_params)
+

@@ -850,14 +850,24 @@ class AsymmetricEPCTrainer:
         if not self.train_ids:
             raise ValueError("Dataset contains zero training samples")
 
-        # Snapshot initial Bridge & Decoder weights for L2-SP anchor regularization
+        # Snapshot initial Bridge & Decoder weights for L2-SP anchor regularization.
+        # Protect pretrained flow_refiner parameters when they were loaded from an upstream
+        # checkpoint (P1.4); always exclude newly initialized ScreenedHartreeLayer weights.
+        pretrained_bridge_keys = getattr(self.model, "_pretrained_bridge_keys", None)
+        if pretrained_bridge_keys is None and hasattr(self.model, "base"):
+            pretrained_bridge_keys = getattr(self.model.base, "_pretrained_bridge_keys", None)
         self.anchors: list[tuple[torch.nn.Parameter, torch.Tensor]] = []
-        for mod in (self.model.bridge, self.model.decoder):
-            for name, p in mod.named_parameters():
-                if p.requires_grad and not any(
-                    tag in name for tag in ("hartree", "flow_refiner")
-                ):
-                    self.anchors.append((p, p.detach().clone()))
+        for name, p in self.model.bridge.named_parameters():
+            if not p.requires_grad or "hartree" in name:
+                continue
+            if "flow_refiner" in name and (
+                pretrained_bridge_keys is None or name not in pretrained_bridge_keys
+            ):
+                continue
+            self.anchors.append((p, p.detach().clone()))
+        for name, p in self.model.decoder.named_parameters():
+            if p.requires_grad and "hartree" not in name:
+                self.anchors.append((p, p.detach().clone()))
 
         raw_groups = [
             dict(params=[p for p in self.model.bridge.parameters() if p.requires_grad], lr=self.cfg.bridge_lr),
@@ -912,13 +922,25 @@ class AsymmetricEPCTrainer:
         out: dict[str, Any],
         ref_raw: HydrideSample | None,
         ref_out: dict[str, Any] | None,
-    ) -> tuple[tuple[torch.Tensor, torch.Tensor], tuple[torch.Tensor, torch.Tensor] | None]:
-        """Use force magnitudes as site scalars and total force changes as polar targets."""
+        *,
+        allow_predicted_forces: bool = True,
+    ) -> tuple[tuple[torch.Tensor, torch.Tensor] | None, tuple[torch.Tensor, torch.Tensor] | None]:
+        """Use force magnitudes as site scalars and total force changes as polar targets.
+
+        During training (`allow_predicted_forces=False`), frames without ground-truth force
+        labels skip the invariant force-target branch so unlabeled pure-density frames neither
+        trigger redundant higher-order force graphs nor pollute the rolling SADL history.
+        """
         def target(sample: HydrideSample) -> torch.Tensor:
             return torch.as_tensor(sample.forces, dtype=self.dtype, device=self.dev)
 
-        forces = target(raw) if raw.forces is not None else out["forces"].detach()
-        invariant = (extract_invariant_electronic_features(out), forces.norm(dim=1, keepdim=True))
+        invariant: tuple[torch.Tensor, torch.Tensor] | None = None
+        if raw.forces is not None:
+            forces = target(raw)
+            invariant = (extract_invariant_electronic_features(out), forces.norm(dim=1, keepdim=True))
+        elif allow_predicted_forces and "forces" in out:
+            forces = out["forces"].detach()
+            invariant = (extract_invariant_electronic_features(out), forces.norm(dim=1, keepdim=True))
         polar = None
         if ref_raw is not None:
             assert ref_out is not None
@@ -928,7 +950,7 @@ class AsymmetricEPCTrainer:
             # Never mix a prediction on one side with a label on the other.
             df = None
             if raw.forces is not None and ref_raw.forces is not None:
-                df = forces - target(ref_raw)
+                df = target(raw) - target(ref_raw)
             polar = extract_polar_susceptibility_features(
                 out, ref_out, torch.as_tensor(u, dtype=self.dtype, device=self.dev),
                 delta_forces=df,
@@ -1006,7 +1028,7 @@ class AsymmetricEPCTrainer:
 
         out = self.model.forward_graph(
             prep.graph_on(self.dev, self.dtype),
-            compute_forces=want_forces or self.sadl is not None,
+            compute_forces=want_forces,
             compute_stress=want_stress,
             probe_tuple=probe_tuple,
         )
@@ -1014,7 +1036,13 @@ class AsymmetricEPCTrainer:
         ref_out = None
         ref_rho_tgt = None
         ref_volume = ref_raw.volume if ref_raw is not None else 1.0
-        if ref_prep is not None and (paired_rho_active or paired_force_active or self.sadl is not None):
+        want_polar_sadl = (
+            self.sadl is not None
+            and ref_prep is not None
+            and ref_raw is not None
+            and len(ref_raw.atoms) == len(raw.atoms)
+        )
+        if ref_prep is not None and (paired_rho_active or paired_force_active or want_polar_sadl):
             ref_probe = None
             if paired_rho_active and voxel_idx is not None:
                 ref_probe, ref_rho_tgt = ref_prep.query_fixed_voxels(
@@ -1022,9 +1050,7 @@ class AsymmetricEPCTrainer:
                 )
             ref_out = self.model.forward_graph(
                 ref_prep.graph_on(self.dev, self.dtype),
-                compute_forces=paired_force_active or (
-                    self.sadl is not None and (raw.forces is None or ref_raw.forces is None)
-                ),
+                compute_forces=paired_force_active,
                 compute_stress=False,
                 probe_tuple=ref_probe,
             )
@@ -1114,21 +1140,27 @@ class AsymmetricEPCTrainer:
                 )
 
         if self.sadl is not None:
-            invariant, polar = self._sadl_matrices(raw, out, ref_raw, ref_out)
-            if raw.split == "train":
-                penalty, scalars = self.sadl.invariant(*invariant)
-            else:
-                penalty, scalars = self.sadl(*invariant)
-            branches = {"invariant": scalars}
+            invariant, polar = self._sadl_matrices(
+                raw, out, ref_raw, ref_out, allow_predicted_forces=False
+            )
+            branches: dict[str, dict[str, float]] = {}
+            penalty: torch.Tensor | None = None
+            if invariant is not None:
+                if raw.split == "train":
+                    inv_loss, branches["invariant"] = self.sadl.invariant(*invariant)
+                else:
+                    inv_loss, branches["invariant"] = self.sadl(*invariant)
+                penalty = inv_loss
             if polar is not None:
                 polar_loss, branches["polar"] = self.sadl(*polar, center=False)
-                penalty = penalty + polar_loss
-            loss = loss + self.cfg.sadl_weight * penalty
-            metrics["sadl_loss"] = float(penalty.detach())
-            for key in ("k_exc", "k_tr", "q"):
-                for name, values in branches.items():
-                    metrics[f"sadl_{name}_{key}"] = values[key]
-                metrics[f"sadl_{key}"] = sum(b[key] for b in branches.values()) / len(branches)
+                penalty = polar_loss if penalty is None else (penalty + polar_loss)
+            if penalty is not None:
+                loss = loss + self.cfg.sadl_weight * penalty
+                metrics["sadl_loss"] = float(penalty.detach())
+                for key in ("k_exc", "k_tr", "q"):
+                    for name, values in branches.items():
+                        metrics[f"sadl_{name}_{key}"] = values[key]
+                    metrics[f"sadl_{key}"] = sum(b[key] for b in branches.values()) / len(branches)
 
         return loss, metrics
 

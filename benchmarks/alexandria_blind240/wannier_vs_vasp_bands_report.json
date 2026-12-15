@@ -1,0 +1,360 @@
+{
+  "windows_eV": {
+    "full_active": [
+      -14.0,
+      2.25
+    ],
+    "near_EF_epc": [
+      -4.0,
+      2.25
+    ],
+    "tight_FS": [
+      -1.5,
+      1.5
+    ]
+  },
+  "H3S_175GPa_path151": {
+    "ef_auto_beta_eV": -0.1387,
+    "ef_auto_hyd81_eV": 16.3713,
+    "gamma_near_EF_eV": {
+      "vasp_dft": [
+        0.8662,
+        0.8662,
+        0.8662,
+        1.1048,
+        1.1048
+      ],
+      "vasp_w90_iter0": [
+        0.9109,
+        0.9109,
+        0.9109,
+        1.1382,
+        1.1382
+      ],
+      "stage2_beta": [
+        0.8445,
+        0.8445,
+        0.8445,
+        1.0293,
+        1.0293,
+        1.0293
+      ],
+      "hyd81_v020": [
+        0.5376,
+        0.5376,
+        1.1516,
+        1.1516,
+        1.1516
+      ]
+    },
+    "vasp_w90_iter0_vs_dft": {
+      "full_active_direct": {
+        "n_states": 1139,
+        "mae_meV": 38.84,
+        "medae_meV": 38.27,
+        "rmse_meV": 40.77,
+        "p95_meV": 64.01
+      },
+      "near_EF_direct": {
+        "n_states": 361,
+        "mae_meV": 37.34,
+        "medae_meV": 37.15,
+        "rmse_meV": 39.55,
+        "p95_meV": 58.28
+      },
+      "near_EF_dp": {
+        "n_states": 361,
+        "mae_meV": 37.34,
+        "medae_meV": 37.15,
+        "rmse_meV": 39.55,
+        "p95_meV": 58.28
+      },
+      "tight_FS_direct": {
+        "n_states": 177,
+        "mae_meV": 35.56,
+        "medae_meV": 34.76,
+        "rmse_meV": 37.45,
+        "p95_meV": 56.3
+      }
+    },
+    "stage2_beta_auto_ef_vs_dft": {
+      "full_active_direct": {
+        "n_states": 1139,
+        "mae_meV": 831.95,
+        "medae_meV": 394.3,
+        "rmse_meV": 1532.02,
+        "p95_meV": 3364.24
+      },
+      "near_EF_direct": {
+        "n_states": 361,
+        "mae_meV": 872.72,
+        "medae_meV": 593.05,
+        "rmse_meV": 1320.3,
+        "p95_meV": 3260.59
+      },
+      "near_EF_dp": {
+        "n_states": 361,
+        "mae_meV": 671.15,
+        "medae_meV": 482.17,
+        "rmse_meV": 1018.88,
+        "p95_meV": 2553.08
+      },
+      "tight_FS_direct": {
+        "n_states": 177,
+        "mae_meV": 759.25,
+        "medae_meV": 558.82,
+        "rmse_meV": 1140.64,
+        "p95_meV": 2993.46
+      },
+      "tight_FS_dp": {
+        "n_states": 177,
+        "mae_meV": 653.91,
+        "medae_meV": 397.46,
+        "rmse_meV": 1057.2,
+        "p95_meV": 2993.46
+      }
+    },
+    "stage2_beta_native_ef_vs_dft": {
+      "full_active_direct": {
+        "n_states": 1139,
+        "mae_meV": 817.96,
+        "medae_meV": 426.51,
+        "rmse_meV": 1496.22,
+        "p95_meV": 3225.53
+      },
+      "near_EF_direct": {
+        "n_states": 361,
+        "mae_meV": 855.27,
+        "medae_meV": 564.51,
+        "rmse_meV": 1283.07,
+        "p95_meV": 3121.87
+      },
+      "near_EF_dp": {
+        "n_states": 361,
+        "mae_meV": 679.46,
+        "medae_meV": 428.53,
+        "rmse_meV": 1025.42,
+        "p95_meV": 2414.36
+      },
+      "tight_FS_direct": {
+        "n_states": 177,
+        "mae_meV": 741.2,
+        "medae_meV": 522.44,
+        "rmse_meV": 1103.17,
+        "p95_meV": 2854.74
+      }
+    },
+    "hyd81_v020_auto_ef_vs_dft": {
+      "full_active_direct": {
+        "n_states": 1139,
+        "mae_meV": 808.45,
+        "medae_meV": 554.42,
+        "rmse_meV": 1152.63,
+        "p95_meV": 2494.52
+      },
+      "near_EF_direct": {
+        "n_states": 361,
+        "mae_meV": 677.61,
+        "medae_meV": 435.59,
+        "rmse_meV": 978.42,
+        "p95_meV": 2055.92
+      },
+      "near_EF_dp": {
+        "n_states": 361,
+        "mae_meV": 585.19,
+        "medae_meV": 396.3,
+        "rmse_meV": 774.65,
+        "p95_meV": 1675.28
+      },
+      "tight_FS_direct": {
+        "n_states": 177,
+        "mae_meV": 441.93,
+        "medae_meV": 292.03,
+        "rmse_meV": 622.54,
+        "p95_meV": 1152.61
+      },
+      "tight_FS_dp": {
+        "n_states": 177,
+        "mae_meV": 441.93,
+        "medae_meV": 292.03,
+        "rmse_meV": 622.54,
+        "p95_meV": 1152.61
+      }
+    },
+    "displaced_band_shift_dE_disp_a02_x_p": {
+      "stage2_beta": {
+        "n_states_near_EF": 595,
+        "dE_mae_meV": 2.606,
+        "dE_medae_meV": 1.753,
+        "rms_dft_shift_meV": 4.716,
+        "pearson_r_shift": 0.4473
+      },
+      "hyd81_v020": {
+        "n_states_near_EF": 595,
+        "dE_mae_meV": 2.816,
+        "dE_medae_meV": 1.83,
+        "rms_dft_shift_meV": 4.716,
+        "pearson_r_shift": 0.6784
+      }
+    }
+  },
+  "MgB2_prim_path211_vasp660": {
+    "ef_vasp_scf_eV": 4.9759,
+    "ef_auto_beta_eV": -0.0163,
+    "gamma_near_EF_eV": {
+      "vasp_dft": [
+        -2.9385,
+        0.452,
+        0.4521,
+        1.6256
+      ],
+      "vasp_w90_iter0": [
+        -2.9384,
+        0.452,
+        0.4521,
+        1.6258
+      ],
+      "stage2_beta_auto_ef": [
+        -2.9503,
+        0.4728,
+        0.4728,
+        1.4238
+      ],
+      "stage2_beta_native_ef": [
+        -2.9667,
+        0.4564,
+        0.4565,
+        1.4074
+      ]
+    },
+    "vasp_w90_iter0_vs_dft": {
+      "full_active_direct": {
+        "n_states": 933,
+        "mae_meV": 1.2,
+        "medae_meV": 0.59,
+        "rmse_meV": 2.16,
+        "p95_meV": 4.51
+      },
+      "near_EF_direct": {
+        "n_states": 504,
+        "mae_meV": 1.31,
+        "medae_meV": 0.54,
+        "rmse_meV": 2.45,
+        "p95_meV": 5.68
+      },
+      "near_EF_dp": {
+        "n_states": 504,
+        "mae_meV": 1.31,
+        "medae_meV": 0.54,
+        "rmse_meV": 2.45,
+        "p95_meV": 5.68
+      },
+      "tight_FS_direct": {
+        "n_states": 265,
+        "mae_meV": 1.13,
+        "medae_meV": 0.3,
+        "rmse_meV": 2.13,
+        "p95_meV": 5.5
+      }
+    },
+    "stage2_beta_auto_ef_vs_dft": {
+      "full_active_direct": {
+        "n_states": 933,
+        "mae_meV": 242.26,
+        "medae_meV": 160.79,
+        "rmse_meV": 327.46,
+        "p95_meV": 652.16
+      },
+      "near_EF_direct": {
+        "n_states": 504,
+        "mae_meV": 205.8,
+        "medae_meV": 127.74,
+        "rmse_meV": 283.02,
+        "p95_meV": 590.78
+      },
+      "near_EF_dp": {
+        "n_states": 504,
+        "mae_meV": 205.8,
+        "medae_meV": 127.74,
+        "rmse_meV": 283.02,
+        "p95_meV": 590.78
+      },
+      "tight_FS_direct": {
+        "n_states": 265,
+        "mae_meV": 159.97,
+        "medae_meV": 100.37,
+        "rmse_meV": 218.39,
+        "p95_meV": 477.69
+      },
+      "tight_FS_dp": {
+        "n_states": 265,
+        "mae_meV": 159.97,
+        "medae_meV": 100.37,
+        "rmse_meV": 218.39,
+        "p95_meV": 477.69
+      }
+    },
+    "stage2_beta_native_ef_vs_dft": {
+      "full_active_direct": {
+        "n_states": 933,
+        "mae_meV": 243.41,
+        "medae_meV": 164.97,
+        "rmse_meV": 330.18,
+        "p95_meV": 663.05
+      },
+      "near_EF_direct": {
+        "n_states": 504,
+        "mae_meV": 205.35,
+        "medae_meV": 130.0,
+        "rmse_meV": 286.75,
+        "p95_meV": 603.57
+      },
+      "near_EF_dp": {
+        "n_states": 504,
+        "mae_meV": 205.35,
+        "medae_meV": 130.0,
+        "rmse_meV": 286.75,
+        "p95_meV": 603.57
+      },
+      "tight_FS_direct": {
+        "n_states": 265,
+        "mae_meV": 157.78,
+        "medae_meV": 87.37,
+        "rmse_meV": 220.34,
+        "p95_meV": 494.03
+      }
+    }
+  },
+  "MgB2_2x2x1_unseen_supercell_96k": {
+    "ref_vs_vasp_eigenval": {
+      "full_active_direct": {
+        "n_states": 1696,
+        "mae_meV": 159.22,
+        "medae_meV": 110.17,
+        "rmse_meV": 219.0,
+        "p95_meV": 483.74
+      },
+      "near_EF_direct": {
+        "n_states": 875,
+        "mae_meV": 142.59,
+        "medae_meV": 103.67,
+        "rmse_meV": 192.36,
+        "p95_meV": 398.22
+      },
+      "tight_FS_direct": {
+        "n_states": 372,
+        "mae_meV": 165.77,
+        "medae_meV": 134.65,
+        "rmse_meV": 223.74,
+        "p95_meV": 546.98
+      }
+    },
+    "displaced_band_shift_dE_disp_a00_x_p": {
+      "n_states_near_EF": 875,
+      "dE_mae_meV": 4.018,
+      "dE_medae_meV": 2.725,
+      "rms_dft_shift_meV": 9.699,
+      "pearson_r_shift": 0.807
+    }
+  }
+}

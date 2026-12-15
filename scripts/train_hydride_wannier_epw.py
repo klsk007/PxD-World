@@ -720,7 +720,7 @@ def evaluate_wannier_predictions(
     *,
     split: str = "val",
     include_paths: bool = True,
-    dft_band_emax: float = 2.25,
+    dft_band_emax: float = 3.50,
 ) -> dict[str, Any]:
     if split not in ("val", "test"):
         raise ValueError(f"Expected val or test split, got {split!r}.")
@@ -909,11 +909,56 @@ def _round_transport(value, digits):
     return round(value, digits) if value is not None else None
 
 
+def _fermi_filling_and_ceiling_loss(
+    eigs_sub: torch.Tensor,
+    ref_sub: torch.Tensor,
+    ef: float,
+    emax_rel: float,
+    n_atoms: int,
+    *,
+    filling_weight: float = 6.0,
+    ceiling_weight: float = 4.0,
+) -> torch.Tensor:
+    """Enforce per-k Fermi-Dirac electron-filling conservation at E=E_F across ALL
+    predicted Wannier bands and prevent high-energy conduction states (> E_F + emax_rel)
+    from collapsing downward into the active Fermi/EPC window.
+    """
+    extra = 0.0 * eigs_sub.sum()
+    common = min(eigs_sub.shape[1], ref_sub.shape[1])
+    if common >= 1 and ceiling_weight > 0.0:
+        pred_c = eigs_sub[:, :common]
+        ref_c = ref_sub[:, :common]
+        above_mask = (ref_c - ef) > emax_rel
+        if bool(above_mask.any()):
+            floor_e = ef + emax_rel
+            pen = F.relu(floor_e - pred_c[above_mask])
+            extra = extra + ceiling_weight * F.smooth_l1_loss(
+                pen, torch.zeros_like(pen), beta=0.02, reduction="mean"
+            )
+
+    if filling_weight > 0.0 and ref_sub.shape[1] >= 1:
+        # Only enforce exact Fermi-Dirac count at k-points where reference bands extend
+        # at least 0.85 eV above E_F so no occupied / near-E_F tail states are missing in ref_sub.
+        valid_k = ref_sub[:, -1] >= (ef + 0.85)
+        if bool(valid_k.any()):
+            e_p = eigs_sub[valid_k]
+            e_r = ref_sub[valid_k]
+            inv_nat = 1.0 / max(1, int(n_atoms))
+            l_fill = 0.0 * eigs_sub.sum()
+            for sig in (0.15, 0.30):
+                occ_p = 2.0 * torch.sigmoid((ef - e_p) / sig).sum(dim=-1) * inv_nat
+                occ_r = 2.0 * torch.sigmoid((ef - e_r) / sig).sum(dim=-1) * inv_nat
+                l_fill = l_fill + 0.5 * F.smooth_l1_loss(occ_p, occ_r, beta=0.01, reduction="mean")
+            extra = extra + filling_weight * l_fill
+    return extra
+
+
 def _dft_band_loss(
     hr_pred: torch.Tensor, eigs_sub: torch.Tensor, dft_sub: torch.Tensor, ef: float, *,
-    align_fermi: bool = True, emin: float = -14.0, emax: float = 2.25, taper: float = 0.50,
+    align_fermi: bool = True, emin: float = -14.0, emax: float = 3.50, taper: float = 0.50,
+    n_atoms: int = 1, filling_weight: float = 6.0, ceiling_weight: float = 4.0,
 ) -> torch.Tensor:
-    """Tier 1 compares like-index active bands. Outside the taper the gradient is exactly zero."""
+    """Tier 1 compares like-index active bands plus Fermi-filling conservation & ceiling barrier."""
     common = min(eigs_sub.shape[1], dft_sub.shape[1])
     if common < 1:
         raise ValueError("Band loss requires at least one common active band.")
@@ -930,11 +975,19 @@ def _dft_band_loss(
     weights = gate * (1.0 + 6.0 * torch.exp(-0.5 * (rel / 2.0).square()))
     total = weights.sum()
     if total <= 1e-12:
-        return 0.0 * hr_pred.sum()
-    if not align_fermi:
-        delta_0 = ((weights * (pred - dft)).sum() / total).detach()
-        pred = pred - delta_0
-    return (weights * F.smooth_l1_loss(pred, dft, beta=0.015, reduction="none")).sum() / total
+        base = 0.0 * hr_pred.sum()
+    else:
+        pred_aligned = pred
+        if not align_fermi:
+            delta_0 = ((weights * (pred - dft)).sum() / total).detach()
+            pred_aligned = pred - delta_0
+        base = (weights * F.smooth_l1_loss(pred_aligned, dft, beta=0.015, reduction="none")).sum() / total
+    if align_fermi:
+        base = base + _fermi_filling_and_ceiling_loss(
+            eigs_sub, dft_sub, ef, emax, n_atoms,
+            filling_weight=filling_weight, ceiling_weight=ceiling_weight,
+        )
+    return base
 
 
 def _epoch_samples(train_hr, train_band, rng, *, max_bands_per_epoch=0, max_band_to_hr_ratio=4.0):
@@ -968,6 +1021,9 @@ def _training_loss(whead, s, train_by_id, rng, args):
         return args.dft_band_weight * _dft_band_loss(
             hr_pred, eigs_sub, dft_sub, s.fermi_eV, align_fermi=args.align_fermi,
             emin=args.dft_band_emin, emax=args.dft_band_emax, taper=args.dft_band_taper,
+            n_atoms=len(s.atoms),
+            filling_weight=args.filling_loss_weight,
+            ceiling_weight=args.ceiling_loss_weight,
         )
 
     # (a) Nonzero-element focused + full active-shell real-space Hamiltonian loss
@@ -999,6 +1055,13 @@ def _training_loss(whead, s, train_by_id, rng, args):
         band_w * F.smooth_l1_loss(eigs_sub, target_eigs, beta=0.015, reduction="none")
     ).sum() / band_w.sum().clamp_min(1.0)
     loss = loss + 8.0 * l_band
+    if args.align_fermi:
+        froz_rel = max(1.5, float(s.froz_max_eV - s.fermi_eV))
+        loss = loss + 8.0 * _fermi_filling_and_ceiling_loss(
+            eigs_sub, target_eigs, s.fermi_eV, froz_rel, len(s.atoms),
+            filling_weight=args.filling_loss_weight,
+            ceiling_weight=args.ceiling_loss_weight,
+        )
 
     # (d) Same-parameter paired band-shift deformation potential loss Delta E_{nk}
     if hr_ref_cur is not None and rs is not None:
@@ -1033,9 +1096,11 @@ def main(argv=None):
     ap.add_argument("--basis-spec", default="auto", help="auto, unified, or a basis JSON file")
     ap.add_argument("--ckpt-name", help="Checkpoint filename under --out-dir")
     ap.add_argument("--dft-band-emin", type=float, default=-14.0)
-    ap.add_argument("--dft-band-emax", type=float, default=2.25)
+    ap.add_argument("--dft-band-emax", type=float, default=3.50)
     ap.add_argument("--dft-band-taper", type=float, default=0.50)
     ap.add_argument("--dft-band-weight", type=float, default=8.0)
+    ap.add_argument("--filling-loss-weight", type=float, default=6.0, help="Per-k Fermi-Dirac electron-filling conservation weight")
+    ap.add_argument("--ceiling-loss-weight", type=float, default=4.0, help="Upper-conduction ceiling barrier weight")
     ap.add_argument("--max-bands-per-epoch", type=int, default=0, help="Tier 1 sample cap (0 uses all)")
     ap.add_argument("--max-band-to-hr-ratio", type=float, default=4.0)
     ap.add_argument(
@@ -1295,11 +1360,13 @@ def main(argv=None):
                 if score is None:  # All validation spectra are gapped outside the window.
                     score = val_metrics["auto_fermi_mae_meV"]
                 score += 2.0 * (val_metrics["delta_band_near_EF_mae_meV"] or 0.0)
+                score += 0.25 * (val_metrics["auto_fermi_mae_meV"] or 0.0)
                 history.append(
                     dict(
                         epoch=ep,
                         train_loss=round(ep_loss, 5),
                         val_band_dft_mae_meV=val_metrics["band_vs_dft_near_EF_mae_meV"],
+                        val_auto_fermi_mae_meV=val_metrics["auto_fermi_mae_meV"],
                         val_delta_band_mae_meV=val_metrics["delta_band_near_EF_mae_meV"],
                         val_hr_mae_meV=val_metrics["hr_active_cutoff_mae_meV"],
                         val_dhr_mae_meV=val_metrics["delta_hr_active_mae_meV"],
@@ -1308,6 +1375,7 @@ def main(argv=None):
                 print(
                     f"  [Epoch {ep:03d}/{args.epochs:03d}] loss={ep_loss:.4f} | "
                     f"val_band(DFT)={val_metrics['band_vs_dft_near_EF_mae_meV']} meV | "
+                    f"val_EF={val_metrics['auto_fermi_mae_meV']} meV | "
                     f"val_dE={val_metrics['delta_band_near_EF_mae_meV']} meV | "
                     f"val_HR={val_metrics['hr_active_cutoff_mae_meV']} meV | "
                     f"val_dH={val_metrics['delta_hr_active_mae_meV']} meV",

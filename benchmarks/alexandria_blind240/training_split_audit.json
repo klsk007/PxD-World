@@ -1,0 +1,1323 @@
+{
+  "geometry_file_sha256": "603e125dd8900f4460c6a5989a0870c9d533d3f6936cd021af7b33cffa2a9dec",
+  "manifest_sha256": {
+    "multisc_04c7ecc/public_epc_databases/manifests/pxd_epc_hpc_full_manifest.json": "4f02c500f94a2ed2d0ac4b658502e87c97bfa9798ec3ea06fa951d3b5e7045ea",
+    "multisc_04c7ecc/public_epc_databases/06_hpc_wannier_export_bundle/exported_wannier_hr/manifest_wannier_hr.json": "cdc52953c9c5e9acc01ce5a6f3824f1ac71eb65443661a23d15cf212afa9d1a9",
+    "multisc_04c7ecc/public_epc_databases/05_wannier_band_spectra/manifest_wannier_bands.json": "82f0c698cb467f8c2d668fed9b3918c2eb117162696023923e83555c2ec0aefe",
+    "hydride_wannier_v1/groups/CaH6_150GPa/group_validation.json": "2de28bf91bbecbc3a262e420e8fee83340676c4b56455f6600e94c7d22d2b07c",
+    "hydride_wannier_v1/groups/CaH6_185GPa/group_validation.json": "248a8a2ee2aa2cd5f95109a855f602cc83204f516fbce7425f62875d5fdcc052",
+    "hydride_wannier_v1/groups/CaH6_215GPa/group_validation.json": "f2d01b8b5ab13a17855a2af83443a7428bb3d9449ecf823f272ab41549b1f475",
+    "hydride_wannier_v1/groups/H3S_140GPa/group_validation.json": "fcb26b030d0dbfa4ee1023450748f0953a6517d6d0c890f77c6360ba9c60c5e9",
+    "hydride_wannier_v1/groups/H3S_175GPa/group_validation.json": "e90c83356b3c12426b0480c7940e30d296d4b0e6eb7195f3ac10332126b53cfb",
+    "hydride_wannier_v1/groups/H3S_210GPa/group_validation.json": "ca169cb922de88b6d5801a64213482603163330e4ecaa4edddecd85e0030531e",
+    "hydride_wannier_v1/groups/LaH10_165GPa/group_validation.json": "b9c7a5f75d6bd90ce8fb1d32ada9a25e59f318d1d2564a18d5aa2391df46aeb5",
+    "hydride_wannier_v1/groups/LaH10_195GPa/group_validation.json": "02fc774c20ee2d8a53ae0acd6c54c8ad88d8ae14f2ad5c83b6ba4134e4745a80",
+    "hydride_wannier_v1/groups/LaH10_225GPa/group_validation.json": "baebf06c5da0dce99df3c426ac06eaa0d7da80dc2f7e67ec08e55e2992dbd020"
+  },
+  "method": "Exact agm identifiers in sample names and packed frame headers. Alphabetical element counts divided by their integer GCD, computed from geometry species regardless of dimensionality or cell size. Reported counts refer to manifest records, not batches. The stage 2 manifest sizes match the trainer log after deduplication. This does not audit any pretraining corpus.",
+  "near_match_method": "For train composition hits only, pymatgen StructureMatcher with primitive_cell=True, scale=False, ltol=0.10, stol=0.20, angle_tol=3 degrees, attempt_supercell=False. Three-dimensional periodicity includes vacuum. Diagnostic only. Neither a hit nor a miss establishes structural identity.",
+  "benchmark_size": 240,
+  "unique_benchmark_compositions": 236,
+  "repeated_benchmark_compositions": {
+    "B3C7": [
+      "agm006147040",
+      "agm006147037"
+    ],
+    "B3C5": [
+      "agm006146849",
+      "agm006146857"
+    ],
+    "HIn": [
+      "agm002078382",
+      "agm2012952897"
+    ],
+    "H4Nb": [
+      "agm2010380854",
+      "agm2011909907"
+    ]
+  },
+  "partitions": {
+    "train": {
+      "rows": {
+        "stage1": 17934,
+        "stage2_hr": 860,
+        "stage2_bands": 3106,
+        "stage2_hydrides": 45
+      },
+      "unique_compositions": 8004,
+      "unique_agm_ids": 9127,
+      "benchmark_id_hits": 0,
+      "id_matches": [],
+      "benchmark_composition_hits": 12,
+      "unique_composition_hits": 11,
+      "benchmark_hits_by_dim": {
+        "3D": 4,
+        "2D": 8
+      },
+      "benchmark_hits_by_source": {
+        "stage1": 11,
+        "stage2_hr": 0,
+        "stage2_bands": 1,
+        "stage2_hydrides": 0
+      },
+      "composition_matches": [
+        {
+          "mat_id": "agm005217984",
+          "dim": "3D",
+          "canonical_formula": "N3Ta2",
+          "source": "stage1",
+          "sample_id": "mpchg_mp-1208406_N3Ta2",
+          "path": "multisc_04c7ecc/public_epc_databases/02_mp_vasp_chgcars/samples/mp-1208406_Ta2N3/CHGCAR.gz",
+          "near_match": false,
+          "site_counts": [
+            10,
+            20
+          ]
+        },
+        {
+          "mat_id": "agm2000013648",
+          "dim": "2D",
+          "canonical_formula": "InTe",
+          "source": "stage1",
+          "sample_id": "alex_1d_agm1000016718",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_1d_train.extxyz",
+          "frame": 115,
+          "near_match": false,
+          "site_counts": [
+            4,
+            12
+          ]
+        },
+        {
+          "mat_id": "agm2000013648",
+          "dim": "2D",
+          "canonical_formula": "InTe",
+          "source": "stage1",
+          "sample_id": "alex_1d_agm1000015951",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_1d_train.extxyz",
+          "frame": 119,
+          "near_match": false,
+          "site_counts": [
+            4,
+            6
+          ]
+        },
+        {
+          "mat_id": "agm2000013648",
+          "dim": "2D",
+          "canonical_formula": "InTe",
+          "source": "stage1",
+          "sample_id": "alex_1d_agm1000018507",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_1d_train.extxyz",
+          "frame": 120,
+          "near_match": false,
+          "site_counts": [
+            4,
+            18
+          ]
+        },
+        {
+          "mat_id": "agm2000013648",
+          "dim": "2D",
+          "canonical_formula": "InTe",
+          "source": "stage1",
+          "sample_id": "alex_1d_agm1000018080",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_1d_train.extxyz",
+          "frame": 152,
+          "near_match": false,
+          "site_counts": [
+            4,
+            12
+          ]
+        },
+        {
+          "mat_id": "agm2000013648",
+          "dim": "2D",
+          "canonical_formula": "InTe",
+          "source": "stage1",
+          "sample_id": "alex_1d_agm1000016897",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_1d_train.extxyz",
+          "frame": 780,
+          "near_match": false,
+          "site_counts": [
+            4,
+            12
+          ]
+        },
+        {
+          "mat_id": "agm2000013648",
+          "dim": "2D",
+          "canonical_formula": "InTe",
+          "source": "stage1",
+          "sample_id": "alex_1d_agm1000017562",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_1d_train.extxyz",
+          "frame": 827,
+          "near_match": false,
+          "site_counts": [
+            4,
+            12
+          ]
+        },
+        {
+          "mat_id": "agm2000013648",
+          "dim": "2D",
+          "canonical_formula": "InTe",
+          "source": "stage1",
+          "sample_id": "alex_1d_agm1000009280",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_1d_train.extxyz",
+          "frame": 986,
+          "near_match": false,
+          "site_counts": [
+            4,
+            12
+          ]
+        },
+        {
+          "mat_id": "agm2000013648",
+          "dim": "2D",
+          "canonical_formula": "InTe",
+          "source": "stage1",
+          "sample_id": "alex_1d_agm1000015167",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_1d_train.extxyz",
+          "frame": 1014,
+          "near_match": false,
+          "site_counts": [
+            4,
+            8
+          ]
+        },
+        {
+          "mat_id": "agm2000013648",
+          "dim": "2D",
+          "canonical_formula": "InTe",
+          "source": "stage1",
+          "sample_id": "alex_1d_agm1000014727",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_1d_train.extxyz",
+          "frame": 1354,
+          "near_match": false,
+          "site_counts": [
+            4,
+            20
+          ]
+        },
+        {
+          "mat_id": "agm073031009",
+          "dim": "3D",
+          "canonical_formula": "H4N",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000128638",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_train.extxyz",
+          "frame": 30,
+          "near_match": false,
+          "site_counts": [
+            5,
+            10
+          ]
+        },
+        {
+          "mat_id": "agm2000110829",
+          "dim": "2D",
+          "canonical_formula": "SeTeTi",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000137859",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_train.extxyz",
+          "frame": 164,
+          "near_match": false,
+          "site_counts": [
+            3,
+            6
+          ]
+        },
+        {
+          "mat_id": "agm2000110765",
+          "dim": "2D",
+          "canonical_formula": "STeTi",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000137790",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_train.extxyz",
+          "frame": 180,
+          "near_match": false,
+          "site_counts": [
+            3,
+            6
+          ]
+        },
+        {
+          "mat_id": "agm2000110829",
+          "dim": "2D",
+          "canonical_formula": "SeTeTi",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000110828",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_train.extxyz",
+          "frame": 648,
+          "near_match": false,
+          "site_counts": [
+            3,
+            3
+          ]
+        },
+        {
+          "mat_id": "agm2000110765",
+          "dim": "2D",
+          "canonical_formula": "STeTi",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000110766",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_train.extxyz",
+          "frame": 1580,
+          "near_match": false,
+          "site_counts": [
+            3,
+            3
+          ]
+        },
+        {
+          "mat_id": "agm2000110670",
+          "dim": "2D",
+          "canonical_formula": "BrPdS",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000093842",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_train.extxyz",
+          "frame": 2082,
+          "near_match": false,
+          "site_counts": [
+            6,
+            12
+          ]
+        },
+        {
+          "mat_id": "agm2010865628",
+          "dim": "2D",
+          "canonical_formula": "H4Ta",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000001694",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_train.extxyz",
+          "frame": 2271,
+          "near_match": false,
+          "site_counts": [
+            5,
+            10
+          ]
+        },
+        {
+          "mat_id": "agm2002955250",
+          "dim": "2D",
+          "canonical_formula": "H2Pd",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000124217",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_train.extxyz",
+          "frame": 2312,
+          "near_match": false,
+          "site_counts": [
+            9,
+            3
+          ]
+        },
+        {
+          "mat_id": "agm2010865628",
+          "dim": "2D",
+          "canonical_formula": "H4Ta",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000001698",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_train.extxyz",
+          "frame": 2321,
+          "near_match": false,
+          "site_counts": [
+            5,
+            20
+          ]
+        },
+        {
+          "mat_id": "agm2000013648",
+          "dim": "2D",
+          "canonical_formula": "InTe",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000022525",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_train.extxyz",
+          "frame": 2446,
+          "near_match": false,
+          "site_counts": [
+            4,
+            8
+          ]
+        },
+        {
+          "mat_id": "agm2010865628",
+          "dim": "2D",
+          "canonical_formula": "H4Ta",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000001695",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_train.extxyz",
+          "frame": 2470,
+          "near_match": false,
+          "site_counts": [
+            5,
+            10
+          ]
+        },
+        {
+          "mat_id": "agm2010964479",
+          "dim": "2D",
+          "canonical_formula": "H2Pt",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000124220",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_train.extxyz",
+          "frame": 3724,
+          "near_match": false,
+          "site_counts": [
+            6,
+            3
+          ]
+        },
+        {
+          "mat_id": "agm2000013648",
+          "dim": "2D",
+          "canonical_formula": "InTe",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000010089",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_train.extxyz",
+          "frame": 3735,
+          "near_match": false,
+          "site_counts": [
+            4,
+            6
+          ]
+        },
+        {
+          "mat_id": "agm2000013648",
+          "dim": "2D",
+          "canonical_formula": "InTe",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000010087",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_train.extxyz",
+          "frame": 3741,
+          "near_match": false,
+          "site_counts": [
+            4,
+            8
+          ]
+        },
+        {
+          "mat_id": "agm2000013648",
+          "dim": "2D",
+          "canonical_formula": "InTe",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000016706",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_train.extxyz",
+          "frame": 3763,
+          "near_match": false,
+          "site_counts": [
+            4,
+            16
+          ]
+        },
+        {
+          "mat_id": "agm002078382",
+          "dim": "3D",
+          "canonical_formula": "HIn",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000002124",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_train.extxyz",
+          "frame": 3835,
+          "near_match": false,
+          "site_counts": [
+            2,
+            12
+          ]
+        },
+        {
+          "mat_id": "agm2012952897",
+          "dim": "2D",
+          "canonical_formula": "HIn",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000002124",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_train.extxyz",
+          "frame": 3835,
+          "near_match": false,
+          "site_counts": [
+            10,
+            12
+          ]
+        },
+        {
+          "mat_id": "agm2000013648",
+          "dim": "2D",
+          "canonical_formula": "InTe",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000016709",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_train.extxyz",
+          "frame": 4507,
+          "near_match": false,
+          "site_counts": [
+            4,
+            12
+          ]
+        },
+        {
+          "mat_id": "agm2000013648",
+          "dim": "2D",
+          "canonical_formula": "InTe",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000030057",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_train.extxyz",
+          "frame": 4525,
+          "near_match": false,
+          "site_counts": [
+            4,
+            8
+          ]
+        },
+        {
+          "mat_id": "agm2000013648",
+          "dim": "2D",
+          "canonical_formula": "InTe",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000039577",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_train.extxyz",
+          "frame": 4539,
+          "near_match": false,
+          "site_counts": [
+            4,
+            8
+          ]
+        },
+        {
+          "mat_id": "agm2000013648",
+          "dim": "2D",
+          "canonical_formula": "InTe",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000034280",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_train.extxyz",
+          "frame": 4549,
+          "near_match": false,
+          "site_counts": [
+            4,
+            24
+          ]
+        },
+        {
+          "mat_id": "agm2000013648",
+          "dim": "2D",
+          "canonical_formula": "InTe",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000005669",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_train.extxyz",
+          "frame": 4567,
+          "near_match": false,
+          "site_counts": [
+            4,
+            6
+          ]
+        },
+        {
+          "mat_id": "agm2000013648",
+          "dim": "2D",
+          "canonical_formula": "InTe",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000110109",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_train.extxyz",
+          "frame": 5765,
+          "near_match": false,
+          "site_counts": [
+            4,
+            4
+          ]
+        },
+        {
+          "mat_id": "agm2000013648",
+          "dim": "2D",
+          "canonical_formula": "InTe",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000024061",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_train.extxyz",
+          "frame": 6101,
+          "near_match": false,
+          "site_counts": [
+            4,
+            8
+          ]
+        },
+        {
+          "mat_id": "agm002178002",
+          "dim": "3D",
+          "canonical_formula": "P2Pd2Y",
+          "source": "stage2_bands",
+          "sample_id": "mpband_mp-1207032_PPdY",
+          "path": "multisc_04c7ecc/public_epc_databases/05_wannier_band_spectra/npz/train/mp-1207032_YPPd2.npz",
+          "near_match": true,
+          "site_counts": [
+            5,
+            5
+          ]
+        }
+      ]
+    },
+    "val": {
+      "rows": {
+        "stage1": 2489,
+        "stage2_hr": 69,
+        "stage2_bands": 399,
+        "stage2_hydrides": 18
+      },
+      "unique_compositions": 1067,
+      "unique_agm_ids": 1163,
+      "benchmark_id_hits": 1,
+      "id_matches": [
+        {
+          "mat_id": "agm2000023013",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000023013"
+        }
+      ],
+      "benchmark_composition_hits": 9,
+      "unique_composition_hits": 8,
+      "benchmark_hits_by_dim": {
+        "3D": 2,
+        "2D": 7
+      },
+      "benchmark_hits_by_source": {
+        "stage1": 9,
+        "stage2_hr": 2,
+        "stage2_bands": 4,
+        "stage2_hydrides": 0
+      },
+      "composition_matches": [
+        {
+          "mat_id": "agm2000125541",
+          "dim": "2D",
+          "canonical_formula": "AuSn2",
+          "source": "stage1",
+          "sample_id": "mpchg_mp-1462_AuSn2",
+          "path": "multisc_04c7ecc/public_epc_databases/02_mp_vasp_chgcars/samples/mp-1462_Sn2Au/CHGCAR.gz"
+        },
+        {
+          "mat_id": "agm002029841",
+          "dim": "3D",
+          "canonical_formula": "NbV",
+          "source": "stage1",
+          "sample_id": "mpchg_mp-1220334_NbV",
+          "path": "multisc_04c7ecc/public_epc_databases/02_mp_vasp_chgcars/samples/mp-1220334_NbV/CHGCAR.gz"
+        },
+        {
+          "mat_id": "agm2000110200",
+          "dim": "2D",
+          "canonical_formula": "NiTe2",
+          "source": "stage1",
+          "sample_id": "mpchg_mp-1102324_NiTe2",
+          "path": "multisc_04c7ecc/public_epc_databases/02_mp_vasp_chgcars/samples/mp-1102324_NiTe2/CHGCAR.gz"
+        },
+        {
+          "mat_id": "agm2000110200",
+          "dim": "2D",
+          "canonical_formula": "NiTe2",
+          "source": "stage1",
+          "sample_id": "mpchg_mp-2578_NiTe2",
+          "path": "multisc_04c7ecc/public_epc_databases/02_mp_vasp_chgcars/samples/mp-2578_NiTe2/CHGCAR.gz"
+        },
+        {
+          "mat_id": "agm001148698",
+          "dim": "3D",
+          "canonical_formula": "AlPd2Zr",
+          "source": "stage1",
+          "sample_id": "mpchg_mp-541047_AlPd2Zr",
+          "path": "multisc_04c7ecc/public_epc_databases/02_mp_vasp_chgcars/samples/mp-541047_ZrAlPd2/CHGCAR.gz"
+        },
+        {
+          "mat_id": "agm2000023013",
+          "dim": "2D",
+          "canonical_formula": "HfTe2",
+          "source": "stage1",
+          "sample_id": "mpchg_mp-32887_HfTe2",
+          "path": "multisc_04c7ecc/public_epc_databases/02_mp_vasp_chgcars/samples/mp-32887_HfTe2/CHGCAR.gz"
+        },
+        {
+          "mat_id": "agm2000110397",
+          "dim": "2D",
+          "canonical_formula": "PdTe",
+          "source": "stage1",
+          "sample_id": "mpchg_mp-564_PdTe",
+          "path": "multisc_04c7ecc/public_epc_databases/02_mp_vasp_chgcars/samples/mp-564_TePd/CHGCAR.gz"
+        },
+        {
+          "mat_id": "agm2000008391",
+          "dim": "2D",
+          "canonical_formula": "NbSe",
+          "source": "stage1",
+          "sample_id": "alex_1d_agm1000019791",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_1d_val.extxyz",
+          "frame": 2
+        },
+        {
+          "mat_id": "agm2000023013",
+          "dim": "2D",
+          "canonical_formula": "HfTe2",
+          "source": "stage1",
+          "sample_id": "alex_1d_agm1000006366",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_1d_val.extxyz",
+          "frame": 6
+        },
+        {
+          "mat_id": "agm2000023013",
+          "dim": "2D",
+          "canonical_formula": "HfTe2",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000110780",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_val.extxyz",
+          "frame": 12
+        },
+        {
+          "mat_id": "agm2000023013",
+          "dim": "2D",
+          "canonical_formula": "HfTe2",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000018918",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_val.extxyz",
+          "frame": 13
+        },
+        {
+          "mat_id": "agm2000023013",
+          "dim": "2D",
+          "canonical_formula": "HfTe2",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000040867",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_val.extxyz",
+          "frame": 15
+        },
+        {
+          "mat_id": "agm2000023013",
+          "dim": "2D",
+          "canonical_formula": "HfTe2",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000003683",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_val.extxyz",
+          "frame": 258
+        },
+        {
+          "mat_id": "agm2000023013",
+          "dim": "2D",
+          "canonical_formula": "HfTe2",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000023013",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_val.extxyz",
+          "frame": 261
+        },
+        {
+          "mat_id": "agm2000023013",
+          "dim": "2D",
+          "canonical_formula": "HfTe2",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000021757",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_val.extxyz",
+          "frame": 264
+        },
+        {
+          "mat_id": "agm2000008391",
+          "dim": "2D",
+          "canonical_formula": "NbSe",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000021573",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_val.extxyz",
+          "frame": 271
+        },
+        {
+          "mat_id": "agm2010380854",
+          "dim": "2D",
+          "canonical_formula": "H4Nb",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000001681",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_val.extxyz",
+          "frame": 324
+        },
+        {
+          "mat_id": "agm2011909907",
+          "dim": "2D",
+          "canonical_formula": "H4Nb",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000001681",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_val.extxyz",
+          "frame": 324
+        },
+        {
+          "mat_id": "agm2010380854",
+          "dim": "2D",
+          "canonical_formula": "H4Nb",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000001684",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_val.extxyz",
+          "frame": 519
+        },
+        {
+          "mat_id": "agm2011909907",
+          "dim": "2D",
+          "canonical_formula": "H4Nb",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000001684",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_val.extxyz",
+          "frame": 519
+        },
+        {
+          "mat_id": "agm002029841",
+          "dim": "3D",
+          "canonical_formula": "NbV",
+          "source": "stage2_hr",
+          "sample_id": "w90_nscf_mp-1220334_NbV",
+          "path": "multisc_04c7ecc/public_epc_databases/06_hpc_wannier_export_bundle/exported_wannier_hr/poscars/w90_nscf_mp-1220334_NbV/POSCAR"
+        },
+        {
+          "mat_id": "agm2000110200",
+          "dim": "2D",
+          "canonical_formula": "NiTe2",
+          "source": "stage2_hr",
+          "sample_id": "w90_nscf_mp-2578_NiTe2",
+          "path": "multisc_04c7ecc/public_epc_databases/06_hpc_wannier_export_bundle/exported_wannier_hr/poscars/w90_nscf_mp-2578_NiTe2/POSCAR"
+        },
+        {
+          "mat_id": "agm2000110200",
+          "dim": "2D",
+          "canonical_formula": "NiTe2",
+          "source": "stage2_hr",
+          "sample_id": "w90_nscf_mp-1102324_NiTe2",
+          "path": "multisc_04c7ecc/public_epc_databases/06_hpc_wannier_export_bundle/exported_wannier_hr/poscars/w90_nscf_mp-1102324_NiTe2/POSCAR"
+        },
+        {
+          "mat_id": "agm2000023013",
+          "dim": "2D",
+          "canonical_formula": "HfTe2",
+          "source": "stage2_bands",
+          "sample_id": "mpband_mp-32887_HfTe2",
+          "path": "multisc_04c7ecc/public_epc_databases/05_wannier_band_spectra/npz/val/mp-32887_HfTe2.npz"
+        },
+        {
+          "mat_id": "agm001148698",
+          "dim": "3D",
+          "canonical_formula": "AlPd2Zr",
+          "source": "stage2_bands",
+          "sample_id": "mpband_mp-541047_AlPd2Zr",
+          "path": "multisc_04c7ecc/public_epc_databases/05_wannier_band_spectra/npz/val/mp-541047_ZrAlPd2.npz"
+        },
+        {
+          "mat_id": "agm2000110397",
+          "dim": "2D",
+          "canonical_formula": "PdTe",
+          "source": "stage2_bands",
+          "sample_id": "mpband_mp-564_PdTe",
+          "path": "multisc_04c7ecc/public_epc_databases/05_wannier_band_spectra/npz/val/mp-564_TePd.npz"
+        },
+        {
+          "mat_id": "agm2000110200",
+          "dim": "2D",
+          "canonical_formula": "NiTe2",
+          "source": "stage2_bands",
+          "sample_id": "mpband_mp-1102324_NiTe2",
+          "path": "multisc_04c7ecc/public_epc_databases/05_wannier_band_spectra/npz/val/mp-1102324_NiTe2.npz"
+        },
+        {
+          "mat_id": "agm2000110200",
+          "dim": "2D",
+          "canonical_formula": "NiTe2",
+          "source": "stage2_bands",
+          "sample_id": "mpband_mp-2578_NiTe2",
+          "path": "multisc_04c7ecc/public_epc_databases/05_wannier_band_spectra/npz/val/mp-2578_NiTe2.npz"
+        }
+      ]
+    },
+    "test": {
+      "rows": {
+        "stage1": 2243,
+        "stage2_hr": 139,
+        "stage2_bands": 425
+      },
+      "unique_compositions": 1047,
+      "unique_agm_ids": 1108,
+      "benchmark_id_hits": 4,
+      "id_matches": [
+        {
+          "mat_id": "agm2000110570",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000110570"
+        },
+        {
+          "mat_id": "agm2000113695",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000113695"
+        },
+        {
+          "mat_id": "agm2000122301",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000122301"
+        },
+        {
+          "mat_id": "agm2000126245",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000126245"
+        }
+      ],
+      "benchmark_composition_hits": 11,
+      "unique_composition_hits": 11,
+      "benchmark_hits_by_dim": {
+        "3D": 2,
+        "2D": 9
+      },
+      "benchmark_hits_by_source": {
+        "stage1": 9,
+        "stage2_hr": 4,
+        "stage2_bands": 6
+      },
+      "composition_matches": [
+        {
+          "mat_id": "agm2000110250",
+          "dim": "2D",
+          "canonical_formula": "NSr2",
+          "source": "stage1",
+          "sample_id": "mpchg_mp-1245_NSr2",
+          "path": "multisc_04c7ecc/public_epc_databases/02_mp_vasp_chgcars/samples/mp-1245_Sr2N/CHGCAR.gz"
+        },
+        {
+          "mat_id": "agm2000013648",
+          "dim": "2D",
+          "canonical_formula": "InTe",
+          "source": "stage1",
+          "sample_id": "mpchg_mp-20320_InTe",
+          "path": "multisc_04c7ecc/public_epc_databases/02_mp_vasp_chgcars/samples/mp-20320_InTe/CHGCAR.gz"
+        },
+        {
+          "mat_id": "agm2000013648",
+          "dim": "2D",
+          "canonical_formula": "InTe",
+          "source": "stage1",
+          "sample_id": "mpchg_mp-2597_InTe",
+          "path": "multisc_04c7ecc/public_epc_databases/02_mp_vasp_chgcars/samples/mp-2597_InTe/CHGCAR.gz"
+        },
+        {
+          "mat_id": "agm2000003355",
+          "dim": "2D",
+          "canonical_formula": "NbO2",
+          "source": "stage1",
+          "sample_id": "mpchg_mp-2533_NbO2",
+          "path": "multisc_04c7ecc/public_epc_databases/02_mp_vasp_chgcars/samples/mp-2533_NbO2/CHGCAR.gz"
+        },
+        {
+          "mat_id": "agm2000003355",
+          "dim": "2D",
+          "canonical_formula": "NbO2",
+          "source": "stage1",
+          "sample_id": "mpchg_mp-754698_NbO2",
+          "path": "multisc_04c7ecc/public_epc_databases/02_mp_vasp_chgcars/samples/mp-754698_NbO2/CHGCAR.gz"
+        },
+        {
+          "mat_id": "agm2000003355",
+          "dim": "2D",
+          "canonical_formula": "NbO2",
+          "source": "stage1",
+          "sample_id": "mpchg_mp-755690_NbO2",
+          "path": "multisc_04c7ecc/public_epc_databases/02_mp_vasp_chgcars/samples/mp-755690_NbO2/CHGCAR.gz"
+        },
+        {
+          "mat_id": "agm2000009024",
+          "dim": "2D",
+          "canonical_formula": "S2Ti",
+          "source": "stage1",
+          "sample_id": "mpchg_mp-2156_S2Ti",
+          "path": "multisc_04c7ecc/public_epc_databases/02_mp_vasp_chgcars/samples/mp-2156_TiS2/CHGCAR.gz"
+        },
+        {
+          "mat_id": "agm2000009024",
+          "dim": "2D",
+          "canonical_formula": "S2Ti",
+          "source": "stage1",
+          "sample_id": "mpchg_mp-558110_S2Ti",
+          "path": "multisc_04c7ecc/public_epc_databases/02_mp_vasp_chgcars/samples/mp-558110_TiS2/CHGCAR.gz"
+        },
+        {
+          "mat_id": "agm2000009024",
+          "dim": "2D",
+          "canonical_formula": "S2Ti",
+          "source": "stage1",
+          "sample_id": "mpchg_mp-9027_S2Ti",
+          "path": "multisc_04c7ecc/public_epc_databases/02_mp_vasp_chgcars/samples/mp-9027_TiS2/CHGCAR.gz"
+        },
+        {
+          "mat_id": "agm2000025640",
+          "dim": "2D",
+          "canonical_formula": "TaTe",
+          "source": "stage1",
+          "sample_id": "alex_1d_agm1000006435",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_1d_test.extxyz",
+          "frame": 0
+        },
+        {
+          "mat_id": "agm2000025640",
+          "dim": "2D",
+          "canonical_formula": "TaTe",
+          "source": "stage1",
+          "sample_id": "alex_1d_agm1000017128",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_1d_test.extxyz",
+          "frame": 1
+        },
+        {
+          "mat_id": "agm2000025640",
+          "dim": "2D",
+          "canonical_formula": "TaTe",
+          "source": "stage1",
+          "sample_id": "alex_1d_agm1000016537",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_1d_test.extxyz",
+          "frame": 2
+        },
+        {
+          "mat_id": "agm2000009024",
+          "dim": "2D",
+          "canonical_formula": "S2Ti",
+          "source": "stage1",
+          "sample_id": "alex_1d_agm1000007348",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_1d_test.extxyz",
+          "frame": 4
+        },
+        {
+          "mat_id": "agm2000009024",
+          "dim": "2D",
+          "canonical_formula": "S2Ti",
+          "source": "stage1",
+          "sample_id": "alex_1d_agm1000019738",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_1d_test.extxyz",
+          "frame": 5
+        },
+        {
+          "mat_id": "agm2000025640",
+          "dim": "2D",
+          "canonical_formula": "TaTe",
+          "source": "stage1",
+          "sample_id": "alex_1d_agm1000016638",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_1d_test.extxyz",
+          "frame": 6
+        },
+        {
+          "mat_id": "agm2000025640",
+          "dim": "2D",
+          "canonical_formula": "TaTe",
+          "source": "stage1",
+          "sample_id": "alex_1d_agm1000018865",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_1d_test.extxyz",
+          "frame": 9
+        },
+        {
+          "mat_id": "agm2000025640",
+          "dim": "2D",
+          "canonical_formula": "TaTe",
+          "source": "stage1",
+          "sample_id": "alex_1d_agm1000017793",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_1d_test.extxyz",
+          "frame": 10
+        },
+        {
+          "mat_id": "agm2000009024",
+          "dim": "2D",
+          "canonical_formula": "S2Ti",
+          "source": "stage1",
+          "sample_id": "alex_1d_agm1000009676",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_1d_test.extxyz",
+          "frame": 11
+        },
+        {
+          "mat_id": "agm2000009024",
+          "dim": "2D",
+          "canonical_formula": "S2Ti",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000111806",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_test.extxyz",
+          "frame": 9
+        },
+        {
+          "mat_id": "agm2000110570",
+          "dim": "2D",
+          "canonical_formula": "ISeZr",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000110570",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_test.extxyz",
+          "frame": 15
+        },
+        {
+          "mat_id": "agm2000113695",
+          "dim": "2D",
+          "canonical_formula": "Ta3Te2",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000113695",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_test.extxyz",
+          "frame": 17
+        },
+        {
+          "mat_id": "agm2000122301",
+          "dim": "2D",
+          "canonical_formula": "MoSb",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000122301",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_test.extxyz",
+          "frame": 301
+        },
+        {
+          "mat_id": "agm2000126245",
+          "dim": "2D",
+          "canonical_formula": "As3W",
+          "source": "stage1",
+          "sample_id": "alex_2d_agm2000126245",
+          "path": "multisc_04c7ecc/public_epc_databases/04_alexandria_1d_2d_pbe/extxyz/packed_2d_test.extxyz",
+          "frame": 337
+        },
+        {
+          "mat_id": "agm2000009024",
+          "dim": "2D",
+          "canonical_formula": "S2Ti",
+          "source": "stage2_hr",
+          "sample_id": "w90_nscf_mp-2156_S2Ti",
+          "path": "multisc_04c7ecc/public_epc_databases/06_hpc_wannier_export_bundle/exported_wannier_hr/poscars/w90_nscf_mp-2156_S2Ti/POSCAR"
+        },
+        {
+          "mat_id": "agm2000009024",
+          "dim": "2D",
+          "canonical_formula": "S2Ti",
+          "source": "stage2_hr",
+          "sample_id": "w90_nscf_mp-558110_S2Ti",
+          "path": "multisc_04c7ecc/public_epc_databases/06_hpc_wannier_export_bundle/exported_wannier_hr/poscars/w90_nscf_mp-558110_S2Ti/POSCAR"
+        },
+        {
+          "mat_id": "agm2000009024",
+          "dim": "2D",
+          "canonical_formula": "S2Ti",
+          "source": "stage2_hr",
+          "sample_id": "w90_nscf_mp-9027_S2Ti",
+          "path": "multisc_04c7ecc/public_epc_databases/06_hpc_wannier_export_bundle/exported_wannier_hr/poscars/w90_nscf_mp-9027_S2Ti/POSCAR"
+        },
+        {
+          "mat_id": "agm2000013648",
+          "dim": "2D",
+          "canonical_formula": "InTe",
+          "source": "stage2_hr",
+          "sample_id": "w90_nscf_mp-2597_InTe",
+          "path": "multisc_04c7ecc/public_epc_databases/06_hpc_wannier_export_bundle/exported_wannier_hr/poscars/w90_nscf_mp-2597_InTe/POSCAR"
+        },
+        {
+          "mat_id": "agm2000003355",
+          "dim": "2D",
+          "canonical_formula": "NbO2",
+          "source": "stage2_hr",
+          "sample_id": "w90_nscf_mp-2533_NbO2",
+          "path": "multisc_04c7ecc/public_epc_databases/06_hpc_wannier_export_bundle/exported_wannier_hr/poscars/w90_nscf_mp-2533_NbO2/POSCAR"
+        },
+        {
+          "mat_id": "agm2000003355",
+          "dim": "2D",
+          "canonical_formula": "NbO2",
+          "source": "stage2_hr",
+          "sample_id": "w90_nscf_mp-755690_NbO2",
+          "path": "multisc_04c7ecc/public_epc_databases/06_hpc_wannier_export_bundle/exported_wannier_hr/poscars/w90_nscf_mp-755690_NbO2/POSCAR"
+        },
+        {
+          "mat_id": "agm2000013648",
+          "dim": "2D",
+          "canonical_formula": "InTe",
+          "source": "stage2_hr",
+          "sample_id": "w90_nscf_mp-20320_InTe",
+          "path": "multisc_04c7ecc/public_epc_databases/06_hpc_wannier_export_bundle/exported_wannier_hr/poscars/w90_nscf_mp-20320_InTe/POSCAR"
+        },
+        {
+          "mat_id": "agm2000003355",
+          "dim": "2D",
+          "canonical_formula": "NbO2",
+          "source": "stage2_hr",
+          "sample_id": "w90_nscf_mp-754698_NbO2",
+          "path": "multisc_04c7ecc/public_epc_databases/06_hpc_wannier_export_bundle/exported_wannier_hr/poscars/w90_nscf_mp-754698_NbO2/POSCAR"
+        },
+        {
+          "mat_id": "agm2000110250",
+          "dim": "2D",
+          "canonical_formula": "NSr2",
+          "source": "stage2_hr",
+          "sample_id": "w90_nscf_mp-1245_NSr2",
+          "path": "multisc_04c7ecc/public_epc_databases/06_hpc_wannier_export_bundle/exported_wannier_hr/poscars/w90_nscf_mp-1245_NSr2/POSCAR"
+        },
+        {
+          "mat_id": "agm2000009024",
+          "dim": "2D",
+          "canonical_formula": "S2Ti",
+          "source": "stage2_hr",
+          "sample_id": "w90_ph_mp-2156_S2Ti_ref",
+          "path": "multisc_04c7ecc/public_epc_databases/06_hpc_wannier_export_bundle/exported_wannier_hr/poscars/w90_ph_mp-2156_S2Ti_ref/POSCAR"
+        },
+        {
+          "mat_id": "agm2000009024",
+          "dim": "2D",
+          "canonical_formula": "S2Ti",
+          "source": "stage2_hr",
+          "sample_id": "w90_ph_mp-2156_S2Ti_opt01_m",
+          "path": "multisc_04c7ecc/public_epc_databases/06_hpc_wannier_export_bundle/exported_wannier_hr/poscars/w90_ph_mp-2156_S2Ti_opt01_m/POSCAR"
+        },
+        {
+          "mat_id": "agm2000009024",
+          "dim": "2D",
+          "canonical_formula": "S2Ti",
+          "source": "stage2_hr",
+          "sample_id": "w90_ph_mp-2156_S2Ti_opt01_p",
+          "path": "multisc_04c7ecc/public_epc_databases/06_hpc_wannier_export_bundle/exported_wannier_hr/poscars/w90_ph_mp-2156_S2Ti_opt01_p/POSCAR"
+        },
+        {
+          "mat_id": "agm2000009024",
+          "dim": "2D",
+          "canonical_formula": "S2Ti",
+          "source": "stage2_hr",
+          "sample_id": "w90_ph_mp-2156_S2Ti_opt02_m",
+          "path": "multisc_04c7ecc/public_epc_databases/06_hpc_wannier_export_bundle/exported_wannier_hr/poscars/w90_ph_mp-2156_S2Ti_opt02_m/POSCAR"
+        },
+        {
+          "mat_id": "agm2000009024",
+          "dim": "2D",
+          "canonical_formula": "S2Ti",
+          "source": "stage2_hr",
+          "sample_id": "w90_ph_mp-2156_S2Ti_opt02_p",
+          "path": "multisc_04c7ecc/public_epc_databases/06_hpc_wannier_export_bundle/exported_wannier_hr/poscars/w90_ph_mp-2156_S2Ti_opt02_p/POSCAR"
+        },
+        {
+          "mat_id": "agm2000009024",
+          "dim": "2D",
+          "canonical_formula": "S2Ti",
+          "source": "stage2_hr",
+          "sample_id": "w90_ph_mp-2156_S2Ti_opt03_m",
+          "path": "multisc_04c7ecc/public_epc_databases/06_hpc_wannier_export_bundle/exported_wannier_hr/poscars/w90_ph_mp-2156_S2Ti_opt03_m/POSCAR"
+        },
+        {
+          "mat_id": "agm2000009024",
+          "dim": "2D",
+          "canonical_formula": "S2Ti",
+          "source": "stage2_hr",
+          "sample_id": "w90_ph_mp-2156_S2Ti_opt03_p",
+          "path": "multisc_04c7ecc/public_epc_databases/06_hpc_wannier_export_bundle/exported_wannier_hr/poscars/w90_ph_mp-2156_S2Ti_opt03_p/POSCAR"
+        },
+        {
+          "mat_id": "agm2000009024",
+          "dim": "2D",
+          "canonical_formula": "S2Ti",
+          "source": "stage2_hr",
+          "sample_id": "w90_ph_mp-2156_S2Ti_opt04_m",
+          "path": "multisc_04c7ecc/public_epc_databases/06_hpc_wannier_export_bundle/exported_wannier_hr/poscars/w90_ph_mp-2156_S2Ti_opt04_m/POSCAR"
+        },
+        {
+          "mat_id": "agm2000009024",
+          "dim": "2D",
+          "canonical_formula": "S2Ti",
+          "source": "stage2_hr",
+          "sample_id": "w90_ph_mp-2156_S2Ti_opt04_p",
+          "path": "multisc_04c7ecc/public_epc_databases/06_hpc_wannier_export_bundle/exported_wannier_hr/poscars/w90_ph_mp-2156_S2Ti_opt04_p/POSCAR"
+        },
+        {
+          "mat_id": "agm2000009024",
+          "dim": "2D",
+          "canonical_formula": "S2Ti",
+          "source": "stage2_hr",
+          "sample_id": "w90_ph_mp-2156_S2Ti_strain_xx_m",
+          "path": "multisc_04c7ecc/public_epc_databases/06_hpc_wannier_export_bundle/exported_wannier_hr/poscars/w90_ph_mp-2156_S2Ti_strain_xx_m/POSCAR"
+        },
+        {
+          "mat_id": "agm2000009024",
+          "dim": "2D",
+          "canonical_formula": "S2Ti",
+          "source": "stage2_hr",
+          "sample_id": "w90_ph_mp-2156_S2Ti_strain_xx_p",
+          "path": "multisc_04c7ecc/public_epc_databases/06_hpc_wannier_export_bundle/exported_wannier_hr/poscars/w90_ph_mp-2156_S2Ti_strain_xx_p/POSCAR"
+        },
+        {
+          "mat_id": "agm2000009024",
+          "dim": "2D",
+          "canonical_formula": "S2Ti",
+          "source": "stage2_hr",
+          "sample_id": "w90_ph_mp-2156_S2Ti_strain_zz_p",
+          "path": "multisc_04c7ecc/public_epc_databases/06_hpc_wannier_export_bundle/exported_wannier_hr/poscars/w90_ph_mp-2156_S2Ti_strain_zz_p/POSCAR"
+        },
+        {
+          "mat_id": "agm2000110250",
+          "dim": "2D",
+          "canonical_formula": "NSr2",
+          "source": "stage2_bands",
+          "sample_id": "mpband_mp-1245_NSr2",
+          "path": "multisc_04c7ecc/public_epc_databases/05_wannier_band_spectra/npz/test/mp-1245_Sr2N.npz"
+        },
+        {
+          "mat_id": "agm002354513",
+          "dim": "3D",
+          "canonical_formula": "GaSc",
+          "source": "stage2_bands",
+          "sample_id": "mpband_mp-11411_GaSc",
+          "path": "multisc_04c7ecc/public_epc_databases/05_wannier_band_spectra/npz/test/mp-11411_ScGa.npz"
+        },
+        {
+          "mat_id": "agm001828801",
+          "dim": "3D",
+          "canonical_formula": "VW3",
+          "source": "stage2_bands",
+          "sample_id": "mpband_mp-1187702_VW3",
+          "path": "multisc_04c7ecc/public_epc_databases/05_wannier_band_spectra/npz/test/mp-1187702_VW3.npz"
+        },
+        {
+          "mat_id": "agm2000009024",
+          "dim": "2D",
+          "canonical_formula": "S2Ti",
+          "source": "stage2_bands",
+          "sample_id": "mpband_mp-1077263_S2Ti",
+          "path": "multisc_04c7ecc/public_epc_databases/05_wannier_band_spectra/npz/test/mp-1077263_TiS2.npz"
+        },
+        {
+          "mat_id": "agm2000013648",
+          "dim": "2D",
+          "canonical_formula": "InTe",
+          "source": "stage2_bands",
+          "sample_id": "mpband_mp-20320_InTe",
+          "path": "multisc_04c7ecc/public_epc_databases/05_wannier_band_spectra/npz/test/mp-20320_InTe.npz"
+        },
+        {
+          "mat_id": "agm2000009024",
+          "dim": "2D",
+          "canonical_formula": "S2Ti",
+          "source": "stage2_bands",
+          "sample_id": "mpband_mp-2156_S2Ti",
+          "path": "multisc_04c7ecc/public_epc_databases/05_wannier_band_spectra/npz/test/mp-2156_TiS2.npz"
+        },
+        {
+          "mat_id": "agm2000003355",
+          "dim": "2D",
+          "canonical_formula": "NbO2",
+          "source": "stage2_bands",
+          "sample_id": "mpband_mp-2533_NbO2",
+          "path": "multisc_04c7ecc/public_epc_databases/05_wannier_band_spectra/npz/test/mp-2533_NbO2.npz"
+        },
+        {
+          "mat_id": "agm2000013648",
+          "dim": "2D",
+          "canonical_formula": "InTe",
+          "source": "stage2_bands",
+          "sample_id": "mpband_mp-2597_InTe",
+          "path": "multisc_04c7ecc/public_epc_databases/05_wannier_band_spectra/npz/test/mp-2597_InTe.npz"
+        },
+        {
+          "mat_id": "agm2000009024",
+          "dim": "2D",
+          "canonical_formula": "S2Ti",
+          "source": "stage2_bands",
+          "sample_id": "mpband_mp-558110_S2Ti",
+          "path": "multisc_04c7ecc/public_epc_databases/05_wannier_band_spectra/npz/test/mp-558110_TiS2.npz"
+        },
+        {
+          "mat_id": "agm2000003355",
+          "dim": "2D",
+          "canonical_formula": "NbO2",
+          "source": "stage2_bands",
+          "sample_id": "mpband_mp-755690_NbO2",
+          "path": "multisc_04c7ecc/public_epc_databases/05_wannier_band_spectra/npz/test/mp-755690_NbO2.npz"
+        },
+        {
+          "mat_id": "agm2000009024",
+          "dim": "2D",
+          "canonical_formula": "S2Ti",
+          "source": "stage2_bands",
+          "sample_id": "mpband_mp-9027_S2Ti",
+          "path": "multisc_04c7ecc/public_epc_databases/05_wannier_band_spectra/npz/test/mp-9027_TiS2.npz"
+        }
+      ]
+    }
+  }
+}

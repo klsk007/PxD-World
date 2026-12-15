@@ -9,7 +9,7 @@ import torch
 if hasattr(torch.serialization, "add_safe_globals"):
     torch.serialization.add_safe_globals([slice])
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 from .epc_functional import EPCFunctionalHead, FermiDOSHead
 from .flow_epc import NativeMultipoleDecoder, ScreenedFlowBridge

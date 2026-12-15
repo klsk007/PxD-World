@@ -534,8 +534,8 @@ def test_p0_scf_checkpoint_guard_and_cli_dispatch(tmp_path):
     )
     assert payload["scf_converged"] is True
     assert payload["scf_iters"] > 0
-    assert np.isclose(payload["energy_eV"], float(direct["energy"]), atol=1e-10)
-    assert np.isclose(payload["energy_scf_relax_eV"], float(direct["energy_scf_relax"]), atol=1e-10)
+    assert np.isclose(payload["energy_eV"], float(direct["energy"].detach()), atol=1e-10)
+    assert np.isclose(payload["energy_scf_relax_eV"], float(direct["energy_scf_relax"].detach()), atol=1e-10)
 
 
 def test_p1_cell_only_stress_second_derivative():
@@ -611,3 +611,20 @@ def test_p1_trainer_rejects_validation_sample_step():
     trainer = AsymmetricEPCTrainer(model, [train_sample, val_sample], EPCTrainConfig(epochs=1), dtype=torch.float64)
     with pytest.raises(ValueError, match="split='val'"):
         trainer.step_sample("val_0")
+
+
+def test_p1_default_require_convergence_and_warm_start_guard(tmp_path):
+    """P1-4 & P1-6: require_convergence defaults to True; plain EPC ckpt needs allow_warm_start=True."""
+    assert VariationalSCFConfig().require_convergence is True
+
+    epc = PxDEPCModel(PxDEPCConfig(width=12, cutoff=2.5, flow_steps=1, flow_channels=6, flow_solver="euler"))
+    epc_ckpt = tmp_path / "plain_epc.pt"
+    epc.save_checkpoint(epc_ckpt)
+
+    with pytest.raises(ValueError, match="allow_warm_start=True"):
+        PxDSCFModel.from_checkpoint(epc_ckpt)
+
+    warm = PxDSCFModel.from_checkpoint(epc_ckpt, allow_warm_start=True)
+    assert isinstance(warm, PxDSCFModel)
+    with pytest.raises(ValueError, match="allow_epc_only=True"):
+        warm.load_epc_checkpoint(epc_ckpt)

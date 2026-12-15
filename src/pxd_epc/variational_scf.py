@@ -33,7 +33,7 @@ class VariationalSCFConfig:
     pcg_tol: float | None = None  # relative residual
     max_pcg_iters: int = 80
     hidden_dim: int = 48
-    require_convergence: bool = False
+    require_convergence: bool = True
 
     def __post_init__(self):
         for name in ("eta_min", "scf_tol", "pcg_tol"):
@@ -831,16 +831,27 @@ class PxDSCFModel(nn.Module):
         return VariationalSCFConfig(**state["scf_config"]), state["scf_layer"]
 
     @classmethod
-    def from_checkpoint(cls, ckpt_path, *, scf_config=None, **kwargs):
+    def from_checkpoint(cls, ckpt_path, *, scf_config=None, allow_warm_start: bool = False, **kwargs):
         saved, weights = cls._read_scf(ckpt_path, kwargs.get("dtype"))
+        if saved is None and not allow_warm_start:
+            raise ValueError(
+                f"Checkpoint {ckpt_path} does not contain variational SCF state (PxD-SCF-v1). "
+                "Load it with PxDEPCModel.from_checkpoint(), or pass allow_warm_start=True "
+                "to initialize a fresh variational SCF layer on top of it."
+            )
         base = PxDEPCModel.from_checkpoint(ckpt_path, _allow_scf_payload=True, **kwargs)
         model = cls(base, scf_config or saved)
         if saved is not None:
             model.scf_layer.load_state_dict(weights, strict=True)
         return model
 
-    def load_epc_checkpoint(self, path, **kwargs):
+    def load_epc_checkpoint(self, path, *, allow_epc_only: bool = False, **kwargs):
         saved, weights = self._read_scf(path, None)
+        if saved is None and not allow_epc_only:
+            raise ValueError(
+                f"Checkpoint {path} does not contain variational SCF state (PxD-SCF-v1). "
+                "Pass allow_epc_only=True to reload only the base EPC weights while keeping the current SCF layer."
+            )
         if saved is not None and saved.hidden_dim != self.scf_layer.config.hidden_dim:
             raise ValueError("SCF hidden_dim differs from checkpoint. Use from_checkpoint().")
         self.base.load_epc_checkpoint(path, **kwargs)

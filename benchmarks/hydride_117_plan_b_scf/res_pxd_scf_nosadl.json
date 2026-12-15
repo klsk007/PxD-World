@@ -1,11 +1,11 @@
 {
   "arguments": {
-    "manifest": "/path/to/hpc_home/running/PxD_EPC/hydride_vasp_v1/manifest.json",
-    "out_dir": "/path/to/hpc_home/running/PxD_EPC/runs/plan_b_scf_20261214/pxd_scf_nosadl",
+    "manifest": "<DATA_ROOT>/hydride_vasp_v1/manifest.json",
+    "out_dir": "<RUN_ROOT>/plan_b_scf_20261214/pxd_scf_nosadl",
     "arm_name": "pxd_scf_nosadl",
-    "eqv3": "/path/to/hpc_home/running/eqv3_nep_v1/omat24_gradient.pt",
-    "pxd_weights": "/path/to/hpc_home/running/Gemini_xbridge/runs/flow_gemini_dft1616_k2_heun/best.pt",
-    "eden_yaml": "/path/to/hpc_home/running/PxD_EPC/repo_plan_b_scf_20261214/eden-readout.yaml",
+    "eqv3": "<WEIGHTS_ROOT>/omat24_gradient.pt",
+    "pxd_weights": "<WEIGHTS_ROOT>/flow_gemini_dft1616_k2_heun/best.pt",
+    "eden_yaml": "eden-readout.yaml",
     "eqv3_mode": "top_blocks",
     "unfreeze_top_k": 1,
     "flow_steps": 2,

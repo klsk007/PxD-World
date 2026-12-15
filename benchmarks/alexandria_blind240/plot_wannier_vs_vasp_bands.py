@@ -7,6 +7,7 @@ for H3S (175 GPa) and MgB2.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 import numpy as np
 import matplotlib
@@ -28,8 +29,8 @@ def build_kdist(k_frac: np.ndarray, cell: np.ndarray, tick_idx: list[int], raw_l
 
 
 def main():
-    bench_dir = Path(r"G:\antigravity\PxD Bridge\hpc-cluster_bench_20261214")
-    art_dir = Path(r"C:\Users\DELL\.gemini\antigravity\brain\cd2f89af-5b6e-40c4-b812-47eb8391f1af")
+    bench_dir = Path(os.environ.get("PXD_BENCH_DIR", "bench_output"))
+    art_dir = Path(os.environ.get("PXD_FIG_DIR", "figures"))
 
     data = np.load(bench_dir / "wannier_vs_vasp_bands_data.npz")
     rep = json.loads((bench_dir / "wannier_vs_vasp_bands_report.json").read_text(encoding="utf-8"))

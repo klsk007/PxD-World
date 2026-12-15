@@ -2419,11 +2419,11 @@ def prepare_hpc_wannier_export_bundle(
     runner_sh = """#!/usr/bin/env bash
 set -euo pipefail
 # Supercomputer Batch Runner for Zero-Iteration (`num_iter = 0`) Equivariant Wannier90 Exports
-# Compatible with hpc-cluster (`/path/to/hpc_home/running/PxD_EPC/{vasp_std_w90,wannier90.x}`) & Slurm clusters.
+# Compatible with Slurm / LSF / PBS clusters with VASP+Wannier90 binaries on PATH or via env vars.
 
-POTCAR_ROOT="${POTCAR_ROOT:-/path/to/hpc_home/bin/potcar/PBE}"
-VASP_W90_BIN="${VASP_W90_BIN:-/path/to/hpc_home/running/PxD_EPC/vasp_std_w90}"
-W90_BIN="${W90_BIN:-/path/to/hpc_home/running/PxD_EPC/wannier90.x}"
+POTCAR_ROOT="${POTCAR_ROOT:-potcar/PBE}"
+VASP_W90_BIN="${VASP_W90_BIN:-vasp_std_w90}"
+W90_BIN="${W90_BIN:-wannier90.x}"
 NP_RANKS="${NP_RANKS:-16}"
 
 run_one_job() {
@@ -2502,12 +2502,12 @@ def main(argv: list[str] | None = None):
     )
     ap.add_argument(
         "--db-root",
-        default=r"G:\antigravity\PxD Bridge\public_epc_databases",
-        help="Target directory on external drive G:",
+        default=os.environ.get("PXD_PUBLIC_DB_ROOT", "public_epc_databases"),
+        help="Target directory for public EPC databases",
     )
     ap.add_argument(
         "--pp-json",
-        default=r"g:\antigravity\PxD Bridge\eden_aug_assets\pp.json",
+        default=os.environ.get("PXD_PP_JSON", "pp.json"),
         help="Path to Materials Project PAW PBE pseudopotential mapping pp.json",
     )
     ap.add_argument(

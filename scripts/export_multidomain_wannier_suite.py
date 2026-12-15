@@ -721,8 +721,8 @@ def main(argv: list[str] | None = None):
     ap.add_argument("--bundle-dir", type=Path, help="Stage 5 directory containing hpc_wannier_jobs_index.json")
     ap.add_argument("--out-dir", type=Path)
     ap.add_argument("--basis-spec", default="unified", help="unified or a WannierBasisSpec JSON file")
-    ap.add_argument("--potcar-root", type=Path, default=os.getenv("POTCAR_ROOT", "/path/to/hpc_home/bin/potcar/PBE"))
-    bin_dir = "/path/to/hpc_home/running/PxD_EPC"
+    ap.add_argument("--potcar-root", type=Path, default=os.getenv("POTCAR_ROOT", "potcar/PBE"))
+    bin_dir = os.getenv("PXD_VASP_BIN_DIR", ".")
     ap.add_argument("--vasp-bin", default=os.getenv("VASP_W90_BIN", f"{bin_dir}/vasp_std_w90"))
     ap.add_argument("--w90-bin", default=os.getenv("W90_BIN", f"{bin_dir}/wannier90.x"))
     ap.add_argument("--np", type=int, default=16)

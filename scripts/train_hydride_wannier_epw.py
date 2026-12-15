@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import asdict, dataclass
+import os
 import hashlib
 import json
 import math
@@ -1114,13 +1115,13 @@ def main(argv=None):
         action="store_true",
         help="Drop Tier-1 band-only entries whose geometry collides across splits with Tier-2 HR entries",
     )
-    ap.add_argument("--epc-ckpt", default="/path/to/hpc_home/running/PxD_EPC/runs/ablation_v1/PxD-ERC-Hyd81.pt")
-    ap.add_argument("--eqv3", default="/path/to/hpc_home/running/eqv3_nep_v1/omat24_gradient.pt")
+    ap.add_argument("--epc-ckpt", default=os.environ.get("PXD_EPC_CKPT", "checkpoints/PxD-ERC-Hyd81.pt"))
+    ap.add_argument("--eqv3", default=os.environ.get("EQV3_CKPT", "omat24_gradient.pt"))
     ap.add_argument(
         "--eden-yaml",
-        default="/path/to/hpc_home/running/PxD_EPC/repo/eden-readout.yaml",
+        default=os.environ.get("EDEN_YAML", "eden-readout.yaml"),
     )
-    ap.add_argument("--out-dir", default="/path/to/hpc_home/running/PxD_EPC/runs/wannier_epw_v1")
+    ap.add_argument("--out-dir", default=os.environ.get("PXD_WANNIER_RUN_DIR", "runs/wannier_epw_v1"))
     ap.add_argument("--tb-cutoff", type=float)
     ap.add_argument("--n-rbf", type=int)
     ap.add_argument("--edge-hidden", type=int)
@@ -1161,7 +1162,7 @@ def main(argv=None):
     if multidomain and not (args.hr_manifest or args.band_manifest or args.wannier_root):
         ap.error("Supply at least one manifest or a --wannier-root.")
     if not multidomain and args.wannier_root is None:
-        args.wannier_root = Path("/path/to/hpc_home/running/PxD_EPC/hydride_wannier_v1")
+        args.wannier_root = Path(os.environ.get("PXD_WANNIER_OUT_ROOT", "hydride_wannier_v1"))
     if args.ckpt_name is None:
         args.ckpt_name = "PxD-ERC-Wannier-MultiDomain.pt" if multidomain else "PxD-ERC-Wannier-Hyd81.pt"
     if not args.ckpt_name or Path(args.ckpt_name).name != args.ckpt_name or args.ckpt_name == "..":

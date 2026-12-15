@@ -27,6 +27,7 @@ import argparse
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import numpy as np
 from ase import Atoms
@@ -261,7 +262,7 @@ def main():
     ap.add_argument("--out-dir", required=True, help="Output VASP suite root directory")
     ap.add_argument(
         "--potcar-dir",
-        default="/path/to/hpc_home/bin/potcar/PBE",
+        default=os.environ.get("POTCAR_ROOT", "potcar/PBE"),
         help="Directory containing VASP PAW PBE POTCARs",
     )
     ap.add_argument("--seed", type=int, default=20261211)

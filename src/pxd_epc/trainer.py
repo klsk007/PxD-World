@@ -390,7 +390,18 @@ def load_samples_from_manifest(
             else:
                 single_only_keys = [
                     k
-                    for k in ("chgcar", "deform_npz", "doscar", "dos_ef", "structure", "energy", "forces", "stress")
+                    for k in (
+                        "chgcar",
+                        "deform_npz",
+                        "doscar",
+                        "dos_ef",
+                        "structure",
+                        "energy",
+                        "forces",
+                        "stress",
+                        "d3_energy_eV",
+                        "d3_forces_eV_A",
+                    )
                     if item.get(k) is not None
                 ]
                 if single_only_keys:

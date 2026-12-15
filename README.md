@@ -140,10 +140,10 @@ Built a **63-structure megabar zero-iteration (`num_iter = 0`) Löwdin Wannier90
 ### 1. Run Physics, Equivariance & Audit Regression Test Suites
 
 ```bash
-pip install -e ".[dev]"
+pip install -e ".[dev,dielectric]"
 pytest tests -q
-# Or run individual suites directly:
-python tests/test_pxd_epc_physics.py
+# Or run individual physics suites directly:
+pytest -q tests/test_variational_scf_physics.py tests/test_sadl_physics.py tests/test_pxd_epc_physics.py
 python tests/test_codex_review_fixes.py
 python tests/test_wannier_epw.py
 ```
@@ -160,16 +160,19 @@ The regression suites cover the following checks.
 Prepare a JSON manifest mixing `OUTCAR` trajectories and paired equilibrium/phonon-displaced `CHGCAR` runs (see [`examples/hydride_manifest_template.json`](examples/hydride_manifest_template.json)):
 
 ```bash
-pxd-epc-train \
+# Train a true variational SCF + SADL model (PxD-SCF-v1):
+pxd-world-train \
   --manifest examples/hydride_manifest_template.json \
   --eqv3 omat24_gradient.pt \
   --pxd-weights pxd-bridge-eqv3-edengnn-dft1616.pt \
-  --eden-yaml ../PxD-Bridge/src/pxd_bridge/data/eden-readout.yaml \
+  --eden-yaml eden-readout.yaml \
+  --variational-scf \
+  --sadl-weight 0.002 \
   --eqv3-mode top_blocks \
   --flow-steps 2 \
-  --epochs 40 \
+  --epochs 8 \
   --device cuda \
-  -o runs/hydride_epc/best.pt
+  -o runs/pxd_world_scf/best.pt
 ```
 
 ### 3. Simultaneous Force, Stress (GPa), EPC Force Decomposition & `CHGCAR` Prediction
@@ -191,26 +194,26 @@ pxd-epc-predict POSCAR \
 
 ### 4. Use with ASE / Phonopy / SSCHA in Python
 
-Note: checkpoints trained with `backbone_type='eqv3'` and `decoder_type='edengnn'` (such as `checkpoints/PxD-ERC-Hyd81.pt`) require `fairchem-core` + `omat24_gradient.pt` and `edengnn` + `eden-readout.yaml`; use `PxDEPCModel.from_checkpoint(...)` so the saved architecture configuration is matched automatically:
+Note: production checkpoints trained with `backbone_type='eqv3'` and `decoder_type='edengnn'` (such as `checkpoints/PxD-SCF-Hyd81-SADL.pt` and `checkpoints/PxD-EPC-Hyd81-SADL.pt`) require external `fairchem-core` + `omat24_gradient.pt` and `edengnn` + `eden-readout.yaml`. Use `PxDWorldModel.from_checkpoint(...)` for `PxD-SCF-v1` checkpoints (or `PxDEPCModel.from_checkpoint(...)` for unrolled EPC checkpoints):
 
 ```python
 from ase.io import read
-from pxd_epc import PxDEPCCalculator, PxDEPCModel
+from pxd_world import PxDWorldCalculator, PxDWorldModel
 
 atoms = read("POSCAR")
-model = PxDEPCModel.from_checkpoint(
-    "checkpoints/PxD-ERC-Hyd81.pt",
+model = PxDWorldModel.from_checkpoint(
+    "checkpoints/PxD-SCF-Hyd81-SADL.pt",
     eqv3_checkpoint="omat24_gradient.pt",
     eden_yaml_path="eden-readout.yaml",
     device="cuda",
 )
 
-atoms.calc = PxDEPCCalculator(model, decompose_forces=True)
-energy = atoms.get_potential_energy()     # eV
-forces = atoms.get_forces()               # (N, 3) eV/A
-stress = atoms.get_stress()               # (6,) Voigt eV/A^3
-f_coeff_fb = atoms.calc.results["forces_coeff_feedback"]      # exact -sum_J (dE/dc_J)(dc_J/dR_I)
-f_elec_joint = atoms.calc.results["forces_electronic_joint"]  # total joint electronic force response
+atoms.calc = PxDWorldCalculator(model, decompose_forces=True)
+energy = atoms.get_potential_energy()              # eV (includes variational E_scf_relax)
+forces = atoms.get_forces()                        # (N, 3) eV/A (exact Hellmann-Feynman)
+stress = atoms.get_stress()                        # (6,) Voigt eV/A^3
+e_scf = atoms.calc.results["energy_scf_relax"]     # variational relaxation energy (<= 0)
+f_scf = atoms.calc.results["forces_scf_relax"]     # SCF relaxation force contribution
 deform_rho = atoms.calc.get_deformation_density((64, 64, 64))
 ```
 
@@ -233,7 +236,7 @@ pxd-epw POSCAR_CaH6_185GPa \
 
 - The model indexes orbitals in input atom order. For raw VASP matrices pass the actual `begin projections` lines as `projections=["S: s;p;d", "H: s"]` to `canonicalize_vasp_hr_to_poscar`. The supported format has one full-shell line per species. The converter permutes both orbital axes, unwraps projection centers, and folds the original degeneracies into the matrix elements. Interleaved species require explicit projections. Without them, contiguous POSCAR blocks are assumed to follow projection order.
 - `pxd-epc-predict --hr-out` and `pxd-epw` accept `--kmesh`, `--fermi-scheme`, `--fermi-smearing`, and either `--valence` or `--nelect`. Their default meshes are 12³ and 14³, respectively. Supply active-electron counts after excluding filled bands. The legacy Hyd81 shell set assumes Ca = 2 and La = 9. For other semi-core choices provide the counts explicitly. Ambiguous valence yields a warning and a null Fermi estimate for HR-only prediction. EPW requires a resolved filling or an explicit `--fermi` on the same energy scale as H.
-- For $x=(E-E_F)/\mathrm{SIGMA}$, the Gaussian delta is $e^{-x^2}/(\sqrt{\pi}\,\mathrm{SIGMA})$. The solver uses this width convention for Gaussian and first-order Methfessel–Paxton (MP1) occupations, and $k_BT$ for Fermi–Dirac. MP1 uses $f=\mathrm{erfc}(x)/2-xe^{-x^2}/(2\sqrt{\pi})$. A nonpositive slope or unstable root triggers a Gaussian fallback recorded in `fermi_solution`. See [VASP smearing guidance](https://vasp.at/wiki/Smearing_technique) and the [occupation polynomial](https://github.com/QEF/q-e/blob/develop/Modules/wgauss.f90). The filling width defaults to 0.20 eV. The separate, positive Gaussian Fermi-surface kernel uses `--smearing` (default 0.25 eV). For the same Gaussian width its spin-summed DOS matches the filling derivative. To reproduce the old Gaussian standard deviation, multiply that width by $\sqrt{2}$.
+- For $x=(E-E_F)/\mathrm{SIGMA}$, the Gaussian delta is $e^{-x^2}/(\sqrt{\pi}\,\mathrm{SIGMA})$. The solver uses this width convention for Gaussian and first-order Methfessel–Paxton (MP1) occupations, and $k_BT$ for Fermi–Dirac. MP1 uses $f=\mathrm{erfc}(x)/2-xe^{-x^2}/(2\sqrt{\pi})$. A nonpositive slope or unstable root triggers a Gaussian fallback recorded in `fermi_solution`. See [VASP smearing guidance](https://vasp.at/wiki/Smearing_technique) and the [occupation polynomial](https://github.com/QEF/q-e/blob/develop/Modules/wgauss.f90). The filling width defaults to 0.20 eV. The separate, positive Gaussian Fermi-surface kernel uses `--smearing` (default 0.20 eV in `pxd-epw` / `pxd-world-epw`). For the same Gaussian width its spin-summed DOS matches the filling derivative. To reproduce the old Gaussian standard deviation, multiply that width by $\sqrt{2}$.
 - `--nelect` always refers to the input cell. EPW scales the count with `--supercell` and exports H, DOS per cell and the k mesh for the repeated cell. Reuse the object returned by `return_dynamical_cache=True` only with unchanged geometry, masses, model and displacement. A bare legacy three-array tuple has no cell metadata and is accepted only for a single input cell with matching array shapes.
 - At band crossings, `velocity_direction` selects a Cartesian direction for first-order degenerate perturbation theory. The default is the first lattice vector. Transverse components are expectations when projected velocities do not commute. Transport uses the full block traces and squared velocity commutators, so unitary rotations inside a degenerate subspace leave it invariant. Eigenvector gradients at exact crossings are undefined.
 - The harmonic calculation uses a symmetric two-sided acoustic projection and the ASE masses. It reports imaginary and excluded soft modes. Each broadened spectrum satisfies $2\int \alpha^2F(\omega)\,d\omega/\omega=\sum_\nu\lambda_\nu$, including its transport analogue. Compare [EPW spectral definitions](https://epwdoc.gitlab.io/source/doc/Electron-phononCoupling.html) and [Allen–Dynes strong-coupling factors](https://doi.org/10.1103/PhysRevB.12.905). Check convergence in supercell size, k mesh, smearing and soft-mode cutoff before interpreting a material prediction.
@@ -278,8 +281,10 @@ Use `pxd-epw --kmesh auto` for tubes, monolayers and bulk cells. A nonperiodic a
 
 | Checkpoint | Training Set (`Hyd81`) | Size | SHA-256 |
 | :--- | :--- | :---: | :--- |
-| **[`checkpoints/PxD-ERC-Wannier-Hyd81.pt`](checkpoints/PxD-ERC-Wannier-Hyd81.pt)** ([Release `v0.2.0`](https://github.com/klsk007/PxD-EPC/releases/tag/v0.2.0)) | **Unified `PxD-EPC` + $O(3)$-Equivariant Wannier-EPW Head** (`Hyd81` + 63 zero-iteration `H/S/Ca/La` `s,p,d,f` Wannier90 Hamiltonians & `EIGENVAL` spectra) | `29.48 MiB` | `7b127f7f31fdfedc9135aac1da7cceefb8876396b417be5f7c6c697e62012524` |
-| **[`checkpoints/PxD-ERC-Hyd81.pt`](checkpoints/PxD-ERC-Hyd81.pt)** ([Release `v0.1.0`](https://github.com/klsk007/PxD-EPC/releases/tag/v0.1.0)) | **81 megabar VASP hard-PAW structures** (`H3S`, `CaH6`, `LaH10`, 140–225 GPa nominal; 45 paired `CHGCAR+DOSCAR+OUTCAR` + 36 element-scaled Gaussian random force/stress frames) | `28.84 MiB` | `7494d6157fbb6a30b3112aa79ee26e4c3f1214ac931a314765d9b94ef900932d` |
+| **[`checkpoints/PxD-SCF-Hyd81-SADL.pt`](checkpoints/PxD-SCF-Hyd81-SADL.pt)** (`v0.3.0`) | **True Variational SCF (`PxD-SCF-v1`) + `PxD-SADL`** (`Hyd81` megabar VASP hard-PAW suite; `pol_erank = 4.038`) | `29.10 MiB` | `a98074e952805be27508881b45f423751ecfef27e103699831dfddf9e0eb42f2` |
+| **[`checkpoints/PxD-EPC-Hyd81-SADL.pt`](checkpoints/PxD-EPC-Hyd81-SADL.pt)** (`v0.3.0`) | **Unrolled Closed-Loop `PxD-EPC` + `PxD-SADL`** (`Hyd81` megabar VASP hard-PAW suite; `pol_erank = 3.360`) | `28.89 MiB` | `1bdd07725c69ebf3f26a774fa75fb1814a70040c27a30da9965b6fa50fb696dd` |
+| **[`checkpoints/PxD-ERC-Wannier-Hyd81.pt`](checkpoints/PxD-ERC-Wannier-Hyd81.pt)** (`v0.2.0`) | **Unified `PxD-EPC` + $O(3)$-Equivariant Wannier-EPW Head** (`Hyd81` + 63 zero-iteration `H/S/Ca/La` `s,p,d,f` Wannier90 Hamiltonians & `EIGENVAL` spectra) | `29.48 MiB` | `7b127f7f31fdfedc9135aac1da7cceefb8876396b417be5f7c6c697e62012524` |
+| **[`checkpoints/PxD-ERC-Hyd81.pt`](checkpoints/PxD-ERC-Hyd81.pt)** (`v0.1.0`) | **81 megabar VASP hard-PAW structures** (`H3S`, `CaH6`, `LaH10`, 140–225 GPa nominal; 45 paired `CHGCAR+DOSCAR+OUTCAR` + 36 element-scaled Gaussian random force/stress frames) | `28.84 MiB` | `7494d6157fbb6a30b3112aa79ee26e4c3f1214ac931a314765d9b94ef900932d` |
 | Upstream base EqV3 encoder (`omat24_gradient.pt`) | OMat24 (>100M energies/forces/stresses) | `115.7 MiB` | `1c4b9139c1a14094ed724c3addd584ce07afaf0032e1ec77490d2c60ed8b8a2b` |
 
 ---

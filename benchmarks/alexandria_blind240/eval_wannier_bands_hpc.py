@@ -7,6 +7,7 @@ energy windows (full active [-14.0, +2.25] eV, EPC [-4.0, +2.25] eV, FS [-1.5, +
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -15,7 +16,7 @@ import torch
 from ase import Atoms
 from ase.io import read as ase_read
 
-REPO = Path("/path/to/hpc_home/running/PxD_EPC/repo_04c7ecc")
+REPO = Path(os.environ.get("PXD_REPO", Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(REPO / "src"))
 
 from pxd_epc import PxDEPCModel
@@ -29,9 +30,9 @@ from pxd_epc.wannier_epw import (
     solve_fermi_level,
 )
 
-EQV3_CKPT = "/path/to/hpc_home/running/eqv3_nep_v1/omat24_gradient.pt"
+EQV3_CKPT = os.environ.get("EQV3_CKPT", "omat24_gradient.pt")
 EDEN_YAML = str(REPO / "eden-readout.yaml")
-BETA_CKPT = "/path/to/hpc_home/running/PxD_EPC/runs/multisc_04c7ecc_beta/wannier_epw/PxD-ERC-Wannier-MultiDomain-beta.pt"
+BETA_CKPT = os.environ.get("PXD_BETA_CKPT", str(REPO / "checkpoints" / "PxD-ERC-Wannier-MultiDomain-beta.pt"))
 HYD81_CKPT = str(REPO / "checkpoints" / "PxD-ERC-Wannier-Hyd81.pt")
 
 
@@ -174,7 +175,7 @@ def eval_displaced_shift(
 
 def main():
     dev = "cuda" if torch.cuda.is_available() else "cpu"
-    out_dir = Path("/path/to/hpc_home/running/PxD_EPC/bench_routeB/band_comparison")
+    out_dir = Path(os.environ.get("PXD_BAND_OUT_DIR", "bench_routeB/band_comparison"))
     out_dir.mkdir(parents=True, exist_ok=True)
 
     beta = PxDEPCModel.from_checkpoint(BETA_CKPT, eqv3_checkpoint=EQV3_CKPT, eden_yaml_path=EDEN_YAML, device=dev)
@@ -185,10 +186,10 @@ def main():
     # =========================================================================
     # 1. H3S (175 GPa, 8-atom cell): 151-point VASP 6.6.0 high-symmetry path
     # =========================================================================
-    h3s_frames = Path("/path/to/hpc_home/running/PxD_EPC/bench_routeB/H3S_175GPa_conv8/frames")
+    h3s_frames = Path(os.environ.get("PXD_H3S_FRAMES", "bench_routeB/H3S_175GPa_conv8/frames"))
     h3s_ref_dir = h3s_frames / "ref"
     h3s_atoms = ase_read(h3s_ref_dir / "POSCAR", format="vasp")
-    h3s_path_npz = np.load("/path/to/hpc_home/running/PxD_EPC/hydride_wannier_v1/groups/H3S_175GPa/ref_dft_path.npz")
+    h3s_path_npz = np.load(os.environ.get("PXD_H3S_PATH_NPZ", "hydride_wannier_v1/groups/H3S_175GPa/ref_dft_path.npz"))
     k_h3s = h3s_path_npz["k_path"]  # (151, 3)
     e_h3s_dft_rel = h3s_path_npz["dft_path_eigs"] - float(h3s_path_npz["fermi_eV"])  # (151, 48)
 
@@ -315,7 +316,7 @@ def main():
     # =========================================================================
     # 3. Unseen 12-atom MgB2 2x2x1 Supercell (ref + displaced EIGENVAL vs Stage 2 Beta)
     # =========================================================================
-    sc_frames = Path("/path/to/hpc_home/running/PxD_EPC/bench_routeB/MgB2_2x2x1_sc12/frames")
+    sc_frames = Path(os.environ.get("PXD_MGB2_FRAMES", "bench_routeB/MgB2_2x2x1_sc12/frames"))
     e_sc_dft_ref, e_sc_ml_ref, de_mgb2_dft, de_mgb2_ml, mgb2_shift_metrics = eval_displaced_shift(
         beta, sc_frames, "disp_a00_x_p", exclude_first_n=12, kmesh_ef=(12, 12, 18), dev=dev
     )

@@ -284,10 +284,10 @@ def run_vasp(run_dir: Path, vasp_bin: Path, np_ranks: int = 16):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--suite-root", default="/path/to/hpc_home/running/PxD_EPC/hydride_vasp_v1")
-    ap.add_argument("--out-root", default="/path/to/hpc_home/running/PxD_EPC/hydride_wannier_v1")
-    ap.add_argument("--vasp-bin", default="/path/to/hpc_home/running/PxD_EPC/vasp_std_w90")
-    ap.add_argument("--w90-bin", default="/path/to/hpc_home/running/PxD_EPC/wannier90.x")
+    ap.add_argument("--suite-root", default=os.environ.get("PXD_HYDRIDE_SUITE_ROOT", "hydride_vasp_v1"))
+    ap.add_argument("--out-root", default=os.environ.get("PXD_WANNIER_OUT_ROOT", "hydride_wannier_v1"))
+    ap.add_argument("--vasp-bin", default=os.environ.get("VASP_W90_BIN", "vasp_std_w90"))
+    ap.add_argument("--w90-bin", default=os.environ.get("W90_BIN", "wannier90.x"))
     ap.add_argument("--group", required=True)
     ap.add_argument("--kgrid", type=int, default=6)
     ap.add_argument("--np", type=int, default=16)

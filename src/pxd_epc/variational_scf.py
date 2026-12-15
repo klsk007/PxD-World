@@ -17,11 +17,13 @@ from torch import Tensor, nn
 import torch.nn.functional as F
 from e3nn import o3
 
+from ._polar import _prefactor
 from .backbone import StandaloneDualParityBackbone
+from .dielectric import BornChargeHead, EpsInfHead, project_born_asr, validate_insulator
 from .flow_epc import GROUPS, NATURAL_GROUP_FOR_ELL, project_channels
-from .graph import DifferentiableCrystalGraph
+from .graph import DifferentiableCrystalGraph, find_periodic_neighbors
 from .model import PxDEPCConfig, PxDEPCModel, sym_tensor_to_voigt
-from .screening import COULOMB_EV_A, ScreenedHartreeLayer
+from .screening import HARTREE_COULOMB_EV_A, ScreenedHartreeLayer
 
 
 @dataclass
@@ -34,8 +36,11 @@ class VariationalSCFConfig:
     max_pcg_iters: int = 80
     hidden_dim: int = 48
     require_convergence: bool = True
+    enable_bond_dipole: bool = False
 
     def __post_init__(self):
+        if type(self.enable_bond_dipole) is not bool:
+            raise ValueError("enable_bond_dipole must be boolean")
         for name in ("eta_min", "scf_tol", "pcg_tol"):
             value = getattr(self, name)
             if name != "eta_min" and value is None:
@@ -99,6 +104,10 @@ class SCFFunctional(NamedTuple):
 
     def moments(self, x):
         return _moments(x, self.wq, self.wp)
+
+    def with_field(self, field: Tensor, jac: Tensor) -> SCFFunctional:
+        """Couple a Cartesian field only to the drive, leaving curvature unchanged."""
+        return self._replace(drive=self.drive + (field[:, None, None, None] * jac).sum(0))
 
     def _structure_factors(self, q, p):
         chunk = max(1, 2_000_000 // len(q))
@@ -359,7 +368,7 @@ def _reciprocal_factors(hartree, pos, cell, k_tf, disabled):
         return pos.new_empty((0, 3)), empty, empty, empty
     g, norm, taper, volume = hartree._reciprocal_vectors(cell)
     g2 = norm.square()
-    prefactor = 4 * math.pi * COULOMB_EV_A / volume
+    prefactor = 4 * math.pi * HARTREE_COULOMB_EV_A / volume
     kernel = prefactor * (-(hartree.smearing**2) * g2).exp() / (g2 + k_tf.square()) * taper
     g = F.pad(g, (0, 0, 0, 1))
     kernel = torch.cat((kernel, (prefactor / k_tf.square()).reshape(1)))
@@ -410,6 +419,38 @@ class VariationalMultipoleSCF(nn.Module):
                 # Preserve the zero shift even with a nonzero pretrained Phi0, E0.
                 self.w_q.zero_()
                 self.w_p.zero_()
+        self.field_bond = None
+        if self.config.enable_bond_dipole:
+            self._init_field_bond()
+
+    def _init_field_bond(self):
+        self.field_bond = nn.Linear(self.config.hidden_dim, 3 * 7).to(self.w_p).train(self.training)
+        with torch.no_grad():
+            self.field_bond.weight.mul_(self.config.drive_init_scale)
+            self.field_bond.bias.zero_()
+
+    def _dipole_jacobian(self, f, vec_cyclic, site, rbf, features, env):
+        """Transpose the two dipole maps onto three Cartesian unit fields.
+
+        J[alpha, i, shell, m] contracts directly with the multipole shift.
+        No derivatives or Hessian assembly are needed to construct it.
+        """
+        onsite = self.identity[:, None, [1, 2, 0]] * f.wp[:, None]
+        jac = F.pad(onsite, (1, 45))[:, None].expand(-1, len(site), -1, -1)
+        if self.field_bond is None:
+            return jac
+
+        # Exchange i and j before pooling the two directed feature vectors.
+        # gamma is even under reversal, so gamma : (bj - bi) is odd.
+        i, j = f.edge
+        reverse = self.edge_net(torch.cat((site[j], site[i], rbf), dim=1))
+        gamma = self.field_bond(0.5 * (features + reverse)).view(-1, 3, 7) * env
+        # Adjoint of _bonds' minus projection. The two directions contribute
+        # equally, including for periodic self-images, hence the factor 1/2.
+        vec = 0.5 * vec_cyclic[:, [2, 0, 1]].T[:, :, None, None]
+        end = f.y * (gamma @ f.pool.T)
+        start = f.y * ((gamma * f.parity) @ f.pool.T)
+        return jac.index_add(1, j, vec * end).index_add(1, i, -vec * start)
 
     def functional(
         self,
@@ -424,7 +465,8 @@ class VariationalMultipoleSCF(nn.Module):
         hartree: ScreenedHartreeLayer,
         *,
         disable_screening: bool = False,
-    ) -> SCFFunctional:
+        with_dipole: bool = False,
+    ) -> SCFFunctional | tuple[SCFFunctional, Tensor]:
         site = self.site_net(torch.cat((s_1, self.species(z)), dim=1))
         factor = self.identity + 0.1 * self.factor(site).reshape(-1, 7, 3, 3)
         k = self.config.eta_min * self.identity + factor @ factor.mT
@@ -458,7 +500,7 @@ class VariationalMultipoleSCF(nn.Module):
         g, kernel, c, s = _reciprocal_factors(
             hartree, pos_def, cell_def, screening["k_tf"], disable_screening
         )
-        return SCFFunctional(
+        f = SCFFunctional(
             drive,
             k,
             u,
@@ -477,12 +519,16 @@ class VariationalMultipoleSCF(nn.Module):
             c,
             s,
         )
+        if with_dipole:
+            return f, self._dipole_jacobian(f, vec_cyclic, site, rbf, features, env)
+        return f
 
     def forward(
         self,
         f: SCFFunctional,
         *,
         caller_pos_grad: bool = False,
+        caller_field_grad: bool = False,
         scf_max_iters: int | None = None,
         frozen_delta: Tensor | None = None,
     ):
@@ -508,7 +554,10 @@ class VariationalMultipoleSCF(nn.Module):
                     f"(residual RMS {float(info['scf_residual_rms']):.3e})"
                 )
 
-        response = (self.training or caller_pos_grad) and config.max_scf_iters > 0 and frozen_delta is None
+        response = (
+            (self.training or caller_pos_grad or caller_field_grad)
+            and config.max_scf_iters > 0 and frozen_delta is None
+        )
         if response:
             x = ImplicitVariationalSCF.apply(config, x, *f)
         if response and not caller_pos_grad:
@@ -561,6 +610,8 @@ class PxDSCFModel(nn.Module):
         self.scf_layer = VariationalMultipoleSCF(scf_config, cutoff=self.config.cutoff).to(
             device=self.dev, dtype=self._inference_dtype()
         )
+        self.born_head = self.eps_bg_head = None
+        self._dielectric_config = None
         self.train(self.base.training)
         self._restore_angular_precision()
 
@@ -623,6 +674,127 @@ class PxDSCFModel(nn.Module):
         self._restore_angular_precision()
         return result
 
+    def attach_dielectric_heads(
+        self, *, born=True, eps_bg=True, hidden=64, bond=False, tensor_product=False,
+        alpha_min=1e-6, bound=3.0,
+    ):
+        """Initialize optional residual Born and polarizability heads on trial features.
+
+        Call before constructing the optimizer. Passing both switches as False
+        removes the heads and leaves the intrinsic dipole response intact.
+        """
+        if (
+            any(type(v) is not bool for v in (born, eps_bg, bond, tensor_product))
+            or type(hidden) is not int or hidden < 1
+            or not 0 <= alpha_min < math.inf or not 0 < bound < math.inf
+        ):
+            raise ValueError("Invalid dielectric head configuration")
+        self._dielectric_config = dict(
+            born=born, eps_bg=eps_bg, hidden=hidden, bond=bond, tensor_product=tensor_product,
+            alpha_min=alpha_min, bound=bound,
+        ) if born or eps_bg else None
+        self.born_head = BornChargeHead(
+            hidden, bond=bond, tensor_product=tensor_product, cutoff=self.config.cutoff
+        ) if born else None
+        self.eps_bg_head = EpsInfHead(hidden, alpha_min=alpha_min, bound=bound) if eps_bg else None
+        for head in (self.born_head, self.eps_bg_head):
+            if head is not None:
+                head.to(self.scf_layer.w_p).train(self.training)
+        return self
+
+    enable_dielectric_heads = attach_dielectric_heads
+
+    def _eps_bg(self, graph, trial):
+        eye = self.scf_layer.identity.double()
+        if self.eps_bg_head is None:
+            return torch.zeros_like(eye)
+        return self.eps_bg_head(graph, trial) - eye
+
+    @torch.enable_grad()
+    def linear_dielectric_response(
+        self, graph: DifferentiableCrystalGraph, *, create_graph: bool | None = None,
+        check_insulator=False, gap_eV=None, min_gap=0.1, provenance=None,
+    ):
+        """Zero-field clamped-ion permittivity and Born charges [site, field, displacement].
+
+        One nonlinear solve and three shared Sternheimer solves. Each dipole
+        component seeds ImplicitVariationalSCF.backward with J[alpha]. Its
+        adjoint gives both -Lambda^T dg/dR and +Lambda^T J^T for a zero field
+        probe, while the direct path adds (dJ/dR) delta. Keeping the probe
+        upstream of the root also preserves parameter and geometry derivatives.
+        """
+        if check_insulator:
+            validate_insulator(
+                provenance=provenance or "scf_linear_response", gap_eV=gap_eV, min_gap=min_gap
+            )
+        higher = bool(self.training or create_graph or graph.pos.requires_grad or graph.cell.requires_grad)
+        pos = graph.pos.view_as(graph.pos) if graph.pos.requires_grad else graph.pos.detach().requires_grad_()
+        graph = replace(graph, pos=pos)
+        trial = self.base.forward_graph(graph, compute_forces=False)
+        flow = trial["flow_info"]
+        f, jac = self.scf_layer.functional(
+            trial["h_1"], flow["s_1"], graph.z, graph.edge_index, graph.deformed_geometry()[3],
+            pos, graph.cell, flow["screening"], self.bridge.flow_refiner.hartree, with_dipole=True,
+        )
+        field = pos.new_zeros(3, requires_grad=True)
+        state = self.scf_layer(f.with_field(field, jac), caller_pos_grad=True)
+        d_scf = (jac * state["delta_coeff_scf"]).sum((1, 2, 3))
+        d_trial = trial["dipoles_cart"].sum(0)
+
+        # Differentiate the trial dipole separately for attribution. It has no
+        # SCF dependence. Zero anchors also cover isolated sites and frozen SCF.
+        anchor = 0.0 * pos.sum()
+        trial_rows = [
+            torch.autograd.grad(d + anchor, pos, create_graph=higher, retain_graph=True)[0]
+            for d in d_trial
+        ]
+        rows = [
+            torch.autograd.grad(
+                d + anchor + 0.0 * field.sum(), (pos, field),
+                create_graph=higher, retain_graph=higher or alpha < 2,
+            )
+            for alpha, d in enumerate(d_scf)
+        ]
+        with torch.set_grad_enabled(higher):
+            born_trial = torch.stack(trial_rows, dim=1).double()
+            born_scf = torch.stack([dr for dr, _ in rows], dim=1).double()
+            chi = torch.stack([de for _, de in rows]).double()
+            eps_scf = _prefactor(graph.cell.double()) * (0.5 * (chi + chi.T))
+            eps_bg = self._eps_bg(graph, trial)
+            born_bg = (self.born_head(graph, trial) if self.born_head is not None
+                       else torch.zeros_like(born_scf))
+            raw = born_bg + born_trial + born_scf
+            return dict(
+                eps_inf=self.scf_layer.identity.double() + eps_bg + eps_scf,
+                eps_inf_scf=eps_scf, eps_inf_bg=eps_bg,
+                born=project_born_asr(raw), born_raw=raw, born_scf=born_scf,
+                born_trial_dipole=born_trial, born_bg=born_bg,
+                zero_field_dipole=(d_trial + d_scf).double(),
+                scf_iters=state["scf_iters"], scf_converged=state["scf_converged"],
+                scf_residual_rms=state["scf_residual_rms"],
+            )
+
+    def _reference_dipole(self, graph, reference, strain, flow_steps, disable_screening):
+        """Residual Born tangent Z0(R_ref) u on the supplied unwrapped branch."""
+        ref = reference.detach().to(graph.pos)
+        if strain is not None:
+            ref = ref @ (self.scf_layer.identity + 0.5 * (strain + strain.T))
+        # A different periodic image or a cutoff crossing can change even the
+        # integer shifts of the reference graph. Only topology is non-live.
+        edges, shifts = find_periodic_neighbors(
+            ref.detach().double().cpu().numpy(), graph.cell.detach().double().cpu().numpy(),
+            cutoff=self.config.cutoff,
+        )
+        anchor = replace(
+            graph, pos=ref, edge_index=torch.as_tensor(edges, device=ref.device),
+            cell_shifts=torch.as_tensor(shifts, device=ref.device, dtype=ref.dtype),
+        )
+        trial = self.base.forward_graph(
+            anchor, compute_forces=False, flow_steps=flow_steps, disable_screening=disable_screening
+        )
+        born = self.born_head(anchor, trial)
+        return (born @ (graph.pos - ref).double().unsqueeze(-1)).sum(0).squeeze(-1)
+
     def forward_graph(
         self,
         graph: DifferentiableCrystalGraph,
@@ -636,11 +808,37 @@ class PxDSCFModel(nn.Module):
         scf_max_iters=None,
         frozen_delta=None,
         return_functional=False,
+        external_field: Tensor | None = None,
+        field_ref_pos: Tensor | None = None,
     ):
-        """Solve SCF on the strained geometry. frozen_delta clamps a supplied shift for DFPT."""
+        """Solve at fixed Cartesian field (V/angstrom) and optional clamped shift.
+
+        With a field, energy is electric enthalpy F. The macroscopic dipole
+        D = -dF/dE includes the induced background. internal_energy removes
+        all explicit field terms at the same relaxed multipole shift.
+        legendre_energy = F + E.D also includes the background polarization cost.
+        """
+        if external_field is not None:
+            if (
+                not isinstance(external_field, Tensor) or external_field.shape != (3,)
+                or external_field.is_complex() or not torch.isfinite(external_field).all()
+            ):
+                raise ValueError("external_field must be a finite Cartesian tensor of shape (3,) in V/angstrom")
+            if self.born_head is not None:
+                if field_ref_pos is None and not external_field.any():
+                    field_ref_pos = graph.pos.detach()
+                if (
+                    not isinstance(field_ref_pos, Tensor) or field_ref_pos.shape != graph.pos.shape
+                    or field_ref_pos.is_complex() or not torch.isfinite(field_ref_pos).all()
+                ):
+                    raise ValueError(
+                        "A finite field with a residual Born head requires finite unwrapped "
+                        "field_ref_pos of shape (N, 3). linear_dielectric_response(graph) needs no reference."
+                    )
         compute_forces = compute_forces or decompose_forces
+        field_grad = external_field is not None and external_field.requires_grad
         caller_pos_grad = bool(graph.pos.requires_grad or graph.cell.requires_grad)
-        higher = self.training or caller_pos_grad
+        higher = self.training or caller_pos_grad or field_grad
         mechanical = compute_forces or compute_stress
         pos = graph.pos
         if mechanical and not pos.requires_grad:
@@ -712,11 +910,21 @@ class PxDSCFModel(nn.Module):
                 screening,
                 hartree,
                 disable_screening=disable_screening,
+                with_dipole=external_field is not None,
             )
+            if external_field is not None:
+                f, jac = f
+                field = external_field.to(pos)
+                # Constant zero fields take the v1 energy/force path exactly.
+                # A live zero must retain the field derivative at the origin.
+                couple = field_grad or bool(field.any())
+                if couple:
+                    f = f.with_field(field, jac)
             out.update(
                 self.scf_layer(
                     f,
                     caller_pos_grad=caller_pos_grad,
+                    caller_field_grad=field_grad,
                     scf_max_iters=scf_max_iters,
                     frozen_delta=frozen_delta,
                 )
@@ -726,6 +934,32 @@ class PxDSCFModel(nn.Module):
             x = out["delta_coeff_scf"]
             relax = out["energy_scf_relax"]
             out["energy"] = out["energy"] + relax
+            correction = None
+            if external_field is not None:
+                trial_p = moments[1] if decompose_forces else out["dipoles_cart"]
+                permanent = trial_p.sum(0).double()
+                induced = torch.zeros_like(permanent)
+                if self.born_head is not None:
+                    permanent = permanent + self._reference_dipole(
+                        replace(trial_graph, pos=pos_def), field_ref_pos, strain,
+                        flow_steps, disable_screening,
+                    )
+                if couple:
+                    field64 = field.double()
+                    if self.eps_bg_head is not None:
+                        induced = (self._eps_bg(trial_graph, out) @ field64) / _prefactor(cell_def.double())
+                    # The variational dipole is already in the shifted drive.
+                    correction = -(field64 @ (permanent + 0.5 * induced))
+                    out["energy"] = out["energy"] + correction.to(relax)
+                permanent = permanent + (jac * x).sum((1, 2, 3)).double()
+                dipole = permanent + induced
+                out.update(
+                    electric_enthalpy=out["energy"],
+                    internal_energy=out["energy"] + field.double() @ (permanent + 0.5 * induced),
+                    legendre_energy=out["energy"] + field.double() @ dipole,
+                    macroscopic_dipole=dipole,
+                    macroscopic_polarization=dipole / cell_def.double().det().abs(),
+                )
             out["coeff_trial"] = out["coeff"]
             out["coeff"] = coeff = out["coeff_trial"] + x
             if not disable_screening:
@@ -751,7 +985,7 @@ class PxDSCFModel(nn.Module):
                 if compute_forces:
                     forces = -grads[0]
                     if decompose_forces:
-                        self._decompose(out, forces, pos, explicit, moments, higher)
+                        self._decompose(out, forces, pos, explicit, moments, higher, correction)
                     out["forces"] = forces
                 if compute_stress:
                     stress = grads[-1] / cell_def.det().abs()
@@ -760,10 +994,13 @@ class PxDSCFModel(nn.Module):
             return out
 
     @staticmethod
-    def _decompose(out, forces, pos, explicit, moments, higher):
+    def _decompose(out, forces, pos, explicit, moments, higher, correction):
         active = [t for t in moments if t.requires_grad]
+        extra = out["energy_scf_relax"]
+        if correction is not None:
+            extra = extra + correction
         direct, *grad = torch.autograd.grad(
-            out["energy_scf_relax"] + explicit.sum() * 0,
+            extra + explicit.sum() * 0,
             [explicit, *active],
             create_graph=higher,
             retain_graph=True,
@@ -800,11 +1037,25 @@ class PxDSCFModel(nn.Module):
             coeff = self.forward_graph(graph, compute_forces=False)["coeff"]
         return self.base.predict_grid_density(atoms, grid_shape, coeff, chunk_size, dtype)
 
+    def _dielectric_heads(self):
+        return nn.ModuleDict({
+            name: getattr(self, name) for name in ("born_head", "eps_bg_head")
+            if getattr(self, name) is not None
+        })
+
     def save_checkpoint(self, path, extra=None):
         state = self.scf_layer.state_dict()
         self._check_state(state)
-        metadata = dict(scf_version="PxD-SCF-v1", scf_config=asdict(self.scf_layer.config), scf_layer=state)
-        if extra and extra.keys() & metadata.keys():
+        config = asdict(self.scf_layer.config)
+        metadata = dict(scf_version="PxD-SCF-v1", scf_config=config, scf_layer=state)
+        if not config["enable_bond_dipole"] and self._dielectric_config is None:
+            del config["enable_bond_dipole"]  # exact v1 schema for older readers
+        else:
+            metadata["scf_version"] = "PxD-SCF-Field-v1"
+            heads = self._dielectric_heads().state_dict()
+            self._check_state(heads)
+            metadata["scf_dielectric"] = dict(config=self._dielectric_config, weights=heads)
+        if extra and extra.keys() & (metadata.keys() | {"scf_dielectric"}):
             raise ValueError("Cannot override SCF checkpoint keys")
         self.base.save_checkpoint(path, extra={**metadata, **(extra or {})})
 
@@ -819,20 +1070,37 @@ class PxDSCFModel(nn.Module):
         state = torch.load(Path(path), map_location="cpu", weights_only=True)
         if not isinstance(state, dict):
             raise ValueError(f"Checkpoint {path} must contain a dictionary")
-        if not any(k in state for k in ("scf_config", "scf_layer", "scf_version")):
-            return None, None  # upstream EPC warm start
+        if not any(k in state for k in ("scf_config", "scf_layer", "scf_version", "scf_dielectric")):
+            return None, None, None  # upstream EPC warm start
+        field = state.get("scf_dielectric")
         if (
-            state.get("scf_version") != "PxD-SCF-v1"
+            state.get("scf_version") != ("PxD-SCF-Field-v1" if field is not None else "PxD-SCF-v1")
             or not isinstance(state.get("scf_config"), dict)
             or not isinstance(state.get("scf_layer"), dict)
         ):
-            raise ValueError("Incomplete or incompatible PxD-SCF-v1 checkpoint")
+            raise ValueError("Incomplete or incompatible PxD-SCF checkpoint")
         cls._check_state(state["scf_layer"], dtype)
-        return VariationalSCFConfig(**state["scf_config"]), state["scf_layer"]
+        if field is not None:
+            if (
+                not isinstance(field, dict) or not isinstance(field.get("weights"), dict)
+                or "config" not in field
+                or (field["config"] is not None and not isinstance(field["config"], dict))
+            ):
+                raise ValueError("Incomplete dielectric checkpoint")
+            cls._check_state(field["weights"], dtype)
+        return VariationalSCFConfig(**state["scf_config"]), state["scf_layer"], field
+
+    def _restore_heads(self, field):
+        config = field["config"] if field is not None else None
+        if self._dielectric_config != config:
+            self.attach_dielectric_heads(**(config or dict(born=False, eps_bg=False)))
+        if field is not None:
+            heads = self._dielectric_heads().to(self.scf_layer.w_p)
+            heads.load_state_dict(field["weights"], strict=True)
 
     @classmethod
     def from_checkpoint(cls, ckpt_path, *, scf_config=None, allow_warm_start: bool = False, **kwargs):
-        saved, weights = cls._read_scf(ckpt_path, kwargs.get("dtype"))
+        saved, weights, field = cls._read_scf(ckpt_path, kwargs.get("dtype"))
         if saved is None and not allow_warm_start:
             raise ValueError(
                 f"Checkpoint {ckpt_path} does not contain variational SCF state (PxD-SCF-v1). "
@@ -842,11 +1110,17 @@ class PxDSCFModel(nn.Module):
         base = PxDEPCModel.from_checkpoint(ckpt_path, _allow_scf_payload=True, **kwargs)
         model = cls(base, scf_config or saved)
         if saved is not None:
-            model.scf_layer.load_state_dict(weights, strict=True)
+            layer = model.scf_layer
+            if not saved.enable_bond_dipole and layer.config.enable_bond_dipole:
+                # Explicit opt-in when fine-tuning a v1 checkpoint. Only the
+                # new projection is initialized, all original keys are strict.
+                weights = {**weights, **layer.field_bond.state_dict(prefix="field_bond.")}
+            layer.load_state_dict(weights, strict=True)
+            model._restore_heads(field)
         return model
 
     def load_epc_checkpoint(self, path, *, allow_epc_only: bool = False, **kwargs):
-        saved, weights = self._read_scf(path, None)
+        saved, weights, field = self._read_scf(path, None)
         if saved is None and not allow_epc_only:
             raise ValueError(
                 f"Checkpoint {path} does not contain variational SCF state (PxD-SCF-v1). "
@@ -858,5 +1132,10 @@ class PxDSCFModel(nn.Module):
         self._restore_angular_precision()
         self.scf_layer.to(dtype=self._inference_dtype())
         if saved is not None:
-            self.scf_layer.load_state_dict(weights, strict=True)
             self.scf_layer.config = saved
+            if saved.enable_bond_dipole and self.scf_layer.field_bond is None:
+                self.scf_layer._init_field_bond()
+            elif not saved.enable_bond_dipole:
+                self.scf_layer.field_bond = None
+            self.scf_layer.load_state_dict(weights, strict=True)
+            self._restore_heads(field)

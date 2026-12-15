@@ -217,6 +217,31 @@ f_scf = atoms.calc.results["forces_scf_relax"]     # SCF relaxation force contri
 deform_rho = atoms.calc.get_deformation_density((64, 64, 64))
 ```
 
+#### Fixed-field SCF and zero-field dielectric response
+
+For one insulating crystal, the model accepts a uniform Cartesian **internal field** in V/Å at fixed field boundary conditions. The existing trial and variational on-site dipoles give a response even without additional weights. The Hyd81 checkpoint was trained on metallic hydrides. Its field derivatives alone do not establish an insulating phase or demonstrate accuracy against DFPT.
+
+```python
+from pxd_world import PxDWorldCalculator, build_crystal_graph
+
+model.eval()
+g = build_crystal_graph(atoms, model.config.cutoff, device=model.dev,
+                        dtype=model.scf_layer.w_p.dtype)
+response = model.linear_dielectric_response(g)
+eps = response["eps_inf"]             # relative permittivity, (3, 3)
+born = response["born"]               # e, (site, field_xyz, displacement_xyz)
+field = g.pos.new_tensor([0.04, -0.025, 0.03])
+reference = g.pos.detach().clone()
+out = model.forward_graph(g, external_field=field, field_ref_pos=reference,
+                          compute_stress=True)
+atoms.calc = PxDWorldCalculator(model, external_field=field, field_ref_pos=reference)
+```
+
+* `energy` and `electric_enthalpy` are the minimized enthalpy $F$ in eV. The field derivative gives `macroscopic_dipole` $D=-\partial F/\partial E$ in e·Å and `macroscopic_polarization` is $D/\Omega$ in e/Å². `internal_energy` removes the explicit field terms at the relaxed SCF shift. `legendre_energy` is $F+E\cdot D$ and includes the background polarization cost $E\cdot D_{\rm induced}/2$.
+* `eps_inf` is the identity plus `eps_inf_scf` and `eps_inf_bg`. `born` is the acoustic-sum-rule projection of `born_raw`, the sum of `born_scf`, `born_trial_dipole` and `born_bg`. A single zero-field SCF minimum and three shared Sternheimer solves give both tensors. Use `create_graph=True` or training mode to differentiate them. Pass `check_insulator=True` with `gap_eV`, `min_gap` and `provenance` to validate supplied evidence.
+* To train new terms, initialize with `VariationalSCFConfig(enable_bond_dipole=True)` for bond transfer and call `model.attach_dielectric_heads(born=True, eps_bg=True)` before building the optimizer for either or both background heads. These optional weights use the `PxD-SCF-Field-v1` checkpoint format. Without them the saved schema remains `PxD-SCF-v1`.
+* A residual Born head requires unwrapped `field_ref_pos` at nonzero field. Its dipole is the local tangent $\sum_I Z_{0,I}(R_{\rm ref})(R_I-R_{{\rm ref},I})$. Keep the same site order and unwrapped trajectory. ASE co-deforms the reference from the first evaluation cell. Change fields with `atoms.calc.set(external_field=...)`. The zero-field response needs no reference.
+
 ### 5. `PxD-EPW` Superconducting $T_c$ & EPC Electrical Conductivity $\sigma(T)$ (Auto-Fermi Supported)
 
 ```bash

@@ -16,7 +16,7 @@ from dataclasses import asdict, dataclass
 import hashlib
 import os
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ase import Atoms
 from ase.calculators.calculator import Calculator, all_changes
@@ -32,6 +32,9 @@ from .flow_epc import (
     ScreenedFlowBridge,
 )
 from .graph import DifferentiableCrystalGraph, ProbeMesh, build_crystal_graph
+
+if TYPE_CHECKING:
+    from .variational_scf import PxDSCFModel
 
 # 1 eV / A^3 = 160.21766208 GPa
 EV_A3_TO_GPA = 160.21766208
@@ -1013,22 +1016,75 @@ class PxDEPCCalculator(Calculator):
       - `calc.results["charges"]`, `calc.results["dipoles"]`, `calc.results["k_tf"]`
       - `calc.results["dos_ef"]`, `calc.results["coeff"]`
       - `calc.get_deformation_density(grid_shape)`
+
+    With a PxDSCFModel and a Cartesian `external_field` in V/Å, ASE energy
+    and free_energy are the electric enthalpy. Supply unwrapped Cartesian
+    `field_ref_pos` in Å for a residual Born head. The reference follows
+    the cell affinely from the first evaluation. Keep atomic positions
+    unwrapped during MD and use `calc.set(external_field=...)` to change E.
     """
 
     implemented_properties = ["energy", "free_energy", "forces", "stress"]
+    default_parameters = dict(external_field=None, field_ref_pos=None)
 
     def __init__(
         self,
-        model: PxDEPCModel,
+        model: PxDEPCModel | PxDSCFModel,
         decompose_forces: bool = False,
         dtype: torch.dtype | None = None,
+        *,
+        external_field: torch.Tensor | np.ndarray | None = None,
+        field_ref_pos: torch.Tensor | np.ndarray | None = None,
         **kwargs,
     ):
         self._attached_atoms = None
-        super().__init__(**kwargs)
+        self._field_ref_cell = None
         self.model = model
+        super().__init__(external_field=external_field, field_ref_pos=field_ref_pos, **kwargs)
         self.decompose_forces = decompose_forces
         self._requested_dtype = dtype
+
+    def set(self, **kwargs):
+        for key in ("external_field", "field_ref_pos"):
+            value = kwargs.get(key)
+            if value is None:
+                continue
+            if not hasattr(self.model, "scf_layer"):
+                raise ValueError(f"{key} requires a PxDSCFModel")
+            # Snapshot caller-owned arrays, including mutable atoms.positions.
+            if isinstance(value, torch.Tensor):
+                value = value.detach().cpu().numpy()
+            if np.iscomplexobj(value):
+                raise ValueError(f"{key} must be real")
+            array = np.array(value, dtype=np.float64, copy=True)
+            if not np.isfinite(array).all():
+                raise ValueError(f"{key} must be finite")
+            if key == "external_field" and array.shape != (3,):
+                raise ValueError("external_field must have shape (3,)")
+            if key == "field_ref_pos" and (array.ndim != 2 or array.shape[1] != 3):
+                raise ValueError("field_ref_pos must have shape (N, 3)")
+            kwargs[key] = array
+        changed = super().set(**kwargs)
+        if "field_ref_pos" in changed:
+            self._field_ref_cell = None
+        if "external_field" in changed or "field_ref_pos" in changed:
+            self.reset()
+        return changed
+
+    def _field_kwargs(self, graph):
+        ref = self.parameters["field_ref_pos"]
+        cell = self.atoms.cell.array
+        if ref is not None and self._field_ref_cell is None:
+            self._field_ref_cell = cell.copy()
+        field = self.parameters["external_field"]
+        if field is None:
+            return {}
+        kwargs = {"external_field": graph.pos.new_tensor(field)}
+        if ref is not None:
+            if not np.array_equal(cell, self._field_ref_cell):
+                ref = ref @ np.linalg.solve(self._field_ref_cell, cell)
+            kwargs["field_ref_pos"] = graph.pos.new_tensor(ref)
+        return kwargs
 
     @property
     def dtype(self):
@@ -1073,11 +1129,18 @@ class PxDEPCCalculator(Calculator):
             compute_forces=want_forces,
             compute_stress=want_stress,
             decompose_forces=self.decompose_forces,
+            **self._field_kwargs(graph),
         )
 
         e_val = float(out["energy"].detach().cpu().item())
         self.results["energy"] = e_val
         self.results["free_energy"] = e_val
+        if "electric_enthalpy" in out:
+            self.results["electric_enthalpy"] = e_val
+            for key in ("internal_energy", "legendre_energy"):
+                self.results[key] = out[key].detach().item()
+            for key in ("macroscopic_dipole", "macroscopic_polarization"):
+                self.results[key] = out[key].detach().cpu().numpy()
         if want_forces:
             self.results["forces"] = (
                 out["forces"].detach().cpu().to(torch.float64).numpy()

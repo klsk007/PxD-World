@@ -28,11 +28,11 @@ import torch
 from torch import nn
 import torch.nn.functional as F
 
-# Physical conversion: e^2 / (4 * pi * eps_0) = 14.39964547842567 eV * A,
-# so 4 * pi * (e^2 / (4 * pi * eps_0)) = 4 * pi * 14.39964547842567 eV * A.
-# With learned dimensionless charge/dipole scales initialized near 0, we keep standard
-# atomic-like eV*A units scaled by COULOMB_EV_A = 14.39964547842567.
-COULOMB_EV_A = 14.39964547842567
+# Electric response and phonopy conversion, in eV angstrom.
+COULOMB_EV_A = 14.399645351950548
+# The learned Hartree functional uses its original numerical conversion.
+# Preserve it in both the trial and variational kernels for v1 checkpoints.
+HARTREE_COULOMB_EV_A = 14.39964547842567
 
 
 class ScreenedHartreeLayer(nn.Module):
@@ -154,8 +154,8 @@ class ScreenedHartreeLayer(nn.Module):
         w_q = self.gl_w_base.to(device=k_tf.device, dtype=k_tf.dtype)
         g2_q = g_q.square()
         denom = g2_q + k_tf.square()
-        c_q = (2.0 * COULOMB_EV_A / math.pi) * (w_q * g2_q / denom).sum()
-        c_p = (2.0 * COULOMB_EV_A / (3.0 * math.pi)) * (w_q * g2_q.square() / denom).sum()
+        c_q = (2.0 * HARTREE_COULOMB_EV_A / math.pi) * (w_q * g2_q / denom).sum()
+        c_p = (2.0 * HARTREE_COULOMB_EV_A / (3.0 * math.pi)) * (w_q * g2_q.square() / denom).sum()
         return c_q, c_p
 
     def readout_multipoles(
@@ -294,7 +294,7 @@ class ScreenedHartreeLayer(nn.Module):
             )
 
         g_vecs, g_norm, w_taper, omega = self._reciprocal_vectors(cell_def)
-        prefac = (4.0 * math.pi * COULOMB_EV_A) / omega
+        prefac = (4.0 * math.pi * HARTREE_COULOMB_EV_A) / omega
 
         n_g = int(g_vecs.shape[0])
         if n_g > 0:

@@ -29,7 +29,7 @@ from .sadl import (
     sadl_supply_loss,
     sadl_transmission,
 )
-from .screening import ScreenedHartreeLayer
+from .screening import COULOMB_EV_A, ScreenedHartreeLayer
 from .variational_scf import (
     ImplicitPCGSolve,
     ImplicitVariationalSCF,
@@ -68,6 +68,7 @@ __all__ = [
     "DifferentiableCrystalGraph",
     "build_crystal_graph",
     "minimum_image_displacement",
+    "COULOMB_EV_A",
     "ScreenedHartreeLayer",
     "ScreenedFlowBridge",
     "NativeMultipoleDecoder",

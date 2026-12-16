@@ -1,0 +1,39 @@
+{
+  "force_mae_meV_A": 35.316952193776764,
+  "delta_force_mae_meV_A": 34.55729811038408,
+  "stress_mae_GPa": 4.877657761917673,
+  "energy_mae_meV_atom": 25.19202623000679,
+  "dos_ef_mae_per_atom": 0.6661717938865983,
+  "E_rho_pct": 3.568842986684947,
+  "E_delta_Ne_pct": 1.0738867623288006,
+  "E_delta_rel_pct": 55.73602776432788,
+  "by_system": {
+    "H3S": {
+      "energy_mae_meV_atom": 9.811962281799294,
+      "force_mae_meV_A": 42.884668024877705,
+      "stress_mae_GPa": 4.175917561087334,
+      "delta_force_mae_meV_A": 42.88462766756614,
+      "E_rho_pct": 5.072128034272304,
+      "E_delta_Ne_pct": 1.3909061335855062,
+      "E_delta_rel_pct": 66.8201942812803
+    },
+    "CaH6": {
+      "energy_mae_meV_atom": 34.56115691877093,
+      "force_mae_meV_A": 24.96524100812773,
+      "stress_mae_GPa": 4.520019349433791,
+      "delta_force_mae_meV_A": 24.96761518220107,
+      "E_rho_pct": 2.3109793190616723,
+      "E_delta_Ne_pct": 0.7346684578806162,
+      "E_delta_rel_pct": 51.997180041445425
+    },
+    "LaH10": {
+      "energy_mae_meV_atom": 31.202959489450148,
+      "force_mae_meV_A": 38.10094754832486,
+      "stress_mae_GPa": 5.937036375231894,
+      "delta_force_mae_meV_A": 35.81965148138503,
+      "E_rho_pct": 3.3234216067208666,
+      "E_delta_Ne_pct": 1.09608569552028,
+      "E_delta_rel_pct": 48.39070897025791
+    }
+  }
+}

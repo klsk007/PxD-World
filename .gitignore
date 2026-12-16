@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.venv/
+runs/
+bank/
+cache/
+*.pt
+!checkpoints/*.pt
+*.ckpt
+*.npz
+CHGCAR*
+WAVECAR*

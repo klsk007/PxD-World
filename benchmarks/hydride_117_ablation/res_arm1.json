@@ -1,0 +1,124 @@
+{
+  "force_mae_meV_A": 23.58827498068826,
+  "delta_force_mae_meV_A": 23.51001976057887,
+  "stress_mae_GPa": 1.1357975716597848,
+  "energy_mae_meV_atom": 13.917238510405756,
+  "dos_ef_mae_per_atom": 0.6662608305609808,
+  "E_rho_pct": 3.5708656103411514,
+  "E_delta_Ne_pct": 1.0667734900965788,
+  "E_delta_rel_pct": 55.46380275578623,
+  "by_system": {
+    "H3S": {
+      "energy_mae_meV_atom": 7.828002777303074,
+      "force_mae_meV_A": 23.94778801438709,
+      "stress_mae_GPa": 0.8670898734259777,
+      "delta_force_mae_meV_A": 23.947793757542968,
+      "E_rho_pct": 5.074042341161724,
+      "E_delta_Ne_pct": 1.3850257076598977,
+      "E_delta_rel_pct": 66.62293169351061
+    },
+    "CaH6": {
+      "energy_mae_meV_atom": 15.492995887829005,
+      "force_mae_meV_A": 20.241264447880287,
+      "stress_mae_GPa": 1.5402001972683,
+      "delta_force_mae_meV_A": 20.242009389524657,
+      "E_rho_pct": 2.3550398830507486,
+      "E_delta_Ne_pct": 0.7362102158367634,
+      "E_delta_rel_pct": 52.125046018482486
+    },
+    "LaH10": {
+      "energy_mae_meV_atom": 18.430716866085188,
+      "force_mae_meV_A": 26.575772479797404,
+      "stress_mae_GPa": 1.0001026442850773,
+      "delta_force_mae_meV_A": 26.340256134668987,
+      "E_rho_pct": 3.283514606810982,
+      "E_delta_Ne_pct": 1.0790845467930748,
+      "E_delta_rel_pct": 47.6434305553656
+    }
+  },
+  "optical_mode_decomposition": [
+    {
+      "id": "H3S_140GPa_mode_03",
+      "dft_delta_f_rms_eV_A": 0.4568013548851013,
+      "density_feedback_f_rms_eV_A": 1.9109708659925673e-07,
+      "epc_direct_f_rms_eV_A": 0.0,
+      "k_tf_invA": 1.2510000467300415,
+      "energy_epc_eV": 0.0,
+      "energy_screen_eV": 0.0
+    },
+    {
+      "id": "H3S_175GPa_mode_03",
+      "dft_delta_f_rms_eV_A": 0.7184818983078003,
+      "density_feedback_f_rms_eV_A": 2.3682954974901804e-07,
+      "epc_direct_f_rms_eV_A": 0.0,
+      "k_tf_invA": 1.2510000467300415,
+      "energy_epc_eV": 0.0,
+      "energy_screen_eV": 0.0
+    },
+    {
+      "id": "H3S_210GPa_mode_03",
+      "dft_delta_f_rms_eV_A": 0.9429646730422974,
+      "density_feedback_f_rms_eV_A": 4.899169994132535e-07,
+      "epc_direct_f_rms_eV_A": 0.0,
+      "k_tf_invA": 1.2510000467300415,
+      "energy_epc_eV": 0.0,
+      "energy_screen_eV": 0.0
+    },
+    {
+      "id": "CaH6_150GPa_mode_03",
+      "dft_delta_f_rms_eV_A": 0.44949522614479065,
+      "density_feedback_f_rms_eV_A": 1.5435928446549951e-07,
+      "epc_direct_f_rms_eV_A": 0.0,
+      "k_tf_invA": 1.2510000467300415,
+      "energy_epc_eV": 0.0,
+      "energy_screen_eV": 0.0
+    },
+    {
+      "id": "CaH6_185GPa_mode_03",
+      "dft_delta_f_rms_eV_A": 0.5042410492897034,
+      "density_feedback_f_rms_eV_A": 2.9284265679052623e-07,
+      "epc_direct_f_rms_eV_A": 0.0,
+      "k_tf_invA": 1.2510000467300415,
+      "energy_epc_eV": 0.0,
+      "energy_screen_eV": 0.0
+    },
+    {
+      "id": "CaH6_215GPa_mode_03",
+      "dft_delta_f_rms_eV_A": 0.5787373781204224,
+      "density_feedback_f_rms_eV_A": 2.1956641660381138e-07,
+      "epc_direct_f_rms_eV_A": 0.0,
+      "k_tf_invA": 1.2510000467300415,
+      "energy_epc_eV": 0.0,
+      "energy_screen_eV": 0.0
+    },
+    {
+      "id": "LaH10_165GPa_mode_03",
+      "dft_delta_f_rms_eV_A": 0.192722886800766,
+      "density_feedback_f_rms_eV_A": 2.0941615730407648e-07,
+      "epc_direct_f_rms_eV_A": 0.0,
+      "k_tf_invA": 1.2510000467300415,
+      "energy_epc_eV": 0.0,
+      "energy_screen_eV": 0.0
+    },
+    {
+      "id": "LaH10_195GPa_mode_03",
+      "dft_delta_f_rms_eV_A": 0.23505564033985138,
+      "density_feedback_f_rms_eV_A": 2.8040506094839657e-07,
+      "epc_direct_f_rms_eV_A": 0.0,
+      "k_tf_invA": 1.2510000467300415,
+      "energy_epc_eV": 0.0,
+      "energy_screen_eV": 0.0
+    },
+    {
+      "id": "LaH10_225GPa_mode_03",
+      "dft_delta_f_rms_eV_A": 0.2775120437145233,
+      "density_feedback_f_rms_eV_A": 3.312785850084765e-07,
+      "epc_direct_f_rms_eV_A": 0.0,
+      "k_tf_invA": 1.2510000467300415,
+      "energy_epc_eV": 0.0,
+      "energy_screen_eV": 0.0
+    }
+  ],
+  "wall_sec": 3439.7,
+  "final_train_loss": 0.06386112625657489
+}

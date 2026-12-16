@@ -32,6 +32,7 @@ from .graph import (
     minimum_image_displacement,
 )
 from .model import PxDEPCModel
+from .physical_basis import AnalyticalPhysicalBasisDecoder
 from .sadl import (
     SusceptibilitySADLLoss,
     extract_invariant_electronic_features,
@@ -604,9 +605,12 @@ class _PreparedSample:
         cutoff: float,
         device: torch.device,
         dtype: torch.dtype,
+        *,
+        probe_cutoff: float | None = None,
     ):
         self.raw = raw
-        self._cutoff = float(cutoff)
+        self._cutoff = float(cutoff if probe_cutoff is None else probe_cutoff)
+        self._probe_dtype = np.float64 if probe_cutoff is not None and dtype == torch.float64 else np.float32
         self.graph: DifferentiableCrystalGraph = build_crystal_graph(
             raw.atoms, cutoff=cutoff, device=device, dtype=dtype
         )
@@ -756,7 +760,7 @@ class _PreparedSample:
             q_idx = (1.0 - imp_eff) * (1.0 / n_tot) + imp_eff * p_base
             weights = (1.0 / (n_tot * q_idx)).astype(np.float32)
 
-        pts, sites, vec_cyc = self.mesh.query_flat_indices(idx)
+        pts, sites, vec_cyc = self.mesh.query_flat_indices(idx, dtype=self._probe_dtype)
         probe_tuple = (
             torch.as_tensor(pts, dtype=torch.long, device=device),
             torch.as_tensor(sites, dtype=torch.long, device=device),
@@ -771,7 +775,7 @@ class _PreparedSample:
         self, idx: np.ndarray, device: torch.device, dtype: torch.dtype
     ) -> tuple[tuple[torch.Tensor, torch.Tensor, torch.Tensor, int], torch.Tensor]:
         assert self.mesh is not None and self.flat_deform is not None
-        pts, sites, vec_cyc = self.mesh.query_flat_indices(idx)
+        pts, sites, vec_cyc = self.mesh.query_flat_indices(idx, dtype=self._probe_dtype)
         probe_tuple = (
             torch.as_tensor(pts, dtype=torch.long, device=device),
             torch.as_tensor(sites, dtype=torch.long, device=device),
@@ -889,9 +893,10 @@ class AsymmetricEPCTrainer:
         self.test_ids: list[str] = []
 
         cpu_dev = torch.device("cpu")
+        probe_cutoff = model.decoder.cutoff if isinstance(model.decoder, AnalyticalPhysicalBasisDecoder) else None
         for s in samples:
             prep = _PreparedSample(
-                s, cutoff=model.config.cutoff, device=cpu_dev, dtype=dtype
+                s, cutoff=model.config.cutoff, device=cpu_dev, dtype=dtype, probe_cutoff=probe_cutoff
             )
             self.prepared[s.sample_id] = prep
             if s.split == "train":

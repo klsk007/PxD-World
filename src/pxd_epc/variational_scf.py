@@ -1,4 +1,4 @@
-"""PxD-SCF-v1. Variational relaxation of three natural-parity multipole shells.
+"""Variational relaxation of natural-parity multipole shells.
 
 The independent electronic variable is the *shift* from the trial state.
 Only tensors defining the functional and its stationary point are saved for
@@ -26,6 +26,7 @@ from .dielectric import BornChargeHead, EpsInfHead, project_born_asr, validate_i
 from .flow_epc import GROUPS, NATURAL_GROUP_FOR_ELL, project_channels
 from .graph import DifferentiableCrystalGraph, find_periodic_neighbors
 from .model import PxDEPCConfig, PxDEPCModel, sym_tensor_to_voigt
+from .physical_basis import AnalyticalPhysicalBasisDecoder, _physical_moments, _project_neutral
 from .screening import HARTREE_COULOMB_EV_A, ScreenedHartreeLayer
 
 
@@ -63,20 +64,24 @@ def _dot(a: Tensor, b: Tensor) -> Tensor:
 
 
 def _moments(x: Tensor, wq: Tensor, wp: Tensor) -> tuple[Tensor, Tensor]:
+    if wq.ndim == 2:
+        return _physical_moments(x, wq, wp)
     q = x[:, :, 0] @ wq
     p = (x[:, :, 1:4].transpose(1, 2) @ wp)[:, [2, 0, 1]]
     return q - q.mean(), p
 
 
 def _adjoint(phi: Tensor, field: Tensor, wq: Tensor, wp: Tensor) -> Tensor:
-    """Transpose of the neutral moment map, acting on (Phi, -E)."""
-    dq = (phi - phi.mean())[:, None] * wq
-    dp = -field[:, None, [1, 2, 0]] * wp[:, None]
+    """Transpose of the moment map, acting on (Phi, -E)."""
+    # Legacy global shell weights center q. Physical weights are per
+    # species and neutrality is a constraint on the coefficients instead.
+    dq = (phi - phi.mean() if wq.ndim == 1 else phi)[:, None] * wq
+    dp = -field[:, None, [1, 2, 0]] * wp[..., None]
     return F.pad(torch.cat((dq[..., None], dp), dim=-1), (0, 45))
 
 
 def _apply_blocks(k: Tensor, x: Tensor, ell: Tensor) -> Tensor:
-    # Each 3x3 block acts independently on all m in the same irrep.
+    # Each K x K shell block acts independently on every m of its irrep.
     return (k.index_select(1, ell) @ x.mT.unsqueeze(-1)).squeeze(-1).mT
 
 
@@ -108,9 +113,17 @@ class SCFFunctional(NamedTuple):
     def moments(self, x):
         return _moments(x, self.wq, self.wp)
 
+    def project(self, x: Tensor) -> Tensor:
+        """Orthogonal tangent projector for the per-site physical integrals."""
+        return _project_neutral(x, self.wq) if self.wq.ndim == 2 else x
+
+    def _normal_stiffness(self) -> Tensor:
+        # At least eta_min. The normal direction is artificial and decoupled.
+        return self.hardness[:, 0].diagonal(dim1=-2, dim2=-1).mean()
+
     def with_field(self, field: Tensor, jac: Tensor) -> SCFFunctional:
         """Couple a Cartesian field only to the drive, leaving curvature unchanged."""
-        return self._replace(drive=self.drive + (field[:, None, None, None] * jac).sum(0))
+        return self._replace(drive=self.drive + self.project((field[:, None, None, None] * jac).sum(0)))
 
     def _structure_factors(self, q, p):
         chunk = max(1, 2_000_000 // len(q))
@@ -166,12 +179,20 @@ class SCFFunctional(NamedTuple):
         return (x.square() @ self.pool) / self.multiplicity
 
     def energy(self, x: Tensor) -> Tensor:
+        # Extend the constrained functional to an SPD problem on the full
+        # space: E(Px) + k ||(1-P)x||²/2. This preserves the physical root
+        # and lets arbitrary output cotangents use the same implicit solve.
+        normal = 0.0
+        if self.wq.ndim == 2:
+            tangent = self.project(x)
+            normal = self._normal_stiffness() * (x - tangent).square().sum()
+            x = tangent
         onsite = _dot(x, _apply_blocks(self.hardness, x, self.ell))
         z = self._power(x)
         xc = _dot(self.u, (z / (1 + (1 + z).sqrt())).square())
         plus, minus = self._bonds(x)
         bond = _dot(self.kappa[0], plus.square()) + _dot(self.kappa[1], minus.square())
-        return 0.5 * onsite + self.reciprocal_energy(x) + xc + 0.25 * bond - _dot(self.drive, x)
+        return 0.5 * (onsite + normal) + self.reciprocal_energy(x) + xc + 0.25 * bond - _dot(self.drive, x)
 
     def _xc_factors(self, x):
         # grad = a x, Hessian = a I + b x x^T in each shell/degree.
@@ -183,13 +204,22 @@ class SCFFunctional(NamedTuple):
         return a, b
 
     def gradient(self, x: Tensor) -> Tensor:
+        raw, x = x, self.project(x)
         a, _ = self._xc_factors(x)
-        return self._quadratic(x) + x * (a @ self.pool.T) - self.drive
+        grad = self._quadratic(x) + x * (a @ self.pool.T) - self.drive
+        if self.wq.ndim == 2:
+            grad = self.project(grad) + self._normal_stiffness() * (raw - x)
+        return grad
 
     def hvp(self, x: Tensor, v: Tensor) -> Tensor:
+        raw, v = v, self.project(v)
+        x = self.project(x)
         a, b = self._xc_factors(x)
         xv = (x * v) @ self.pool
-        return self._quadratic(v) + v * (a @ self.pool.T) + x * ((b * xv) @ self.pool.T)
+        hv = self._quadratic(v) + v * (a @ self.pool.T) + x * ((b * xv) @ self.pool.T)
+        if self.wq.ndim == 2:
+            hv = self.project(hv) + self._normal_stiffness() * (raw - v)
+        return hv
 
     def inverse_blocks(self):
         return torch.cholesky_inverse(torch.linalg.cholesky(self.hardness))
@@ -209,7 +239,7 @@ def solve_variational_scf(f: SCFFunctional, config: VariationalSCFConfig):
     energies = [x.new_zeros(())]
     if config.max_scf_iters:
         inv = f.inverse_blocks()
-        pre = _apply_blocks(inv, grad, f.ell)
+        pre = f.project(_apply_blocks(inv, grad, f.ell))
         direction = -pre
     for _ in range(config.max_scf_iters):
         if grad.square().mean() <= tol**2:
@@ -234,10 +264,10 @@ def solve_variational_scf(f: SCFFunctional, config: VariationalSCFConfig):
             step = 0.5 * step
         else:
             raise RuntimeError("SCF Armijo search failed to find a finite descent step")
-        x = x + step * direction
+        x = f.project(x + step * direction)
         energies.append(energies[-1] + change)
         new_grad = f.gradient(x)
-        new_pre = _apply_blocks(inv, new_grad, f.ell)
+        new_pre = f.project(_apply_blocks(inv, new_grad, f.ell))
         beta = (_dot(new_pre, new_grad - grad) / _dot(grad, pre)).clamp_min(0)
         direction = -new_pre + beta * direction
         grad, pre = new_grad, new_pre
@@ -385,20 +415,24 @@ def _reciprocal_factors(hartree, pos, cell, k_tf, disabled):
 class VariationalMultipoleSCF(nn.Module):
     """Predict a strictly convex functional and minimize it at each geometry."""
 
-    def __init__(self, config: VariationalSCFConfig | None = None, *, cutoff: float = 4.0):
+    def __init__(
+        self, config: VariationalSCFConfig | None = None, *, cutoff: float = 4.0,
+        physical_basis: AnalyticalPhysicalBasisDecoder | None = None,
+    ):
         super().__init__()
         self.config = config or VariationalSCFConfig()
         self.cutoff = cutoff
+        self.n_shells = shells = physical_basis.n_shells if physical_basis is not None else 3
         width = self.config.hidden_dim
         self.species = nn.Embedding(100, 8)
         self.site_net = nn.Sequential(nn.Linear(64 + 8, width), nn.SiLU())
-        self.factor = nn.Linear(width, 7 * 3 * 3)
-        self.anharmonic = nn.Linear(width, 3 * 7)
+        self.factor = nn.Linear(width, 7 * shells * shells)
+        self.anharmonic = nn.Linear(width, shells * 7)
         self.edge_net = nn.Sequential(nn.Linear(2 * width + 8, width), nn.SiLU())
-        self.bond = nn.Linear(width, 2 * 3 * 7)
-        self.drive_edge = nn.Linear(width, 3 * 7)
+        self.bond = nn.Linear(width, 2 * shells * 7)
+        self.drive_edge = nn.Linear(width, shells * 7)
         self.drive_site = nn.ModuleList(
-            nn.Linear(GROUPS[NATURAL_GROUP_FOR_ELL[degree]][0], 3, bias=False) for degree in range(7)
+            nn.Linear(GROUPS[NATURAL_GROUP_FOR_ELL[degree]][0], shells, bias=False) for degree in range(7)
         )
         self.w_q = nn.Parameter(torch.tensor([0.012, -0.009, 0.006]))
         self.w_p = nn.Parameter(torch.tensor([0.010, 0.006, -0.008]))
@@ -408,6 +442,7 @@ class VariationalMultipoleSCF(nn.Module):
         self.register_buffer("parity", torch.tensor([1.0, -1.0, 1.0, -1.0, 1.0, -1.0, 1.0]), persistent=False)
         self.register_buffer("multiplicity", torch.arange(1.0, 14.0, 2.0), persistent=False)
         self.register_buffer("identity", torch.eye(3), persistent=False)
+        self.register_buffer("shell_identity", torch.eye(shells), persistent=False)
         self.register_buffer("frequencies", torch.arange(1.0, 9.0), persistent=False)
         # Small positive edge stiffness keeps the site preconditioner effective
         # even for high coordination. Scale the initial weights, never the gradients.
@@ -426,10 +461,24 @@ class VariationalMultipoleSCF(nn.Module):
         self.w_p_field = None
         if self.config.enable_bond_dipole:
             self._init_field_bond()
+        self.physical_basis = None
+        if physical_basis is not None:
+            self.bind_physical_basis(physical_basis)
+
+    def bind_physical_basis(self, basis: AnalyticalPhysicalBasisDecoder) -> None:
+        if basis.n_shells != self.n_shells or basis.l_max != 6:
+            raise ValueError(f"Variational SCF requires n_shells={self.n_shells} and l_max=6")
+        self.physical_basis = basis.to(self.identity.device)
+        # Keep legacy state slots for checkpoint compatibility. The analytical
+        # path never reads these parameters, even for the external field.
+        self.w_q.requires_grad_(False)
+        self.w_p.requires_grad_(False)
+        if self.w_p_field is not None:
+            self.w_p_field.requires_grad_(False)
 
     def _init_field_bond(self):
         self.w_p_field = nn.Parameter(self.w_p.detach().clone())
-        self.field_bond = nn.Linear(self.config.hidden_dim, 3 * 7).to(self.w_p).train(self.training)
+        self.field_bond = nn.Linear(self.config.hidden_dim, self.n_shells * 7).to(self.w_p).train(self.training)
         with torch.no_grad():
             self.field_bond.weight.mul_(self.config.drive_init_scale)
             self.field_bond.bias.zero_()
@@ -442,9 +491,9 @@ class VariationalMultipoleSCF(nn.Module):
         """
         # The macroscopic coupling survives disabling microscopic screening.
         # Legacy v1 models retain the original shared moment projection.
-        wp_field = f.wp if self.w_p_field is None else self.w_p_field
-        onsite = self.identity[:, None, [1, 2, 0]] * wp_field[:, None]
-        jac = F.pad(onsite, (1, 45))[:, None].expand(-1, len(site), -1, -1)
+        wp_field = f.wp if self.w_p_field is None or self.physical_basis is not None else self.w_p_field
+        onsite = self.identity[:, None, None, [1, 2, 0]] * wp_field[..., None]
+        jac = F.pad(onsite, (1, 45)).expand(-1, len(site), -1, -1)
         if self.field_bond is None:
             return jac
 
@@ -452,7 +501,7 @@ class VariationalMultipoleSCF(nn.Module):
         # gamma is even under reversal, so gamma : (bj - bi) is odd.
         i, j = f.edge
         reverse = self.edge_net(torch.cat((site[j], site[i], rbf), dim=1))
-        gamma = self.field_bond(0.5 * (features + reverse)).view(-1, 3, 7) * env
+        gamma = self.field_bond(0.5 * (features + reverse)).view(-1, self.n_shells, 7) * env
         # Adjoint of _bonds' minus projection. The two directions contribute
         # equally, including for periodic self-images, hence the factor 1/2.
         vec = 0.5 * vec_cyclic[:, [2, 0, 1]].T[:, :, None, None]
@@ -476,16 +525,17 @@ class VariationalMultipoleSCF(nn.Module):
         with_dipole: bool = False,
     ) -> SCFFunctional | tuple[SCFFunctional, Tensor]:
         site = self.site_net(torch.cat((s_1, self.species(z)), dim=1))
-        factor = self.identity + 0.1 * self.factor(site).reshape(-1, 7, 3, 3)
-        k = self.config.eta_min * self.identity + factor @ factor.mT
-        u = F.softplus(self.anharmonic(site)).reshape(-1, 3, 7)
+        shells = self.n_shells
+        factor = self.shell_identity + 0.1 * self.factor(site).reshape(-1, 7, shells, shells)
+        k = self.config.eta_min * self.shell_identity + factor @ factor.mT
+        u = F.softplus(self.anharmonic(site)).reshape(-1, shells, 7)
 
         i, j = edge
         t = vec_cyclic.norm(dim=1) / self.cutoff
         env = _envelope(t)[:, None, None]
         rbf = (math.pi * t[:, None] * self.frequencies).sin()
         features = self.edge_net(torch.cat((site[i], site[j], rbf), dim=1))
-        kappa = F.softplus(self.bond(features)).view(-1, 2, 3, 7).transpose(0, 1) * env
+        kappa = F.softplus(self.bond(features)).view(-1, 2, shells, 7).transpose(0, 1) * env
         sh = o3.spherical_harmonics(list(range(7)), vec_cyclic, normalize=True, normalization="component")[
             :, None, :
         ]
@@ -496,15 +546,21 @@ class VariationalMultipoleSCF(nn.Module):
             n, _, _, sl = GROUPS[NATURAL_GROUP_FOR_ELL[degree]]
             parts.append(project_channels(proj, h_1[:, sl].reshape(len(z), n, 2 * degree + 1)))
         drive = torch.cat(parts, dim=2)
-        radial = self.drive_edge(features).view(-1, 3, 7) * env
+        radial = self.drive_edge(features).view(-1, shells, 7) * env
         drive = drive.index_add(0, i, (radial @ self.pool.T) * sh)
 
-        wq, wp = self.w_q, self.w_p
-        if disable_screening:
-            wq, wp = torch.zeros_like(wq), torch.zeros_like(wp)
+        if self.physical_basis is not None:
+            wq, wp = self.physical_basis.moment_weights(z, drive.dtype)
+        elif disable_screening:
+            wq, wp = torch.zeros_like(self.w_q), torch.zeros_like(self.w_p)
+        else:
+            wq, wp = self.w_q, self.w_p
         # Delta E_screen + E_self_iso(delta) leaves this linear term
         # and the positive reciprocal quadratic form only.
-        drive = drive - _adjoint(screening["phi"], screening["field_cart"], wq, wp)
+        if not disable_screening:
+            drive = drive - _adjoint(screening["phi"], screening["field_cart"], wq, wp)
+        if self.physical_basis is not None:
+            drive = _project_neutral(drive, wq)
         g, kernel, c, s = _reciprocal_factors(
             hartree, pos_def, cell_def, screening["k_tf"], disable_screening
         )
@@ -543,8 +599,8 @@ class VariationalMultipoleSCF(nn.Module):
         config = self.config if scf_max_iters is None else replace(self.config, max_scf_iters=scf_max_iters)
         if frozen_delta is not None:
             if frozen_delta.shape != f.drive.shape:
-                raise ValueError("frozen_delta must have shape (N, 3, 49)")
-            x = frozen_delta.detach()
+                raise ValueError(f"frozen_delta must have shape (N, {self.n_shells}, 49)")
+            x = f.project(frozen_delta.detach())
             with torch.no_grad():
                 grad = f.gradient(x)
                 info = dict(
@@ -573,6 +629,9 @@ class VariationalMultipoleSCF(nn.Module):
         else:
             energy = f.energy(x)
         return dict(delta_coeff_scf=x, energy_scf_relax=energy, **info)
+
+
+VariationalSCFLayer = VariationalMultipoleSCF
 
 
 def _backbone_features(backbone, graph, pos, cell, strain=None):
@@ -789,6 +848,7 @@ class PxDSCFModel(nn.Module):
         scf_config: VariationalSCFConfig | None = None,
         *,
         config: PxDEPCConfig | None = None,
+        physical_basis: AnalyticalPhysicalBasisDecoder | None = None,
         **model_kwargs,
     ):
         super().__init__()
@@ -801,7 +861,11 @@ class PxDSCFModel(nn.Module):
             config = None
         if base is not None and (config is not None or model_kwargs):
             raise ValueError("Pass either a constructed base model or EPC construction arguments")
-        self.base = base if base is not None else PxDEPCModel(config=config, **model_kwargs)
+        self.base = base if base is not None else PxDEPCModel(
+            config=config, physical_basis=physical_basis, **model_kwargs
+        )
+        if base is not None and physical_basis is not None:
+            self.base.bind_physical_basis(physical_basis)
         self.use_frozen_backbone_jvp = True
         # A smooth new bond term alone would still inherit the C1 edge
         # dependence of the trial features. Only the wrapped modules opt in.
@@ -817,13 +881,18 @@ class PxDSCFModel(nn.Module):
             for module in (self.backbone, *self.backbone.blocks):
                 module.c2_cutoff = True
         self.bridge.flow_refiner.hartree.enable_c2_taper()
-        self.scf_layer = VariationalMultipoleSCF(scf_config, cutoff=self.config.cutoff).to(
-            device=self.dev, dtype=self._inference_dtype()
-        )
+        self.scf_layer = VariationalMultipoleSCF(
+            scf_config, cutoff=self.config.cutoff, physical_basis=self.base.physical_basis,
+        ).to(device=self.dev, dtype=self._inference_dtype())
         self.born_head = self.eps_bg_head = None
         self._dielectric_config = None
         self.train(self.base.training)
         self._restore_angular_precision()
+
+    def bind_physical_basis(self, basis: AnalyticalPhysicalBasisDecoder) -> None:
+        """Switch a loaded model to a shared analytical trial and response map."""
+        self.base.bind_physical_basis(basis)
+        self.scf_layer.bind_physical_basis(basis)
 
     def train(self, mode=True):
         """Keep the frozen trial trunk in inference mode during SCF fitting."""
@@ -1294,9 +1363,13 @@ class PxDSCFModel(nn.Module):
                 )
             out["coeff_trial"] = out["coeff"]
             out["coeff"] = coeff = out["coeff_trial"] + x
-            if not disable_screening:
+            if self.base.physical_basis is not None:
+                q, p = f.moments(coeff)
+                out.update(charges=q, dipoles_cart=p)
+            elif not disable_screening:
                 dq, dp = f.moments(x)
                 q, p = out["charges"] + dq, out["dipoles_cart"] + dp
+            if not disable_screening:
                 total = hartree.solve_electrostatics(q, p, out["k_tf"], pos_def, cell_def)
                 out.update(charges=q, dipoles_cart=p, phi=total["phi"], field_cart=total["field_cart"])
             if self.dos_head is not None:
@@ -1408,7 +1481,11 @@ class PxDSCFModel(nn.Module):
         })
 
     def save_checkpoint(self, path, extra=None):
+        # The base decoder owns the shared tables in the checkpoint. This
+        # keeps a single source for the trial and variational moment maps.
         state = self.scf_layer.state_dict()
+        if self.scf_layer.physical_basis is not None:
+            state = {key: value for key, value in state.items() if not key.startswith("physical_basis.")}
         self._check_state(state)
         config = asdict(self.scf_layer.config)
         metadata = dict(scf_version="PxD-SCF-v1", scf_config=config, scf_layer=state)
@@ -1476,6 +1553,8 @@ class PxDSCFModel(nn.Module):
         else:
             layer.field_bond = None
             layer.w_p_field = None
+        if layer.physical_basis is not None:
+            weights = {**weights, **layer.physical_basis.state_dict(prefix="physical_basis.")}
         layer.load_state_dict(weights, strict=True)
         self._restore_heads(field)
 

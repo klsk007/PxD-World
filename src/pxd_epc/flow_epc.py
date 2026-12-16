@@ -4,14 +4,15 @@ Unifies:
   1. DualParityBridge / GeminiXBridge (state_dict-compatible with PxD-Bridge v2.x & DFT-1616).
   2. ScreenedEquivariantFlowRefiner: multi-step deterministic Heun/Euler SCF ODE coupled at
      every step with reciprocal-space Thomas-Fermi screened electrostatics (Phi_I, E_I).
-  3. Multipole density readout producing (N, 3, 49) spherical harmonic coefficients c_rho
-     (wrapping EdenGNN when available, or NativeMultipoleDecoder standalone).
+  3. Multipole density readout producing (N, K, 49) spherical harmonic coefficients c_rho
+     (analytical physical basis, native neural decoder, or EdenGNN).
 """
 
 from __future__ import annotations
 
 import math
 from pathlib import Path
+from typing import TYPE_CHECKING
 import torch
 from torch import nn
 
@@ -22,6 +23,9 @@ from e3nn import o3
 
 from .graph import radial_envelope
 from .screening import ScreenedHartreeLayer
+
+if TYPE_CHECKING:
+    from .physical_basis import AnalyticalPhysicalBasisDecoder
 
 IRREPS = "64x0e+64x0o+20x1o+20x1e+16x2o+16x2e+8x3o+8x3e+6x4o+6x4e+5x5e+5x5o+4x6e+4x6o"
 _IRREPS_OBJ = o3.Irreps(IRREPS)
@@ -432,6 +436,56 @@ class SinusoidalTimeEmbedding(nn.Module):
         return self.mlp(emb)
 
 
+class BridgeMultipoleHead(nn.Module):
+    """Read out trial multipoles from the frozen-backbone bridge at each flow stage.
+
+    The scalar context gates channel mixing, shared over all m of a degree.
+    Neither probe positions nor radial functions enter the head.
+    """
+
+    def __init__(self, n_shells: int, width: int = 96):
+        super().__init__()
+        self.n_shells = n_shells
+        self.species = nn.Embedding(119, 32)
+        self.context = nn.Sequential(
+            nn.Linear(64 + 64 + 32, width), nn.SiLU(),
+            nn.Linear(width, width), nn.SiLU(),
+        )
+        self.monopole = nn.Linear(width, n_shells)
+        self.direct = nn.Linear(64, n_shells, bias=False)
+        self.offset = nn.Embedding(119, n_shells)
+        self.gates = nn.Linear(width, 6 * 32)
+        self.values = nn.ModuleList()
+        self.outputs = nn.ModuleList()
+        for degree in range(1, 7):
+            n = GROUPS[NATURAL_GROUP_FOR_ELL[degree]][0]
+            self.values.append(nn.Linear(n, 32, bias=False))
+            self.outputs.append(nn.Linear(32, n_shells, bias=False))
+        # Precondition the output channels of the L2-normalized basis. The
+        # diffuse shells and high angular orders have smaller typical moments.
+        amplitude = [1., 1., 1., 1., .55, .18, .55, .3, .45, .25, .35, .16]
+        self.register_buffer("gain", torch.tensor(amplitude[:n_shells])[None, :, None],
+                             persistent=False)
+        with torch.no_grad():
+            nn.init.zeros_(self.offset.weight)
+            self.direct.weight.mul_(.06)
+            for layer in self.outputs:
+                layer.weight.mul_(.08)
+
+    def forward(self, h, s, z, scale, centers):
+        context = self.context(torch.cat([s, 8 * centers[z], self.species(z)], dim=1))
+        scalar = self.monopole(context) + self.direct(s) + self.offset(z)
+        gates = 1. + self.gates(context).reshape(len(z), 6, 32, 1)
+        blocks = [4. * scalar[..., None]]
+        for ell, factor in enumerate((.55, .30, .16, .10, .05, .04), 1):
+            n, _, _, sl = GROUPS[NATURAL_GROUP_FOR_ELL[ell]]
+            x = (h[:, sl] / scale[sl]).reshape(len(z), n, 2 * ell + 1)
+            value = project_channels(self.values[ell - 1], x)
+            out = project_channels(self.outputs[ell - 1], value * gates[:, ell - 1])
+            blocks.append(factor * out)
+        return self.gain * torch.cat(blocks, dim=-1)
+
+
 class ScreenedEquivariantFlowRefiner(nn.Module):
     """Deterministic O(3)-equivariant SCF Flow Refiner coupled with ScreenedHartreeLayer.
 
@@ -517,6 +571,16 @@ class ScreenedEquivariantFlowRefiner(nn.Module):
         # while initializing field-injection receivers to small non-zero weights so
         # backprop unlocks (q_proj, p_proj) immediately on step 1 instead of stalling at 0*0!
         self.reset_field_injection_parameters(std=0.02)
+        self.multipole_head = None
+
+    def enable_multipole_head(self, n_shells: int):
+        if self.multipole_head is None or self.multipole_head.n_shells != n_shells:
+            self.multipole_head = BridgeMultipoleHead(n_shells).to(self.scale).train(self.training)
+
+    def trial_coefficients(self, h, s, z, physical_basis):
+        if physical_basis.orthogonal and self.multipole_head is not None:
+            h = self.multipole_head(h, s, z, self.scale, self.centers)
+        return physical_basis.coefficients(h, z)
 
     def reset_field_injection_parameters(self, std: float = 0.02, seed: int = 202604):
         """Initialize (phi_to_ctx, field_to_1o) with small deterministic weights without touching global RNG."""
@@ -560,6 +624,33 @@ class ScreenedEquivariantFlowRefiner(nn.Module):
         )
         return center, neighbor, rbf, env_norm, sh
 
+    def _screening(
+        self, h, s, z, pos_def, cell_def, physical_basis: AnalyticalPhysicalBasisDecoder | None,
+        *, disabled: bool = False,
+    ):
+        """Use the same charge map in every ODE stage and at the trial endpoint."""
+        if physical_basis is None:
+            if not disabled:
+                return self.hartree(h, s, pos_def, cell_def)
+            q, p = h.new_zeros(len(z)), h.new_zeros((len(z), 3))
+            coeff = None
+        else:
+            coeff = self.trial_coefficients(h, s, z, physical_basis)
+            q, p = physical_basis.exact_multipole_moments(coeff, z)
+        k_tf = self.hartree.screening_wavevector(s)
+        if disabled:
+            zeros = torch.zeros_like(p)
+            result = dict(
+                energy=h.sum() * 0.0, phi=torch.zeros_like(q), field_cart=zeros,
+                field_cyclic=zeros, k_tf=k_tf,
+            )
+        else:
+            result = self.hartree.solve_electrostatics(q, p, k_tf, pos_def, cell_def)
+        result.update(charges=q, dipoles_cart=p)
+        if coeff is not None:
+            result["coeff"] = coeff
+        return result
+
     def velocity(
         self,
         h_t,
@@ -571,6 +662,7 @@ class ScreenedEquivariantFlowRefiner(nn.Module):
         cell_def,
         geom_cache,
         disable_screening: bool = False,
+        physical_basis: AnalyticalPhysicalBasisDecoder | None = None,
     ):
         dtype = h_t.dtype
         scale = self.scale.to(dtype)
@@ -587,7 +679,7 @@ class ScreenedEquivariantFlowRefiner(nn.Module):
             phi_inj = h_t.new_zeros((n_atoms, 64))
             field_scaled = None
         else:
-            elec = self.hartree(h_t, s_t, pos_def, cell_def)
+            elec = self._screening(h_t, s_t, z, pos_def, cell_def, physical_basis)
             phi_scaled = 3.0 * torch.asinh(elec["phi"].unsqueeze(-1) / 3.0)
             phi_inj = self.phi_to_ctx(phi_scaled)
             field_scaled = soft_guard(elec["field_cyclic"].unsqueeze(1), limit=10.0)  # (N, 1, 3)
@@ -665,6 +757,7 @@ class ScreenedEquivariantFlowRefiner(nn.Module):
         vec: torch.Tensor,
         n_steps: int | None = None,
         disable_screening: bool = False,
+        physical_basis: AnalyticalPhysicalBasisDecoder | None = None,
     ) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
         steps = self.n_steps if n_steps is None else int(n_steps)
         s_0 = self.std_scalar(h_0, z)
@@ -688,6 +781,7 @@ class ScreenedEquivariantFlowRefiner(nn.Module):
                     cell_def,
                     geom_cache,
                     disable_screening=disable_screening,
+                    physical_basis=physical_basis,
                 )
                 if self.solver == "heun":
                     h_pred = h + dt * v1
@@ -702,6 +796,7 @@ class ScreenedEquivariantFlowRefiner(nn.Module):
                         cell_def,
                         geom_cache,
                         disable_screening=disable_screening,
+                        physical_basis=physical_basis,
                     )
                     v_step = 0.5 * (v1 + v2)
                 else:
@@ -710,21 +805,9 @@ class ScreenedEquivariantFlowRefiner(nn.Module):
                 velocities.append(v_step)
 
         s_final = self.std_scalar(h, z)
-        if disable_screening:
-            _, _, k_tf = self.hartree.readout_multipoles(h, s_final)
-            z_q = h.new_zeros(len(z))
-            z_p = h.new_zeros((len(z), 3))
-            screening_out = dict(
-                energy=h.sum() * 0.0,
-                phi=z_q,
-                field_cart=z_p,
-                field_cyclic=z_p,
-                k_tf=k_tf,
-                charges=z_q,
-                dipoles_cart=z_p,
-            )
-        else:
-            screening_out = self.hartree(h, s_final, pos_def, cell_def)
+        screening_out = self._screening(
+            h, s_final, z, pos_def, cell_def, physical_basis, disabled=disable_screening
+        )
         info = dict(
             h_0=h_0,
             s_0=s_0,
@@ -790,6 +873,7 @@ class ScreenedFlowBridge(nn.Module):
         vec: torch.Tensor,
         flow_steps: int | None = None,
         disable_screening: bool = False,
+        physical_basis: AnalyticalPhysicalBasisDecoder | None = None,
     ) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
         f_nat, f_odd = self.readout(x2, x4, x7, x2_odd, x4_odd, x7_odd)
         geom = self.moments(f_nat, z, edge, vec)
@@ -804,6 +888,7 @@ class ScreenedFlowBridge(nn.Module):
             vec,
             n_steps=flow_steps,
             disable_screening=disable_screening,
+            physical_basis=physical_basis,
         )
         return h_1, info
 

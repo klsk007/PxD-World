@@ -1,0 +1,39 @@
+{
+  "method": "Block Davidson, fixed equilibrium NC Hamiltonian",
+  "mesh": [
+    24,
+    24,
+    24
+  ],
+  "n_irreducible": 413,
+  "overlap_count": 1728,
+  "tolerance_eV": 0.001,
+  "max_residual_eV": 0.000994610301270916,
+  "max_steps": 11,
+  "mean_steps": 7.709443099273607,
+  "inversion_max_difference_eV": 2.4684277022402057e-07,
+  "pw_rms_eV": 0.006062285165228671,
+  "pw_max_abs_eV": 0.7454184618742836,
+  "pw_time_reversal_max_abs_eV": 0.7451554002741965,
+  "pw_errors_over_5meV": 5,
+  "min_energy_above_Fermi_outliers_eV": 9.880244908638112,
+  "active_window_eV": 3.0,
+  "n_active": 1839,
+  "active_max_abs_eV": 0.00025868358928349267,
+  "active_rms_eV": 0.0002470938247451739,
+  "active_pw_time_reversal_max_eV": 4.213440973899196e-08,
+  "pw_mean_error_eV": -0.0003142074053086831,
+  "pw_max_abs_per_band_eV": [
+    0.0002525533203310282,
+    0.00025082338752824285,
+    0.00025023148625180625,
+    0.0002560016074948379,
+    0.0002560053794855577,
+    0.00025922642211284597,
+    0.0002671871317829755,
+    0.0009179687710769713,
+    0.7454184618742836
+  ],
+  "cold_start_max_eV": 3.371727864021068e-06,
+  "cold_start_near_fermi_max_eV": 3.836461814898939e-09
+}

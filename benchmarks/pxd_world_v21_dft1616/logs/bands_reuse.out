@@ -1,0 +1,112 @@
+{
+  "vasp_scf": {
+    "mae_band_meV": {
+      "mean": 0.0,
+      "median": 0.0
+    },
+    "mae_aligned_meV": {
+      "mean": 0.0,
+      "median": 0.0
+    },
+    "mean_shift_meV": {
+      "mean": 0.0,
+      "median": 0.0
+    },
+    "gap_eV": {
+      "mean": 1.2458917,
+      "median": 0.0
+    },
+    "gap_err_meV": {
+      "mean": 0.0,
+      "median": 0.0
+    }
+  },
+  "edengnn_archived": {
+    "mae_band_meV": {
+      "mean": 130.41124872524546,
+      "median": 59.35428614863018
+    },
+    "mae_aligned_meV": {
+      "mean": 66.6053581261842,
+      "median": 47.47615963739284
+    },
+    "mean_shift_meV": {
+      "mean": 86.5103324744893,
+      "median": 16.7881855585259
+    },
+    "gap_eV": {
+      "mean": 1.281644,
+      "median": 0.0
+    },
+    "gap_err_meV": {
+      "mean": 35.75230000000005,
+      "median": 0.0
+    }
+  },
+  "pxd_dft1616_archived": {
+    "mae_band_meV": {
+      "mean": 141.49908417242233,
+      "median": 64.84813965666117
+    },
+    "mae_aligned_meV": {
+      "mean": 64.4377159424479,
+      "median": 55.34139234563285
+    },
+    "mean_shift_meV": {
+      "mean": 97.22939466590766,
+      "median": -2.1283444023399056
+    },
+    "gap_eV": {
+      "mean": 1.2759689,
+      "median": 0.0
+    },
+    "gap_err_meV": {
+      "mean": 30.077200000000204,
+      "median": 0.0
+    }
+  },
+  "edengnn": {
+    "mae_band_meV": {
+      "mean": 116.07468545227441,
+      "median": 109.87239955814843
+    },
+    "mae_aligned_meV": {
+      "mean": 67.56734571114316,
+      "median": 61.11921917611333
+    },
+    "mean_shift_meV": {
+      "mean": -77.53712877762264,
+      "median": -73.01020540701222
+    },
+    "gap_eV": {
+      "mean": 1.2766360999999997,
+      "median": 0.0
+    },
+    "gap_err_meV": {
+      "mean": 95.09779999999996,
+      "median": 0.0
+    }
+  },
+  "pxd_dft1616": {
+    "mae_band_meV": {
+      "mean": 111.79178365036546,
+      "median": 81.59071691849334
+    },
+    "mae_aligned_meV": {
+      "mean": 66.89096577241072,
+      "median": 68.68585992893172
+    },
+    "mean_shift_meV": {
+      "mean": -66.58025929087981,
+      "median": -38.95382081894504
+    },
+    "gap_eV": {
+      "mean": 1.2711580000000002,
+      "median": 0.0
+    },
+    "gap_err_meV": {
+      "mean": 100.16670000000013,
+      "median": 0.0
+    }
+  }
+}

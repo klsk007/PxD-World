@@ -19,6 +19,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+qe = ["h5py>=3.7"]
 dielectric = [
   "phonopy>=2.30",
   "pyyaml>=6",
@@ -35,6 +36,7 @@ full = [
   # installed from their respective repositories / wheels.
 ]
 dev = [
+  "h5py>=3.7",
   "pytest>=7.4",
   "phonopy>=2.30",
   "pyyaml>=6",
@@ -55,3 +57,6 @@ pxd-epw = "pxd_epc.cli:epw_main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

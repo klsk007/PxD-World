@@ -1,0 +1,61 @@
+{
+  "checkpoint_sha256": "784cf1b56cfe4bd5fed5859a2754565b01e76015ed8f286c8acb3e5a51c8fbb1",
+  "material_ids": [
+    "mp-1009831",
+    "mp-1062805",
+    "mp-978489",
+    "mp-10733",
+    "mp-1080202",
+    "mp-631512",
+    "mp-761111",
+    "mp-13067",
+    "mp-1220374",
+    "mp-7917"
+  ],
+  "modes": [
+    "converged",
+    "frozen_trial"
+  ],
+  "sha256": {
+    "mp-1009831": {
+      "converged": "59984cba1f7720822a38bde969c16d14c34500c18b9e85bebee206550e9ffe90",
+      "frozen_trial": "dce5ed5db48f7720c4334c4917383efa269becf61765901045f4f414f214b306"
+    },
+    "mp-1062805": {
+      "converged": "03d352dbb7319d4d218faf8095ce6816a21db7c857c8402adce43c19d6da5b5e",
+      "frozen_trial": "e3b5eaf20275807527b73f367d3e987e417ee1ebe02b6332898a471654f55056"
+    },
+    "mp-978489": {
+      "converged": "2caf63180b1fdf90d2fdae3389282e7751a91e67f61a003e6d3da39b3f792b65",
+      "frozen_trial": "fb8ca511214fab7d23ae556a33f14dd1cb1015996d6f016ce86928732c7ac1e8"
+    },
+    "mp-10733": {
+      "converged": "382f681366e9741a816a7aa926cd64ca48108901aef29db6ea8b40be858983e3",
+      "frozen_trial": "00a566e0816943bf8e314761a95b118211f29ae0b03fa7e0635d23497bf4f7ed"
+    },
+    "mp-1080202": {
+      "converged": "fa2e0c2d67304d1d97966778d1329528ce120932860e831d387078287b299f32",
+      "frozen_trial": "29e2b8e1bf1fd5e63b23f52221024fc830982b6c977756ee3d054a2f0cc9cc01"
+    },
+    "mp-631512": {
+      "converged": "24432d9a83121161dda907df1ea551a2bb93b82c258f111e4ba7dc184ec662e6",
+      "frozen_trial": "eed42e2c785e8a970ee8e2061fd450875177e8d205240604d0b14ac230721c23"
+    },
+    "mp-761111": {
+      "converged": "5f384312d4f84b2a45e54787f3322688a1b2f9e6d9a614acd6bd7a721550ab81",
+      "frozen_trial": "8235e02751b3a720c71ef5fb3a4b65a5db7e5ade7fb0a4b6b892e65a8956230e"
+    },
+    "mp-13067": {
+      "converged": "cc11d35fb292817743d451b75165e8e8d7df552f79bece279c9693480cadcff7",
+      "frozen_trial": "aeb88a79b8b62203a72c43c14859dc95889b6ca40c1bc1acc26de87ea0886a34"
+    },
+    "mp-1220374": {
+      "converged": "93fb9a2f8b216393ad66399dfe30876fdebc030eb9a345375bc344dab0bb5a1b",
+      "frozen_trial": "f0e922fca2816b7a66ad0eec0769d30ad3cc4d9486d1ea334aefef993c6ae4d5"
+    },
+    "mp-7917": {
+      "converged": "02227c83b4cd1d0a50acb6ba29a594fde7a77e9fa017278cea4aa47589e87302",
+      "frozen_trial": "0c515f26f0290539c6c95f339e04a7b39e2b20af0ba97a0ee857ef655a5cee90"
+    }
+  }
+}

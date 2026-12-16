@@ -1163,6 +1163,14 @@ def _extract_vec3(line: str) -> list[float]:
 def _parse_phono3py_supercell_and_displacements(
     xz_path: Path, max_displaced: int = 10
 ) -> tuple[Atoms, list[tuple[str, Atoms, np.ndarray]]]:
+    """Preserve the two-value interface for callers that only need displacements."""
+    ref_atoms, frames, _ = _parse_phono3py_with_equilibrium_forces(xz_path, max_displaced)
+    return ref_atoms, frames
+
+
+def _parse_phono3py_with_equilibrium_forces(
+    xz_path: Path, max_displaced: int = 10
+) -> tuple[Atoms, list[tuple[str, Atoms, np.ndarray]], np.ndarray]:
     """Stream-parse `supercell` and `displacement_pairs` from `phono3py_params.yaml.xz`."""
     with lzma.open(xz_path, "rt", encoding="utf-8") as fp:
         lines = fp.read().splitlines()
@@ -1366,7 +1374,7 @@ def build_nims_phonondb_pbe_dataset(
     compound_stats: list[dict[str, Any]] = []
     for comp, _ in chosen_list:
         xz_path = raw_dir / f"{comp}_phono3py_params.yaml.xz"
-        ref_atoms, disp_frames, eq_forces = _parse_phono3py_supercell_and_displacements(
+        ref_atoms, disp_frames, eq_forces = _parse_phono3py_with_equilibrium_forces(
             xz_path, max_displaced=displaced_per_compound
         )
         if _min_mic_distance(ref_atoms) < 0.75 or not disp_frames:

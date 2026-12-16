@@ -177,9 +177,12 @@ class ScreenedHartreeLayer(nn.Module):
         p_cyc = self.p_proj(vec_1o.transpose(1, 2)).squeeze(-1)  # (N, 3) cyclic (y, z, x)
         p_cart = p_cyc[:, [2, 0, 1]]  # (N, 3) Cartesian (x, y, z)
 
+        return q, p_cart, self.screening_wavevector(s_std)
+
+    def screening_wavevector(self, s_std: torch.Tensor) -> torch.Tensor:
+        """Strictly positive k_TF in inverse angstrom, independent of the moment map."""
         s_mean = s_std.mean(dim=0, keepdim=True)
-        k_tf = F.softplus(self.ktf_mlp(s_mean)).squeeze() + 1e-3  # strictly positive A^-1
-        return q, p_cart, k_tf
+        return F.softplus(self.ktf_mlp(s_mean)).squeeze() + 1e-3
 
     def _reciprocal_vectors(
         self,

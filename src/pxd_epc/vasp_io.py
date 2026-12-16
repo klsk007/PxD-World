@@ -54,7 +54,7 @@ def _split_potcar_blocks(potcar_path: str | Path) -> list[list[str]]:
         if line.strip().startswith("End of Dataset"):
             blocks.append(cur)
             cur = []
-    if not blocks and cur:
+    if cur and (not blocks or any("atomic pseudo charge-density" in s for s in cur)):
         blocks.append(cur)
     if not blocks:
         raise ValueError(f"No PAW datasets found in {path}")
@@ -81,9 +81,9 @@ def _potcar_block_z_and_zval(lines: list[str]) -> tuple[int, float]:
 
     zval = float(atomic_numbers[symbol])
     for line in lines[:40]:
-        m_z = re.search(r"ZVAL\s*=\s*([0-9.+-Ee]+)", line)
+        m_z = re.search(r"ZVAL\s*=\s*([0-9.+EeDd-]+)", line)
         if m_z:
-            zval = float(m_z.group(1))
+            zval = float(m_z.group(1).upper().replace("D", "E"))
             break
     return atomic_numbers[symbol], zval
 
@@ -94,11 +94,16 @@ def _parse_single_potcar_block(lines: list[str]) -> tuple[int, float, CubicSplin
     stripped = [s.strip() for s in lines]
     i_charge = stripped.index("atomic pseudo charge-density")
     i_nonloc = stripped.index("Non local Part", i_charge)
-    vals = np.fromstring(" ".join(stripped[i_charge + 1 : i_nonloc - 1]), sep=" ")
+    # Some datasets include a separator/header immediately before the
+    # nonlocal block, others end directly with the final row of charges.
+    rows = stripped[i_charge + 1 : i_nonloc]
+    if len(" ".join(rows[:-1]).split()) == 1000:
+        rows = rows[:-1]
+    vals = np.array(" ".join(rows).upper().replace("D", "E").split(), dtype=np.float64)
     if len(vals) != 1000:
         raise ValueError(f"Expected 1000 radial points for {symbol}, got {len(vals)}")
     i_local = stripped.index("local part")
-    gmax = float(stripped[i_local + 1])
+    gmax = float(stripped[i_local + 1].upper().replace("D", "E"))
     spline = CubicSpline(
         np.arange(1001) * gmax / 1000.0,
         np.r_[vals, 0.0],

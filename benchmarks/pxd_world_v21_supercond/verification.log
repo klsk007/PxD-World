@@ -1,0 +1,15 @@
+mgb2 converged_converged 39678 active couplings
+mgb2 converged_scf 39678 active couplings
+mgb2 converged_converged_k12 149166 active couplings
+mgb2 converged_converged_k16 350730 active couplings
+mgb2 converged_converged_k24 1159578 active couplings
+mgb2 frozen_trial_frozen_trial 39678 active couplings
+mgb2 frozen_trial_scf 39678 active couplings
+h3s converged_converged 26001 active couplings
+h3s converged_scf 25011 active couplings
+h3s converged_converged_k12 64827 active couplings
+h3s converged_converged_k16 184455 active couplings
+h3s converged_converged_k24 588105 active couplings
+h3s frozen_trial_frozen_trial 25011 active couplings
+h3s frozen_trial_scf 25011 active couplings
+Verified 2756607 active couplings and both sets of spectra.

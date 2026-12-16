@@ -1,0 +1,78 @@
+{
+  "n_changed_scf_tensors": 20,
+  "n_changed_scf_values": 93144,
+  "best_epoch": 32,
+  "checkpoint_sha256": "14ba582eaf353ecaf6d6fa83b95f42bbf0eb193d4502da21a8f2e552218e839b",
+  "v21_validation": {
+    "loss": 0.5915019363164902,
+    "ambient_pct": 0.22852033004164696,
+    "hydride_pct": 2.3946489890416465,
+    "delta_pct": 0.6065724889437357,
+    "trial_delta_pct": 0.6175123751163483,
+    "delta_005A_pct": 0.3973960801959038,
+    "sadl": 2.060462882121404,
+    "max_residual": 4.149330670349258e-08
+  },
+  "v22_validation": {
+    "loss": 0.31217871606349945,
+    "ambient_pct": 0.23016715298096338,
+    "hydride_pct": 0.16636267925302187,
+    "delta_pct": 0.1643113133807977,
+    "trial_delta_pct": 0.6175124744574229,
+    "delta_005A_pct": 0.10899911013742287,
+    "sadl": 1.7530249853928883,
+    "max_residual": 4.650077172105103e-08
+  },
+  "bench500": {
+    "converged": {
+      "unperturbed_pct": 0.35241146648900673,
+      "perturbed_pct": 0.39311196042502033,
+      "redistribution_Ne_pct": 0.193128420634834,
+      "redistribution_rel_pct": 2.400018113675292
+    },
+    "frozen_trial": {
+      "unperturbed_pct": 0.3545247562297553,
+      "perturbed_pct": 0.39531856717497854,
+      "redistribution_Ne_pct": 0.1947091539126565,
+      "redistribution_rel_pct": 2.4243973759031245
+    }
+  },
+  "pert100": {
+    "converged": {
+      "perturbed_pct": 0.3775986160404643
+    },
+    "frozen_trial": {
+      "perturbed_pct": 0.37735387274621834
+    }
+  },
+  "hydride_full_grid_validation": {
+    "summary": {
+      "v21_converged": {
+        "ref_pct": 2.364456363324374,
+        "pert_pct": 2.3899959339634824,
+        "delta_pct": 0.6201977005993532
+      },
+      "v21_frozen_trial": {
+        "ref_pct": 2.2479009030851365,
+        "pert_pct": 2.2955202043722984,
+        "delta_pct": 0.630631798088957
+      },
+      "v22_converged": {
+        "ref_pct": 0.1239925725678465,
+        "pert_pct": 0.20547824021264927,
+        "delta_pct": 0.1666748865864708
+      },
+      "v22_frozen_trial": {
+        "ref_pct": 2.247900895663044,
+        "pert_pct": 2.295520191491173,
+        "delta_pct": 0.6306318322411255
+      }
+    },
+    "sadl_audit": {
+      "id": "CaH6_150GPa_rattle_chg_03",
+      "polar_feature_relative_l2": 2.909517888838309e-06,
+      "sadl_gradient_l2": 1.4151254892349243,
+      "penalty": 1.9399290084838867
+    }
+  }
+}

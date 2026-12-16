@@ -1,0 +1,596 @@
+{
+  "iq": 4,
+  "mode": 11,
+  "ik": 128,
+  "jk": 384,
+  "band": 4,
+  "q": [
+    0.5,
+    0,
+    0
+  ],
+  "k": [
+    0.25,
+    0,
+    0
+  ],
+  "kprime": [
+    0.75,
+    0,
+    0
+  ],
+  "folded_k": [
+    0.5,
+    0,
+    0
+  ],
+  "folded_bands": [
+    8,
+    9
+  ],
+  "displacement": [
+    [
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.6895078394254149,
+      0.15677671820425215
+    ],
+    [
+      0.0,
+      0.15677671820425176,
+      0.6895078394254162
+    ]
+  ],
+  "energy_meV": 221.88810443350258,
+  "step_A": 0.01,
+  "indices": "zero-based",
+  "scf_mesh": [
+    4,
+    8,
+    8
+  ],
+  "fixed_density_kpoints": [
+    [
+      0.5,
+      0,
+      0
+    ]
+  ],
+  "definition": "Alternate sign along a1. Unit Cartesian pattern e/sqrt(M) normalized in one primitive cell. Average \u00b1 gaps divided by 2*step. Smooth matrix element from the odd component of the paired LOCPOTs. The reverse-triangle bound concerns the discrepancy of the two finite-step estimates and includes their numerical errors.",
+  "densities": {
+    "checkpoint_sha256": "fdd20fa67183ee2a3ca4049de168ec237d79227e82446ddf680ce3ddbbce7b7a",
+    "eq": {
+      "native_parity_max_e_A3": 1.609823385706477e-15,
+      "sad_error_e": -1.8251746780606481e-09,
+      "nelect": 18.0,
+      "converged": {
+        "scf_iters": 5,
+        "scf_residual_rms": 2.9316193916884004e-08,
+        "scf_converged": true,
+        "analytic_abs_charge_e": 2.7755575615628914e-17,
+        "before_fp64_reprojection_abs_charge_e": 1.2081850075951195e-08,
+        "max_abs_q_change_e": 8.361219189234603e-09,
+        "max_abs_p_change_eA": 3.956094299917065e-15,
+        "raw_e": 4.3692936003929214e-13,
+        "corrected_e": 2.63540267283932e-17,
+        "total_error_e": -3.552713678800501e-15,
+        "min_e_A3": -0.25026471455194926
+      },
+      "frozen_trial": {
+        "scf_iters": 0,
+        "scf_residual_rms": 0.06992541998624802,
+        "scf_converged": false,
+        "analytic_abs_charge_e": 2.7755575615628914e-17,
+        "before_fp64_reprojection_abs_charge_e": 1.1536774285891838e-08,
+        "max_abs_q_change_e": 1.0493320462545697e-08,
+        "max_abs_p_change_eA": 2.2507014986803365e-15,
+        "raw_e": -2.891351280165686e-13,
+        "corrected_e": 4.0806234934286245e-17,
+        "total_error_e": -3.552713678800501e-15,
+        "min_e_A3": -0.2379446565856177
+      }
+    },
+    "plus": {
+      "native_parity_max_e_A3": 1.4432899320127035e-15,
+      "sad_error_e": -3.872493437029334e-10,
+      "nelect": 18.0,
+      "converged": {
+        "scf_iters": 7,
+        "scf_residual_rms": 3.365441969549465e-08,
+        "scf_converged": true,
+        "analytic_abs_charge_e": 5.551115123125783e-17,
+        "before_fp64_reprojection_abs_charge_e": 1.2899196433213689e-09,
+        "max_abs_q_change_e": 1.3273900534294114e-08,
+        "max_abs_p_change_eA": 1.41827427731743e-10,
+        "raw_e": 5.647070711643802e-13,
+        "corrected_e": -2.125324736160742e-18,
+        "total_error_e": 0.0,
+        "min_e_A3": -0.25064749472564596
+      },
+      "frozen_trial": {
+        "scf_iters": 0,
+        "scf_residual_rms": 0.06993477046489716,
+        "scf_converged": false,
+        "analytic_abs_charge_e": 8.326672684688674e-17,
+        "before_fp64_reprojection_abs_charge_e": 2.9547551849695708e-08,
+        "max_abs_q_change_e": 1.601102769810403e-08,
+        "max_abs_p_change_eA": 1.226099527896346e-10,
+        "raw_e": -2.869575202918983e-13,
+        "corrected_e": 1.5302338100357343e-17,
+        "total_error_e": -3.552713678800501e-15,
+        "min_e_A3": -0.238614396867376
+      }
+    },
+    "minus": {
+      "native_parity_max_e_A3": 1.6930901125533637e-15,
+      "sad_error_e": -3.872493437029334e-10,
+      "nelect": 18.0,
+      "converged": {
+        "scf_iters": 7,
+        "scf_residual_rms": 3.3274059063614914e-08,
+        "scf_converged": true,
+        "analytic_abs_charge_e": 2.7755575615628914e-17,
+        "before_fp64_reprojection_abs_charge_e": 2.2662384857596862e-08,
+        "max_abs_q_change_e": 1.142053458746961e-08,
+        "max_abs_p_change_eA": 5.256180148245637e-11,
+        "raw_e": 5.667552466126183e-13,
+        "corrected_e": 1.4877273153125195e-17,
+        "total_error_e": 0.0,
+        "min_e_A3": -0.25064753522647426
+      },
+      "frozen_trial": {
+        "scf_iters": 0,
+        "scf_residual_rms": 0.06993477046489716,
+        "scf_converged": false,
+        "analytic_abs_charge_e": 5.551115123125783e-17,
+        "before_fp64_reprojection_abs_charge_e": 2.497501463971652e-08,
+        "max_abs_q_change_e": 1.3327214942737697e-08,
+        "max_abs_p_change_eA": 9.597843656991567e-11,
+        "raw_e": -2.872941717301062e-13,
+        "corrected_e": 1.40271432586609e-17,
+        "total_error_e": -3.552713678800501e-15,
+        "min_e_A3": -0.23861443635189594
+      }
+    },
+    "plus_half": {
+      "native_parity_max_e_A3": 1.582067810090848e-15,
+      "sad_error_e": -4.544951082152693e-10,
+      "nelect": 18.0,
+      "converged": {
+        "scf_iters": 6,
+        "scf_residual_rms": 4.763587213574283e-08,
+        "scf_converged": true,
+        "analytic_abs_charge_e": 8.326672684688674e-17,
+        "before_fp64_reprojection_abs_charge_e": 5.037738121105306e-08,
+        "max_abs_q_change_e": 7.75750309822687e-09,
+        "max_abs_p_change_eA": 8.181051729073616e-11,
+        "raw_e": 4.959334754944811e-13,
+        "corrected_e": -5.950909261250077e-18,
+        "total_error_e": 0.0,
+        "min_e_A3": -0.2504599325647909
+      },
+      "frozen_trial": {
+        "scf_iters": 0,
+        "scf_residual_rms": 0.06992778182029724,
+        "scf_converged": false,
+        "analytic_abs_charge_e": 5.551115123125783e-17,
+        "before_fp64_reprojection_abs_charge_e": 4.733649547339347e-08,
+        "max_abs_q_change_e": 8.537972336075672e-09,
+        "max_abs_p_change_eA": 1.0453703809705506e-10,
+        "raw_e": -2.8020068789069607e-13,
+        "corrected_e": -8.501298944642967e-19,
+        "total_error_e": 0.0,
+        "min_e_A3": -0.23828355391939293
+      }
+    },
+    "minus_half": {
+      "native_parity_max_e_A3": 1.2836953722228372e-15,
+      "sad_error_e": -4.544951082152693e-10,
+      "nelect": 18.0,
+      "converged": {
+        "scf_iters": 6,
+        "scf_residual_rms": 4.6433733302819746e-08,
+        "scf_converged": true,
+        "analytic_abs_charge_e": 5.551115123125783e-17,
+        "before_fp64_reprojection_abs_charge_e": 3.5806404036220485e-08,
+        "max_abs_q_change_e": 1.534539023628767e-08,
+        "max_abs_p_change_eA": 1.2113712897360296e-10,
+        "raw_e": 4.923059712348019e-13,
+        "corrected_e": 3.6555585461964763e-17,
+        "total_error_e": -3.552713678800501e-15,
+        "min_e_A3": -0.25045996223631833
+      },
+      "frozen_trial": {
+        "scf_iters": 0,
+        "scf_residual_rms": 0.06992776691913605,
+        "scf_converged": false,
+        "analytic_abs_charge_e": 2.7755575615628914e-17,
+        "before_fp64_reprojection_abs_charge_e": 3.191537423230528e-08,
+        "max_abs_q_change_e": 8.03133168997272e-09,
+        "max_abs_p_change_eA": 7.988573208972047e-11,
+        "raw_e": -2.786147705725729e-13,
+        "corrected_e": -1.3602078311428748e-17,
+        "total_error_e": 0.0,
+        "min_e_A3": -0.23828358484154455
+      }
+    }
+  },
+  "results": {
+    "scf": {
+      "step_A": 0.01,
+      "splitting_eV": 0.06637100000000018,
+      "derivative_eV_A": 3.318550000000009,
+      "smooth_eV_A": 3.040371857467854,
+      "smooth_split_eV": 0.06080743714935708,
+      "residual_magnitude_lower_bound_eV_A": 0.278178142532155,
+      "plus_minus_gap_difference_eV": 0.0,
+      "translation_residual_rms_eV_A": 6.411107639908972e-08,
+      "half_step": {
+        "step_A": 0.005,
+        "splitting_eV": 0.033193999999999946,
+        "derivative_eV_A": 3.3193999999999946,
+        "smooth_eV_A": 3.041405630556,
+        "smooth_split_eV": 0.03041405630556,
+        "residual_magnitude_lower_bound_eV_A": 0.2779943694439946,
+        "plus_minus_gap_difference_eV": 0.0,
+        "translation_residual_rms_eV_A": 9.382163119962173e-06
+      },
+      "derivative_change_eV_A": 0.0008499999999855845,
+      "eq_gap_eV": 0.0,
+      "plus_gap_eV": 0.06637100000000018,
+      "minus_gap_eV": 0.06637100000000018,
+      "plus_half_gap_eV": 0.033193999999999946,
+      "minus_half_gap_eV": 0.033193999999999946,
+      "primitive_energy_eV": 14.931562,
+      "fermi_eV": 15.160552638,
+      "primitive_minus_fermi_eV": -0.22899063800000086,
+      "folded_energies_eV": {
+        "eq": [
+          14.931562,
+          14.931562
+        ],
+        "plus": [
+          14.89801,
+          14.964381
+        ],
+        "minus": [
+          14.89801,
+          14.964381
+        ],
+        "plus_half": [
+          14.914874,
+          14.948068
+        ],
+        "minus_half": [
+          14.914874,
+          14.948068
+        ]
+      },
+      "hashes": {
+        "eq": {
+          "input": {
+            "POSCAR": "f8d0de794a5c3d1539088ef717c17c15b9e251b965249a08cd61fe54c184657b",
+            "POTCAR": "32671b8e86292f300ed903c278d5fefc8e89128a17d37f7fad1a1f6aeb6e3cb4",
+            "KPOINTS": "5605952fdc32e46e14412d791d4518df41ae1e16f679250d39a285fbaa6af8d2",
+            "INCAR": "d2dd4679bddc96db0a249f245fc3eb9fb86903209ddf608f1394cdfcfc5021fd"
+          },
+          "output": {
+            "EIGENVAL": "3fbf912f008193f8e9f42d710e0754d71f17e52076ff5fb489e525db4b505b4e",
+            "LOCPOT": "edb39b95c2b6183443ac1c63c199ac4f5e5129761131ab465d278baefd50e921",
+            "OUTCAR": "655578aab6ee80550f89c3fbd8fcc5958c1f2c14715d9f4e7b52421cf858cb93"
+          }
+        },
+        "plus": {
+          "input": {
+            "POSCAR": "d8389752cf61678b2c0983f49b05408ade2a5295fa42619695c411aca99e3472",
+            "POTCAR": "32671b8e86292f300ed903c278d5fefc8e89128a17d37f7fad1a1f6aeb6e3cb4",
+            "KPOINTS": "5605952fdc32e46e14412d791d4518df41ae1e16f679250d39a285fbaa6af8d2",
+            "INCAR": "c9c76bfa32c6b7c04be2f37db3af8e497bb02231ddc351eec62ab1e4582a5265"
+          },
+          "output": {
+            "EIGENVAL": "7dc82271afaceb192212e4b6d05889c443d595bb5277795d4214788454eeb814",
+            "LOCPOT": "e540ec30b8efeac86408025e1111618608d34292952b3616ca1edbb44f98a51b",
+            "OUTCAR": "182cae8230267d067ef8aa5171e81efdd3f04f6c7932e24beea43edc91e59b5c"
+          }
+        },
+        "minus": {
+          "input": {
+            "POSCAR": "7d8c2af75484aa7f4a7feb973012a692c17b5d7c2865314d9fdf559f3812f2a1",
+            "POTCAR": "32671b8e86292f300ed903c278d5fefc8e89128a17d37f7fad1a1f6aeb6e3cb4",
+            "KPOINTS": "5605952fdc32e46e14412d791d4518df41ae1e16f679250d39a285fbaa6af8d2",
+            "INCAR": "5ec37ceb54d088c0272898f87ba5a17f84d340b9645be38d5c1220ebebdaaa74"
+          },
+          "output": {
+            "EIGENVAL": "a490e8b19af94085138e9673048cb7d87fb915833106f024ab8478b087e27a24",
+            "LOCPOT": "40bb1d39129cd18734b2f8cf454c56292f29189348438a7e40b483ef850114d2",
+            "OUTCAR": "6ec2cf6cd781e111f4f864c51d1d21c49450c03f25aee247aa851f216cf2dec2"
+          }
+        },
+        "plus_half": {
+          "input": {
+            "POSCAR": "bb444e3c39647490e27a41512361dfa20350883d02bb27bc4291e796001322e3",
+            "POTCAR": "32671b8e86292f300ed903c278d5fefc8e89128a17d37f7fad1a1f6aeb6e3cb4",
+            "KPOINTS": "5605952fdc32e46e14412d791d4518df41ae1e16f679250d39a285fbaa6af8d2",
+            "INCAR": "5a3689ff3ee98c9f6f6fd5294716295c4510343312de3343c28f4e2078967310"
+          },
+          "output": {
+            "EIGENVAL": "1f691a6cbf48af7d35b2f0543bd1aa6ba3a511314b09b72a94d7806702b396df",
+            "LOCPOT": "f42d8a3f673d0c012a5c547c914cf33e8e0d2565e80794e819dfd4e9b8443e41",
+            "OUTCAR": "42897e96f88f7c86f7820b989c2a22e5846a63b807a07c6664d7a464343a60ef"
+          }
+        },
+        "minus_half": {
+          "input": {
+            "POSCAR": "255159867ee3451a8ce31695c9f437f2af80f6f3f8e71d15889836bf69001d09",
+            "POTCAR": "32671b8e86292f300ed903c278d5fefc8e89128a17d37f7fad1a1f6aeb6e3cb4",
+            "KPOINTS": "5605952fdc32e46e14412d791d4518df41ae1e16f679250d39a285fbaa6af8d2",
+            "INCAR": "7156539f9a1d5099f20dfc712257d82b819b66175e72dc8e9e86acc6ca6e7f1f"
+          },
+          "output": {
+            "EIGENVAL": "758b5d9a9ce226ea9ca84fa8693a1278d8f1463b6b3f278d16d300e75d4a77f2",
+            "LOCPOT": "6b5a5589ddbe8ed060e07ccff86147c7f2013a4e5b31cc15da63135e5c6ec800",
+            "OUTCAR": "a4fff7bcaa66f08046c02a1a10cfe63afb062d19d50dd4fdd266ec3dafe3a126"
+          }
+        }
+      },
+      "split_error_vs_scf_eV": 0.0
+    },
+    "converged": {
+      "step_A": 0.01,
+      "splitting_eV": 0.058408000000000015,
+      "derivative_eV_A": 2.9204000000000008,
+      "smooth_eV_A": 2.459382044699258,
+      "smooth_split_eV": 0.049187640893985154,
+      "residual_magnitude_lower_bound_eV_A": 0.46101795530074297,
+      "plus_minus_gap_difference_eV": 0.0,
+      "translation_residual_rms_eV_A": 8.09958001610968e-06,
+      "half_step": {
+        "step_A": 0.005,
+        "splitting_eV": 0.029206499999999913,
+        "derivative_eV_A": 2.9206499999999913,
+        "smooth_eV_A": 2.4598042132251003,
+        "smooth_split_eV": 0.024598042132251002,
+        "residual_magnitude_lower_bound_eV_A": 0.46084578677489096,
+        "plus_minus_gap_difference_eV": 9.999999992515995e-07,
+        "translation_residual_rms_eV_A": 9.235433187619714e-06
+      },
+      "derivative_change_eV_A": 0.00024999999999053557,
+      "eq_gap_eV": 0.0,
+      "plus_gap_eV": 0.058408000000000015,
+      "minus_gap_eV": 0.058408000000000015,
+      "plus_half_gap_eV": 0.02920699999999954,
+      "minus_half_gap_eV": 0.029206000000000287,
+      "primitive_energy_eV": 14.819556,
+      "fermi_eV": 15.0431948458,
+      "primitive_minus_fermi_eV": -0.22363884580000004,
+      "folded_energies_eV": {
+        "eq": [
+          14.819556,
+          14.819556
+        ],
+        "plus": [
+          14.790046,
+          14.848454
+        ],
+        "minus": [
+          14.790046,
+          14.848454
+        ],
+        "plus_half": [
+          14.804876,
+          14.834083
+        ],
+        "minus_half": [
+          14.804877,
+          14.834083
+        ]
+      },
+      "hashes": {
+        "eq": {
+          "input": {
+            "POSCAR": "f8d0de794a5c3d1539088ef717c17c15b9e251b965249a08cd61fe54c184657b",
+            "POTCAR": "32671b8e86292f300ed903c278d5fefc8e89128a17d37f7fad1a1f6aeb6e3cb4",
+            "KPOINTS": "465c21b00959e4ae79f7e40d80e4c8da6e3e7d1dc793db24fc734ba7482c23ab",
+            "CHGCAR": "2fc9e9cb2e3584ba3732f9ea35c5f30a77d181a6fa3d9006015aa4e39564cd27",
+            "INCAR": "1e272d93bde9f8f61c2dd35fa6c375c695cc73cc3c8b583c74768e3453c1704e"
+          },
+          "output": {
+            "EIGENVAL": "d68df149d84978fcccaa0d4a9f1791017bc412ecf8821d7dd873ac412d4471ec",
+            "LOCPOT": "95a84538c48d10a68715f7a3785caf6dc4925f5487b4682d88cade4d7caa0ff3",
+            "OUTCAR": "42831079f6cfe29368a0285e15f19f77d1c6e82194cd3adc2fa3cffea8da09bb"
+          }
+        },
+        "plus": {
+          "input": {
+            "POSCAR": "d8389752cf61678b2c0983f49b05408ade2a5295fa42619695c411aca99e3472",
+            "POTCAR": "32671b8e86292f300ed903c278d5fefc8e89128a17d37f7fad1a1f6aeb6e3cb4",
+            "KPOINTS": "465c21b00959e4ae79f7e40d80e4c8da6e3e7d1dc793db24fc734ba7482c23ab",
+            "CHGCAR": "466ddd7fc86b37fe31f843d57b73664a0b048a8d7ea971aaf6be6f951f1c732b",
+            "INCAR": "8b6a6505c959100704e08c7ea09ed683322443df804c84032be710ea8852c748"
+          },
+          "output": {
+            "EIGENVAL": "5ffa556626b5ba06707f6a2079c20cb1b38023bc18bd34151954502cb6260137",
+            "LOCPOT": "a4cde660aab2adadca038c630838f4651f99124a4cb34285ef9a5481e56b064d",
+            "OUTCAR": "9314a7e449bfd84507ed74623cde71e2da6ed8d2aa4693b139cb54921964e304"
+          }
+        },
+        "minus": {
+          "input": {
+            "POSCAR": "7d8c2af75484aa7f4a7feb973012a692c17b5d7c2865314d9fdf559f3812f2a1",
+            "POTCAR": "32671b8e86292f300ed903c278d5fefc8e89128a17d37f7fad1a1f6aeb6e3cb4",
+            "KPOINTS": "465c21b00959e4ae79f7e40d80e4c8da6e3e7d1dc793db24fc734ba7482c23ab",
+            "CHGCAR": "538807921a4f928dfd4b0ecc5e175d114f0e64d1ecd5d9fde70c5a64a869690f",
+            "INCAR": "879f8506cc7ec91d7ccabe305dcdad187671805ccd5b63b41159a48c63b13ddc"
+          },
+          "output": {
+            "EIGENVAL": "d6cf9c1862237d47c12d90ee2746d6aa9279bd949f714f04c8bd60be22b0f3e7",
+            "LOCPOT": "4df39a7d9d2709faab1765dc2f659a5798c75a646470e576d94758790aa691ab",
+            "OUTCAR": "6d7bee3079fcd3756c5fac5ac12379599a9d678c3bdd15db3f807ceaab75ec90"
+          }
+        },
+        "plus_half": {
+          "input": {
+            "POSCAR": "bb444e3c39647490e27a41512361dfa20350883d02bb27bc4291e796001322e3",
+            "POTCAR": "32671b8e86292f300ed903c278d5fefc8e89128a17d37f7fad1a1f6aeb6e3cb4",
+            "KPOINTS": "465c21b00959e4ae79f7e40d80e4c8da6e3e7d1dc793db24fc734ba7482c23ab",
+            "CHGCAR": "f5bbf2760586c8666eec17f0e49ec410623b77769af4ed322f53788e7518e416",
+            "INCAR": "e877a0c559cecdca25188e229a78d5687ca85556cd51d8e02c8baaef43a17abb"
+          },
+          "output": {
+            "EIGENVAL": "208818aa68759008b6600de8deb578712f49d0cdb46814341241b87389efe6ba",
+            "LOCPOT": "171c7dfb193153db2e29e0b0ed592760ea1a3382cc668bdc8ff85da873d3cbe3",
+            "OUTCAR": "0515aeff3e6df47ce1e88464ae6cc9bd4a25eb5a391f01e2ec8a7a9e5084ca7a"
+          }
+        },
+        "minus_half": {
+          "input": {
+            "POSCAR": "255159867ee3451a8ce31695c9f437f2af80f6f3f8e71d15889836bf69001d09",
+            "POTCAR": "32671b8e86292f300ed903c278d5fefc8e89128a17d37f7fad1a1f6aeb6e3cb4",
+            "KPOINTS": "465c21b00959e4ae79f7e40d80e4c8da6e3e7d1dc793db24fc734ba7482c23ab",
+            "CHGCAR": "d9268d70589641aae5f9c46fc73c78210430ca8428a5b15243a247415e7170b5",
+            "INCAR": "b2f336331a042a866140821620c71c3684fe7ec220f8d97faf5b5cb96b8cab05"
+          },
+          "output": {
+            "EIGENVAL": "c007bfde4254021e9335841b513936abd136265568ed3dd89d97e79a93122b67",
+            "LOCPOT": "a87713e44d171d3bc389c954a57b7ce6e4c6b01bba953ea42ecc5571fd006fdb",
+            "OUTCAR": "506e3cbd4541690b04e668f283a1983831f0017d671025e986f9d7be757b209c"
+          }
+        }
+      },
+      "split_error_vs_scf_eV": -0.007963000000000164
+    },
+    "frozen_trial": {
+      "step_A": 0.01,
+      "splitting_eV": 0.06508750000000063,
+      "derivative_eV_A": 3.2543750000000315,
+      "smooth_eV_A": 2.824478501097019,
+      "smooth_split_eV": 0.05648957002194038,
+      "residual_magnitude_lower_bound_eV_A": 0.4298964989030125,
+      "plus_minus_gap_difference_eV": 1.0000000010279564e-06,
+      "translation_residual_rms_eV_A": 8.242526994557402e-06,
+      "half_step": {
+        "step_A": 0.005,
+        "splitting_eV": 0.032544999999998936,
+        "derivative_eV_A": 3.2544999999998936,
+        "smooth_eV_A": 2.8248194418759383,
+        "smooth_split_eV": 0.028248194418759382,
+        "residual_magnitude_lower_bound_eV_A": 0.42968055812395534,
+        "plus_minus_gap_difference_eV": 0.0,
+        "translation_residual_rms_eV_A": 8.198693556419996e-06
+      },
+      "derivative_change_eV_A": 0.00012499999986204102,
+      "eq_gap_eV": 0.0,
+      "plus_gap_eV": 0.06508700000000012,
+      "minus_gap_eV": 0.06508800000000114,
+      "plus_half_gap_eV": 0.032544999999998936,
+      "minus_half_gap_eV": 0.032544999999998936,
+      "primitive_energy_eV": 14.814042,
+      "fermi_eV": 15.0443754234,
+      "primitive_minus_fermi_eV": -0.2303334233999994,
+      "folded_energies_eV": {
+        "eq": [
+          14.814042,
+          14.814042
+        ],
+        "plus": [
+          14.781185,
+          14.846272
+        ],
+        "minus": [
+          14.781184,
+          14.846272
+        ],
+        "plus_half": [
+          14.797691,
+          14.830236
+        ],
+        "minus_half": [
+          14.797691,
+          14.830236
+        ]
+      },
+      "hashes": {
+        "eq": {
+          "input": {
+            "POSCAR": "f8d0de794a5c3d1539088ef717c17c15b9e251b965249a08cd61fe54c184657b",
+            "POTCAR": "32671b8e86292f300ed903c278d5fefc8e89128a17d37f7fad1a1f6aeb6e3cb4",
+            "KPOINTS": "465c21b00959e4ae79f7e40d80e4c8da6e3e7d1dc793db24fc734ba7482c23ab",
+            "CHGCAR": "a43a88d0da8ee20a47d10e229279cd6165017e95f3c962a2c3f385efea4b4bcb",
+            "INCAR": "0f738133ca538939ca388a6a841fec8896c2a5764cfebea815bee6e056372723"
+          },
+          "output": {
+            "EIGENVAL": "7a3dd905bd76c307ef1b087b76ab1b2ca1d6b8d9bf6052d2245a531ac6b2bfd6",
+            "LOCPOT": "268d8936332f52cc533b7839a3caabf43acbdf02f736e59d3349929f2c010103",
+            "OUTCAR": "0407ce8b4c021576e32fccb9d53fe157433126392637d9bb4858be54623e1ced"
+          }
+        },
+        "plus": {
+          "input": {
+            "POSCAR": "d8389752cf61678b2c0983f49b05408ade2a5295fa42619695c411aca99e3472",
+            "POTCAR": "32671b8e86292f300ed903c278d5fefc8e89128a17d37f7fad1a1f6aeb6e3cb4",
+            "KPOINTS": "465c21b00959e4ae79f7e40d80e4c8da6e3e7d1dc793db24fc734ba7482c23ab",
+            "CHGCAR": "3a4ea82a0e8f890df7dc3a2341c7389464c3c67a8084402e2bf8bc8ba598aa4b",
+            "INCAR": "86df22ec3dddc5f69840b04d0b7a77aa4e487dfd45721e2d7c6712e4d116ab69"
+          },
+          "output": {
+            "EIGENVAL": "5cb4d1aca2fd75aa1383e8a9d18ba95400572282a89d3e1482c57931f58c52f0",
+            "LOCPOT": "50dfbf5e6cb859956b2fbaf79f442baefdf0d4bdfa46dbd7d879fc69eadfea5c",
+            "OUTCAR": "a3589109f2bb093942b604cf91cbe39e8474ca2cb7bebb56d8f6054c4eaabf35"
+          }
+        },
+        "minus": {
+          "input": {
+            "POSCAR": "7d8c2af75484aa7f4a7feb973012a692c17b5d7c2865314d9fdf559f3812f2a1",
+            "POTCAR": "32671b8e86292f300ed903c278d5fefc8e89128a17d37f7fad1a1f6aeb6e3cb4",
+            "KPOINTS": "465c21b00959e4ae79f7e40d80e4c8da6e3e7d1dc793db24fc734ba7482c23ab",
+            "CHGCAR": "2fb092f087f7441ebfd23fbc3955f6a876ccb5cafd1741211e9563d0b70113ad",
+            "INCAR": "ba340d5638427264d6f2d7ce96d91b5dc40cce8a5bfc02a76b79eaff8f054b13"
+          },
+          "output": {
+            "EIGENVAL": "468d523c2e87f739dd5ccb4ce362b8b16abac1b1a7ac1efed9dd891eeadd676e",
+            "LOCPOT": "c89ede69c49cc13c3b09dff5d1bcfdae44eb1f7e34bacb8cf00eefd79c8da92c",
+            "OUTCAR": "700da00a679889504cdf7840178c2f7847c6c17908ae63ba5bd79d47f6a80c94"
+          }
+        },
+        "plus_half": {
+          "input": {
+            "POSCAR": "bb444e3c39647490e27a41512361dfa20350883d02bb27bc4291e796001322e3",
+            "POTCAR": "32671b8e86292f300ed903c278d5fefc8e89128a17d37f7fad1a1f6aeb6e3cb4",
+            "KPOINTS": "465c21b00959e4ae79f7e40d80e4c8da6e3e7d1dc793db24fc734ba7482c23ab",
+            "CHGCAR": "318731a8daf7476937733094b6e0ffb61cb770265d3f37b69b1db9dab83762cd",
+            "INCAR": "f66b675582e668efc8c51d001c9589a4e0ad6c3bbd32eebf05f24f0e5eb8be48"
+          },
+          "output": {
+            "EIGENVAL": "a5f3c75496f203cf00da500ffa28a25b22664ad5eedac98f6f77204cd8d6c40c",
+            "LOCPOT": "d5eda8c9412669f0c24e5388e767d5bd5a6c470e6f01c82ba28e649427884d59",
+            "OUTCAR": "bd5a8fc7e3a801795ac16fc81bafca8555d15020be59f6730dc026500015d21d"
+          }
+        },
+        "minus_half": {
+          "input": {
+            "POSCAR": "255159867ee3451a8ce31695c9f437f2af80f6f3f8e71d15889836bf69001d09",
+            "POTCAR": "32671b8e86292f300ed903c278d5fefc8e89128a17d37f7fad1a1f6aeb6e3cb4",
+            "KPOINTS": "465c21b00959e4ae79f7e40d80e4c8da6e3e7d1dc793db24fc734ba7482c23ab",
+            "CHGCAR": "ae849ad8a864e7da0d37de6fabb25a500a0a08693aad3c0588d7f9b3f260bbde",
+            "INCAR": "7dce5fcf596bbd45fce2363ca6f41b3a203a84984ef68b5b3abf110cf3dba501"
+          },
+          "output": {
+            "EIGENVAL": "3cda17818a00cfc1bbf9c7c435b612e5f003e3d75e7318f3c7ea2fe540b2117d",
+            "LOCPOT": "1d425a07bd6f95ab4e1510f9c31659d3c2f7a900d7ed4598af9f2c940bf29ae2",
+            "OUTCAR": "fdc4d554e9fda29023be24af0c6c56ac2e5a25bcb8aa9e9b8a5a0191a79d73db"
+          }
+        }
+      },
+      "split_error_vs_scf_eV": -0.0012834999999995489
+    }
+  }
+}

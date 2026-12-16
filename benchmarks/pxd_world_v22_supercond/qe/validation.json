@@ -1,0 +1,297 @@
+{
+  "pw_x": "/path/to/hpc_home/apps/qe-env/bin/pw.x",
+  "pw_x_sha256": "0f25b85ed09c697d7e7379a1b4a23fabdf3d8b63ccb5be731631739dfa617b21",
+  "qe_version": "7.6",
+  "pseudo": {
+    "B": {
+      "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/B/B_std.upf",
+      "sha256": "0684ccd9b6b3fded340d7b690c90745f075018366eb4e6c876736eb56111f799",
+      "z_valence": 3.0,
+      "nlcc": true,
+      "beta_count": 4
+    },
+    "Mg": {
+      "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Mg/Mg_std.upf",
+      "sha256": "15cdd9380687a47a1f4bc4ab5fe1f0c6d9c50891350fd8534c8f292b3ce0be14",
+      "z_valence": 10.0,
+      "nlcc": false,
+      "beta_count": 4
+    },
+    "H": {
+      "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/H/H_std.upf",
+      "sha256": "38add5ec2a81b907d7ae0891de1d8353c5d60f4b53b27ed854f05c2a955d7ddf",
+      "z_valence": 1.0,
+      "nlcc": false,
+      "beta_count": 3
+    },
+    "S": {
+      "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/S/S_std.upf",
+      "sha256": "7dcddbca51ad05414445cc784264d39f139300f47897ae96740f49d6ba96daa7",
+      "z_valence": 6.0,
+      "nlcc": true,
+      "beta_count": 6
+    }
+  },
+  "mgb2": {
+    "equilibrium_scf_runs": 1,
+    "displaced_prediction_probes": 0,
+    "validation_only_scf_runs": 2,
+    "q": [
+      0,
+      0,
+      0
+    ],
+    "k": [
+      0,
+      0,
+      0
+    ],
+    "bands_zero_based": [
+      6,
+      7
+    ],
+    "folded_bands_zero_based": null,
+    "u_per_A": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0000000000000675,
+        0.0
+      ],
+      [
+        0.0,
+        -1.0000000000000675,
+        0.0
+      ]
+    ],
+    "step_A": 0.01,
+    "mean_gap_meV": 251.54946167813728,
+    "abs_matrix_element_eV_A": 12.577473083906863,
+    "definition": "Half of mean +/- gap divided by step. Gamma pair half-splitting.",
+    "frames": {
+      "eq": {
+        "job_id": 328489,
+        "mesh": [
+          12,
+          12,
+          12
+        ],
+        "stored_kpoints": 1728,
+        "indices_zero_based": [
+          0
+        ],
+        "pair_eV": [
+          9.604733021435187,
+          9.604733100224351
+        ],
+        "gap_meV": 7.878916363779354e-05,
+        "nearest_outside_band_eV": 1.1921962870753724,
+        "fermi_eV": 9.16769758638239,
+        "pressure_GPa": -0.186,
+        "scf_iterations": 11,
+        "scf_error_Ha": 1.524673287517264e-13,
+        "sha256": {
+          "scf.in": "933e33a51bfae8668acb60d0702d0d7121ec2c66e901665e7064f975c5885321",
+          "scf.out": "c8908e870fa6588285cedc5c0eef9530d9fd02ff548ef1637b935145d19f3e27",
+          "data-file-schema.xml": "3de4866eefe696b865761c8c0fecd900081223e987d63f62b455feebb83a4019",
+          "charge-density.hdf5": "5ffc9e61a896f493c95d1d9e97993e9d3e0c99d1de05a9e21345e30da6790cc4"
+        }
+      },
+      "plus": {
+        "job_id": 328491,
+        "mesh": [
+          12,
+          12,
+          12
+        ],
+        "stored_kpoints": 301,
+        "indices_zero_based": [
+          0
+        ],
+        "pair_eV": [
+          9.480790093622552,
+          9.73218162376524
+        ],
+        "gap_meV": 251.391530142687,
+        "nearest_outside_band_eV": 1.0654300900653464,
+        "fermi_eV": 9.167669029090783,
+        "pressure_GPa": -0.146,
+        "scf_iterations": 11,
+        "scf_error_Ha": 1.308694462496236e-13,
+        "sha256": {
+          "scf.in": "397462a06baf484799f5b8a90f3978b3c535dcecd9e53bfdb00f6e93b60a29ee",
+          "scf.out": "922f8edad14b4adbdfe74c24eb871455cc4a5cc4c210cb392e50f41f52e5ea7e",
+          "data-file-schema.xml": "d1d7c68714549a620e88632288465b089dd12f807267cb2c4535a5dd54f86446",
+          "charge-density.hdf5": "5687fd2b300d7cd2a91066afca82854f9088e52b6e3094dc939de31cefdb24b2"
+        }
+      },
+      "minus": {
+        "job_id": 328492,
+        "mesh": [
+          12,
+          12,
+          12
+        ],
+        "stored_kpoints": 301,
+        "indices_zero_based": [
+          0
+        ],
+        "pair_eV": [
+          9.480727314195745,
+          9.732434707409332
+        ],
+        "gap_meV": 251.70739321358758,
+        "nearest_outside_band_eV": 1.0650318298879995,
+        "fermi_eV": 9.16738641885591,
+        "pressure_GPa": -0.144,
+        "scf_iterations": 11,
+        "scf_error_Ha": 8.028310157893922e-14,
+        "sha256": {
+          "scf.in": "1e20eeebb11558e27c9e870f75401ffe57fc5f32f795403c1470112cd9dc85be",
+          "scf.out": "097d1bd514e2952feecf93bfb08ef69fe09d5eda7800ac74afc17b9570fbf618",
+          "data-file-schema.xml": "92b2f1b20758e867d35957b9a741c4591307c41a6339c93be115e15a989f4e21",
+          "charge-density.hdf5": "72cf113734c0382a0873e011d8df07041de63521834b300335c624dc77537614"
+        }
+      }
+    }
+  },
+  "h3s": {
+    "equilibrium_scf_runs": 1,
+    "displaced_prediction_probes": 0,
+    "validation_only_scf_runs": 2,
+    "q": [
+      0.5,
+      0,
+      0
+    ],
+    "k": [
+      0.25,
+      0,
+      0
+    ],
+    "bands_zero_based": [
+      4
+    ],
+    "folded_bands_zero_based": [
+      8,
+      9
+    ],
+    "u_per_A": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        -1.2893464812201793e-13,
+        0.6895078394254295,
+        0.15677671820441003
+      ],
+      [
+        -1.3248818551600587e-13,
+        0.15677671820440647,
+        0.6895078394254295
+      ]
+    ],
+    "step_A": 0.01,
+    "mean_gap_meV": 61.54448592374706,
+    "abs_matrix_element_eV_A": 3.077224296187353,
+    "definition": "Half of mean +/- gap divided by step. Alternating sign along a1.",
+    "frames": {
+      "eq": {
+        "job_id": 328490,
+        "mesh": [
+          12,
+          12,
+          12
+        ],
+        "stored_kpoints": 1728,
+        "indices_zero_based": [
+          432,
+          1296
+        ],
+        "pair_eV": [
+          17.346373073588097,
+          17.346373073588097
+        ],
+        "gap_meV": 0.0,
+        "nearest_outside_band_eV": 1.3529909544569119,
+        "fermi_eV": 17.661827212285377,
+        "pressure_GPa": 202.553,
+        "scf_iterations": 8,
+        "scf_error_Ha": 2.208613885332097e-14,
+        "sha256": {
+          "scf.in": "7f2787162595a36a7410f95e0c0d192e1e6579e6bff23b023124343fbcac0858",
+          "scf.out": "52e08bf33940479abef2dafd570c392a8cfcbf848ef0843d85175a73e65116e9",
+          "data-file-schema.xml": "f559e5493bd7fa642bab125daba093891d0266b17f5479e043be390ecedbb6fe",
+          "charge-density.hdf5": "4a4b0ca30c9d84ec7c94866922f5fb329e6d5fa33d05fe403ae83a7954427b85"
+        }
+      },
+      "plus": {
+        "job_id": 328493,
+        "mesh": [
+          6,
+          12,
+          12
+        ],
+        "stored_kpoints": 154,
+        "indices_zero_based": [
+          143
+        ],
+        "pair_eV": [
+          17.315263150894893,
+          17.376807740311182
+        ],
+        "gap_meV": 61.5445894162896,
+        "nearest_outside_band_eV": 1.3012545177755825,
+        "fermi_eV": 17.662004360059004,
+        "pressure_GPa": 202.571,
+        "scf_iterations": 10,
+        "scf_error_Ha": 9.569476565892712e-14,
+        "sha256": {
+          "scf.in": "15f3347635d4af6d4f1881511a9cf22e4fbf898bee90931acb1b6acd1a5fc2ab",
+          "scf.out": "14979baa15557959cfbf7c3015c55208bdf75eb11797a20a333f86542ff5da27",
+          "data-file-schema.xml": "df27204aff962d359b83ea81140d9b793c931bde6f5a5aa6818268764d19b3cb",
+          "charge-density.hdf5": "56d4a403d54316990edf57d25b5d6dd9a98cf0d4ed81305c108eca332b3ca59a"
+        }
+      },
+      "minus": {
+        "job_id": 328494,
+        "mesh": [
+          6,
+          12,
+          12
+        ],
+        "stored_kpoints": 154,
+        "indices_zero_based": [
+          143
+        ],
+        "pair_eV": [
+          17.315263227960415,
+          17.37680761039162
+        ],
+        "gap_meV": 61.544382431204525,
+        "nearest_outside_band_eV": 1.3012548236090709,
+        "fermi_eV": 17.662004317576756,
+        "pressure_GPa": 202.571,
+        "scf_iterations": 10,
+        "scf_error_Ha": 8.18075177652004e-14,
+        "sha256": {
+          "scf.in": "b4c56e1222799940d58734d28f4bde8493cdca0ebc6df7b0dd6cdbb6966f17dd",
+          "scf.out": "7c34f0cb686adc9742f8d3ac0a219b11b2e4b3af801429ea4953bfda95779b8f",
+          "data-file-schema.xml": "81a8fc893514b8448f590d28652d567b87830962195fa4597841b681a90e39ad",
+          "charge-density.hdf5": "2645e724152f95bd4a48ecf43282a8198b060bb98b02d123df51c225d9bc4fd5"
+        }
+      }
+    }
+  }
+}

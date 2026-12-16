@@ -1,0 +1,109 @@
+{
+  "purpose": "Post hoc comparison, oracle reads validation-only SCF densities.",
+  "definition": "Valence relative L2 uses the QE +/- valence-derivative norm. Deformation relative L2 subtracts the analytic NC atomic derivative from the reference and comparison before computing the relative error.",
+  "displacement": "MgB2 Gamma E2g. H3S alternating q=(1/2,0,0), optical mode 12.",
+  "mgb2": {
+    "reference_gap_meV": 251.54946167813728,
+    "kb_only_gap_meV": 44.38554351690829,
+    "qe_valence_oracle": {
+      "valence_drho_relative_L2": 0.0,
+      "deformation_drho_relative_L2": 0.0,
+      "local_gap_meV": 207.2625286583316,
+      "total_gap_meV": 251.64807217523798,
+      "signed_gap_error_percent": 0.03920123559115751
+    },
+    "atomic_only": {
+      "valence_drho_relative_L2": 0.4902866133281053,
+      "deformation_drho_relative_L2": 1.0,
+      "local_gap_meV": 257.1877252173036,
+      "total_gap_meV": 301.57326873421005,
+      "signed_gap_error_percent": 19.88627076454621
+    },
+    "models": {
+      "v21": {
+        "converged": {
+          "valence_drho_relative_L2": 0.11195055755641568,
+          "deformation_drho_relative_L2": 0.2283369655893442,
+          "local_gap_meV": 211.22325032824978,
+          "total_gap_meV": 255.60879384515778,
+          "signed_gap_error_percent": 1.613731208144853
+        },
+        "frozen_trial": {
+          "valence_drho_relative_L2": 0.11247382949693467,
+          "deformation_drho_relative_L2": 0.2294042432312259,
+          "local_gap_meV": 211.35071158591802,
+          "total_gap_meV": 255.7362551028261,
+          "signed_gap_error_percent": 1.6644016634970615
+        }
+      },
+      "v22": {
+        "converged": {
+          "valence_drho_relative_L2": 0.1140110550634001,
+          "deformation_drho_relative_L2": 0.23253960431324816,
+          "local_gap_meV": 211.8231672793408,
+          "total_gap_meV": 256.20871079624794,
+          "signed_gap_error_percent": 1.8522198723972094
+        },
+        "frozen_trial": {
+          "valence_drho_relative_L2": 0.11247375805931792,
+          "deformation_drho_relative_L2": 0.2294040975253983,
+          "local_gap_meV": 211.3506909571447,
+          "total_gap_meV": 255.7362344740519,
+          "signed_gap_error_percent": 1.6643934628139734
+        }
+      }
+    }
+  },
+  "h3s": {
+    "reference_gap_meV": 61.54448592374706,
+    "kb_only_gap_meV": 7.22209498881686,
+    "qe_valence_oracle": {
+      "valence_drho_relative_L2": 0.0,
+      "deformation_drho_relative_L2": 0.0,
+      "local_gap_meV": 54.31829525217588,
+      "total_gap_meV": 61.54039024099274,
+      "signed_gap_error_percent": -0.006654832992503135
+    },
+    "atomic_only": {
+      "valence_drho_relative_L2": 0.4484956738057354,
+      "deformation_drho_relative_L2": 1.0,
+      "local_gap_meV": 64.72895461698617,
+      "total_gap_meV": 71.95104960580304,
+      "signed_gap_error_percent": 16.90901065442254
+    },
+    "models": {
+      "v21": {
+        "converged": {
+          "valence_drho_relative_L2": 0.18112681541828138,
+          "deformation_drho_relative_L2": 0.4038540971450617,
+          "local_gap_meV": 50.3413495152007,
+          "total_gap_meV": 57.56344450384405,
+          "signed_gap_error_percent": -6.468559059597112
+        },
+        "frozen_trial": {
+          "valence_drho_relative_L2": 0.18595425825077358,
+          "deformation_drho_relative_L2": 0.41461773013962033,
+          "local_gap_meV": 57.03164749026359,
+          "total_gap_meV": 64.25374247888797,
+          "signed_gap_error_percent": 4.402110951901772
+        }
+      },
+      "v22": {
+        "converged": {
+          "valence_drho_relative_L2": 0.17771243423891486,
+          "deformation_drho_relative_L2": 0.3962411336790074,
+          "local_gap_meV": 43.96422227532991,
+          "total_gap_meV": 51.18631726408879,
+          "signed_gap_error_percent": -16.830376441021745
+        },
+        "frozen_trial": {
+          "valence_drho_relative_L2": 0.1859521852955084,
+          "deformation_drho_relative_L2": 0.4146131081212013,
+          "local_gap_meV": 57.02962797443937,
+          "total_gap_meV": 64.25172296315449,
+          "signed_gap_error_percent": 4.398829560070849
+        }
+      }
+    }
+  }
+}

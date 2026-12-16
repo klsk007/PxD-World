@@ -1,0 +1,263 @@
+Host node17 on Wed Dec 16 11:40:37 CST 2026
+NVIDIA L40, 45259 MiB
+mp-1062805 converged=0.679725% frozen_trial=0.689828%
+Group 0 1/2, elapsed 7.5s
+mp-761111 converged=0.293561% frozen_trial=0.293769%
+Group 0 2/2, elapsed 9.1s
+mp-1018063 converged=0.340227% frozen_trial=0.331999%
+Group 1 1/18, elapsed 10.0s
+mp-1074207 converged=0.418145% frozen_trial=0.428048%
+Group 1 2/18, elapsed 12.1s
+mp-1096925 converged=0.309660% frozen_trial=0.315047%
+Group 1 3/18, elapsed 15.0s
+mp-1114001 converged=0.183527% frozen_trial=0.190637%
+Group 1 4/18, elapsed 16.2s
+mp-1187818 converged=0.210498% frozen_trial=0.214618%
+Group 1 5/18, elapsed 17.0s
+mp-1194339 converged=0.399641% frozen_trial=0.408147%
+Group 1 6/18, elapsed 20.1s
+mp-1214091 converged=1.298906% frozen_trial=1.318444%
+Group 1 7/18, elapsed 20.7s
+mp-1220464 converged=0.448246% frozen_trial=0.434159%
+Group 1 8/18, elapsed 22.5s
+mp-1225546 converged=0.179533% frozen_trial=0.175699%
+Group 1 9/18, elapsed 23.4s
+mp-18148 converged=0.220377% frozen_trial=0.237636%
+Group 1 10/18, elapsed 27.5s
+mp-23270 converged=0.806599% frozen_trial=0.807246%
+Group 1 11/18, elapsed 30.4s
+mp-30949 converged=0.333804% frozen_trial=0.343125%
+Group 1 12/18, elapsed 32.1s
+mp-543045 converged=0.406481% frozen_trial=0.429074%
+Group 1 13/18, elapsed 33.8s
+mp-579536 converged=0.239154% frozen_trial=0.242838%
+Group 1 14/18, elapsed 34.9s
+mp-757457 converged=0.220866% frozen_trial=0.230273%
+Group 1 15/18, elapsed 37.3s
+mp-769074 converged=0.294163% frozen_trial=0.321281%
+Group 1 16/18, elapsed 42.0s
+mp-864775 converged=0.266851% frozen_trial=0.268671%
+Group 1 17/18, elapsed 42.7s
+mp-973307 converged=0.265632% frozen_trial=0.266125%
+Group 1 18/18, elapsed 43.9s
+mp-1018149 converged=0.118615% frozen_trial=0.117906%
+Group 2 1/96, elapsed 44.9s
+mp-1019740 converged=0.681433% frozen_trial=0.685607%
+Group 2 2/96, elapsed 45.6s
+mp-1025482 converged=0.643168% frozen_trial=0.645246%
+Group 2 3/96, elapsed 49.3s
+mp-1046883 converged=0.260816% frozen_trial=0.280101%
+Group 2 4/96, elapsed 50.8s
+mp-1070498 converged=0.385297% frozen_trial=0.396593%
+Group 2 5/96, elapsed 51.4s
+mp-1074417 converged=0.336467% frozen_trial=0.341119%
+Group 2 6/96, elapsed 52.9s
+mp-1078483 converged=0.257341% frozen_trial=0.263654%
+Group 2 7/96, elapsed 53.9s
+mp-1080144 converged=0.158672% frozen_trial=0.158270%
+Group 2 8/96, elapsed 54.9s
+mp-1092281 converged=0.255958% frozen_trial=0.268142%
+Group 2 9/96, elapsed 55.6s
+mp-1094178 converged=0.631278% frozen_trial=0.633007%
+Group 2 10/96, elapsed 57.1s
+mp-1095204 converged=0.215912% frozen_trial=0.221162%
+Group 2 11/96, elapsed 57.9s
+mp-1097524 converged=1.166660% frozen_trial=1.149242%
+Group 2 12/96, elapsed 61.5s
+mp-1102104 converged=0.348574% frozen_trial=0.353635%
+Group 2 13/96, elapsed 62.5s
+mp-1103757 converged=0.161851% frozen_trial=0.173627%
+Group 2 14/96, elapsed 64.3s
+mp-1111042 converged=0.218446% frozen_trial=0.240335%
+Group 2 15/96, elapsed 65.5s
+mp-1112264 converged=0.226759% frozen_trial=0.236546%
+Group 2 16/96, elapsed 66.6s
+mp-1113971 converged=0.149309% frozen_trial=0.156315%
+Group 2 17/96, elapsed 67.9s
+mp-1147550 converged=0.222744% frozen_trial=0.230586%
+Group 2 18/96, elapsed 68.9s
+mp-1176579 converged=0.632963% frozen_trial=0.638806%
+Group 2 19/96, elapsed 70.0s
+mp-1180353 converged=0.681950% frozen_trial=0.697994%
+Group 2 20/96, elapsed 71.0s
+mp-1183514 converged=0.495213% frozen_trial=0.496577%
+Group 2 21/96, elapsed 71.5s
+mp-1184779 converged=0.426745% frozen_trial=0.420627%
+Group 2 22/96, elapsed 72.5s
+mp-1185190 converged=0.252803% frozen_trial=0.256328%
+Group 2 23/96, elapsed 73.2s
+mp-1185874 converged=0.177633% frozen_trial=0.174128%
+Group 2 24/96, elapsed 74.6s
+mp-11872 converged=0.321706% frozen_trial=0.335557%
+Group 2 25/96, elapsed 75.5s
+mp-1189532 converged=0.403749% frozen_trial=0.402199%
+Group 2 26/96, elapsed 77.1s
+mp-1192196 converged=0.241071% frozen_trial=0.243914%
+Group 2 27/96, elapsed 85.7s
+mp-1194365 converged=0.478097% frozen_trial=0.489315%
+Group 2 28/96, elapsed 90.0s
+mp-1201545 converged=0.184014% frozen_trial=0.182067%
+Group 2 29/96, elapsed 92.3s
+mp-1205981 converged=0.283679% frozen_trial=0.292507%
+Group 2 30/96, elapsed 93.2s
+mp-1206589 converged=0.491403% frozen_trial=0.498033%
+Group 2 31/96, elapsed 94.5s
+mp-1207116 converged=0.232925% frozen_trial=0.229994%
+Group 2 32/96, elapsed 95.7s
+mp-1208879 converged=0.207996% frozen_trial=0.225903%
+Group 2 33/96, elapsed 97.0s
+mp-1210354 converged=0.578412% frozen_trial=0.598351%
+Group 2 34/96, elapsed 101.1s
+mp-1212779 converged=1.256798% frozen_trial=1.252176%
+Group 2 35/96, elapsed 101.6s
+mp-1213954 converged=0.526116% frozen_trial=0.529249%
+Group 2 36/96, elapsed 102.8s
+mp-1215263 converged=0.411028% frozen_trial=0.428246%
+Group 2 37/96, elapsed 104.4s
+mp-1215892 converged=0.543378% frozen_trial=0.543699%
+Group 2 38/96, elapsed 104.9s
+mp-1217087 converged=0.375754% frozen_trial=0.389894%
+Group 2 39/96, elapsed 105.4s
+mp-1218571 converged=0.299114% frozen_trial=0.320330%
+Group 2 40/96, elapsed 113.8s
+mp-1220092 converged=0.241085% frozen_trial=0.239717%
+Group 2 41/96, elapsed 114.9s
+mp-1221314 converged=0.472450% frozen_trial=0.489823%
+Group 2 42/96, elapsed 115.9s
+mp-1223004 converged=0.531063% frozen_trial=0.529716%
+Group 2 43/96, elapsed 117.9s
+mp-1223773 converged=0.484483% frozen_trial=0.478484%
+Group 2 44/96, elapsed 119.2s
+mp-1224061 converged=0.304774% frozen_trial=0.310997%
+Group 2 45/96, elapsed 119.7s
+mp-1225323 converged=0.275130% frozen_trial=0.274463%
+Group 2 46/96, elapsed 120.2s
+mp-1226687 converged=0.363086% frozen_trial=0.379128%
+Group 2 47/96, elapsed 129.1s
+mp-1227593 converged=0.398331% frozen_trial=0.398061%
+Group 2 48/96, elapsed 131.9s
+mp-1228239 converged=0.250594% frozen_trial=0.258543%
+Group 2 49/96, elapsed 135.8s
+mp-1237224 converged=0.639128% frozen_trial=0.657278%
+Group 2 50/96, elapsed 136.9s
+mp-1245758 converged=0.413814% frozen_trial=0.430681%
+Group 2 51/96, elapsed 138.5s
+mp-1247835 converged=0.270002% frozen_trial=0.290170%
+Group 2 52/96, elapsed 141.1s
+mp-1342645 converged=0.375323% frozen_trial=0.368336%
+Group 2 53/96, elapsed 142.6s
+mp-1443338 converged=0.375490% frozen_trial=0.391288%
+Group 2 54/96, elapsed 144.1s
+mp-16237 converged=0.282759% frozen_trial=0.285438%
+Group 2 55/96, elapsed 145.2s
+mp-17853 converged=0.193079% frozen_trial=0.203433%
+Group 2 56/96, elapsed 147.9s
+mp-2089 converged=0.604376% frozen_trial=0.617025%
+Group 2 57/96, elapsed 148.8s
+mp-2215890 converged=0.290762% frozen_trial=0.297102%
+Group 2 58/96, elapsed 149.9s
+mp-2223703 converged=0.353903% frozen_trial=0.361810%
+Group 2 59/96, elapsed 150.8s
+mp-226 converged=0.477370% frozen_trial=0.484614%
+Group 2 60/96, elapsed 151.9s
+mp-23885 converged=0.338612% frozen_trial=0.366817%
+Group 2 61/96, elapsed 153.5s
+mp-27512 converged=0.573739% frozen_trial=0.570091%
+Group 2 62/96, elapsed 154.8s
+mp-28357 converged=0.335991% frozen_trial=0.339063%
+Group 2 63/96, elapsed 155.8s
+mp-29514 converged=0.517872% frozen_trial=0.536026%
+Group 2 64/96, elapsed 158.2s
+mp-30406 converged=0.286751% frozen_trial=0.287744%
+Group 2 65/96, elapsed 158.9s
+mp-33029 converged=0.416554% frozen_trial=0.408777%
+Group 2 66/96, elapsed 159.5s
+mp-4494 converged=0.216011% frozen_trial=0.219530%
+Group 2 67/96, elapsed 161.0s
+mp-510409 converged=0.293728% frozen_trial=0.308430%
+Group 2 68/96, elapsed 162.0s
+mp-551826 converged=0.330230% frozen_trial=0.330842%
+Group 2 69/96, elapsed 163.3s
+mp-555867 converged=0.238062% frozen_trial=0.266695%
+Group 2 70/96, elapsed 169.8s
+mp-557540 converged=0.210359% frozen_trial=0.214617%
+Group 2 71/96, elapsed 172.9s
+mp-558849 converged=0.227078% frozen_trial=0.242367%
+Group 2 72/96, elapsed 174.5s
+mp-569304 converged=1.209408% frozen_trial=1.243944%
+Group 2 73/96, elapsed 184.1s
+mp-571166 converged=0.238891% frozen_trial=0.251860%
+Group 2 74/96, elapsed 184.9s
+mp-582161 converged=0.243396% frozen_trial=0.248252%
+Group 2 75/96, elapsed 196.4s
+mp-626555 converged=0.411939% frozen_trial=0.457152%
+Group 2 76/96, elapsed 197.6s
+mp-644272 converged=1.403773% frozen_trial=1.446975%
+Group 2 77/96, elapsed 198.2s
+mp-6586 converged=0.176202% frozen_trial=0.187790%
+Group 2 78/96, elapsed 199.9s
+mp-684525 converged=0.155929% frozen_trial=0.160042%
+Group 2 79/96, elapsed 201.2s
+mp-698416 converged=0.833991% frozen_trial=0.879482%
+Group 2 80/96, elapsed 206.6s
+mp-713 converged=0.334559% frozen_trial=0.331060%
+Group 2 81/96, elapsed 208.1s
+mp-7440 converged=0.377284% frozen_trial=0.383029%
+Group 2 82/96, elapsed 209.5s
+mp-754011 converged=0.430282% frozen_trial=0.455957%
+Group 2 83/96, elapsed 210.8s
+mp-756281 converged=0.277711% frozen_trial=0.274319%
+Group 2 84/96, elapsed 212.2s
+mp-760405 converged=0.288987% frozen_trial=0.306931%
+Group 2 85/96, elapsed 213.2s
+mp-768665 converged=0.508908% frozen_trial=0.544558%
+Group 2 86/96, elapsed 216.7s
+mp-777314 converged=0.407210% frozen_trial=0.420612%
+Group 2 87/96, elapsed 220.7s
+mp-8299 converged=0.272243% frozen_trial=0.276571%
+Group 2 88/96, elapsed 221.4s
+mp-862832 converged=0.358814% frozen_trial=0.363814%
+Group 2 89/96, elapsed 222.1s
+mp-865679 converged=0.272308% frozen_trial=0.277609%
+Group 2 90/96, elapsed 222.8s
+mp-867909 converged=0.189880% frozen_trial=0.185550%
+Group 2 91/96, elapsed 223.5s
+mp-9366 converged=0.151888% frozen_trial=0.164537%
+Group 2 92/96, elapsed 224.1s
+mp-973777 converged=0.437880% frozen_trial=0.438348%
+Group 2 93/96, elapsed 224.7s
+mp-978951 converged=0.409426% frozen_trial=0.414489%
+Group 2 94/96, elapsed 226.4s
+mp-984553 converged=0.854205% frozen_trial=0.884925%
+Group 2 95/96, elapsed 227.1s
+mp-998152 converged=0.246998% frozen_trial=0.264700%
+Group 2 96/96, elapsed 227.7s
+
+Sender: Unischeduler System <<HPC_USER>@login01>
+Subject: Job 328381: <bash /path/to/hpc_home/running/PxD_EPC/pxd_world_v21_dft1616/scripts/run_pxd_world_v21_dft1616.sh eval_pxd_world_v21_dft1616.py --checkpoint runs/PxD-World-v21-PAWBasis-DFT1616/PxD-World-v21-PAWBasis-DFT1616.pt --suite all --shards 5 --shard 1> Done
+
+Job <bash /path/to/hpc_home/running/PxD_EPC/pxd_world_v21_dft1616/scripts/run_pxd_world_v21_dft1616.sh eval_pxd_world_v21_dft1616.py --checkpoint runs/PxD-World-v21-PAWBasis-DFT1616/PxD-World-v21-PAWBasis-DFT1616.pt --suite all --shards 5 --shard 1> was submitted from host <login01> by user <<HPC_USER>>.
+Job was executed on host(s) <8*node17>, in queue <gpu>, as user <<HPC_USER>>.
+</path/to/hpc_home> was used as the home directory.
+</path/to/hpc_home/running/PxD_EPC/pxd_world_v21_dft1616> was used as the working directory.
+Started at 2026-12-16 11:40:36
+Results reported at 2026-12-16 11:44:50
+
+Your job looked like:
+
+------------------------------------------------------------
+# User input
+bash /path/to/hpc_home/running/PxD_EPC/pxd_world_v21_dft1616/scripts/run_pxd_world_v21_dft1616.sh eval_pxd_world_v21_dft1616.py --checkpoint runs/PxD-World-v21-PAWBasis-DFT1616/PxD-World-v21-PAWBasis-DFT1616.pt --suite all --shards 5 --shard 1
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+		CPU time:       309.95 sec.
+		Max Memory:     2.5 GB
+		Max Processes:  2
+
+
+The output (if any) follows:
+

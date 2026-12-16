@@ -1,0 +1,263 @@
+Host node02 on Wed Dec 16 11:40:39 CST 2026
+NVIDIA L40, 45259 MiB
+mp-10733 converged=0.285579% frozen_trial=0.281187%
+Group 0 1/2, elapsed 11.7s
+mp-1220374 converged=0.273366% frozen_trial=0.285121%
+Group 0 2/2, elapsed 16.3s
+mp-1020181 converged=0.285898% frozen_trial=0.305483%
+Group 1 1/18, elapsed 23.5s
+mp-1077503 converged=0.380464% frozen_trial=0.383411%
+Group 1 2/18, elapsed 25.4s
+mp-1102248 converged=0.284277% frozen_trial=0.290328%
+Group 1 3/18, elapsed 27.5s
+mp-1186894 converged=0.512885% frozen_trial=0.511959%
+Group 1 4/18, elapsed 35.4s
+mp-1190346 converged=0.310698% frozen_trial=0.310294%
+Group 1 5/18, elapsed 59.8s
+mp-1200987 converged=0.229730% frozen_trial=0.253236%
+Group 1 6/18, elapsed 67.0s
+mp-1218422 converged=0.237044% frozen_trial=0.238576%
+Group 1 7/18, elapsed 70.1s
+mp-1224285 converged=0.306474% frozen_trial=0.317706%
+Group 1 8/18, elapsed 71.9s
+mp-1256 converged=0.185531% frozen_trial=0.190578%
+Group 1 9/18, elapsed 73.1s
+mp-2217676 converged=0.360048% frozen_trial=0.358276%
+Group 1 10/18, elapsed 76.8s
+mp-28087 converged=0.264345% frozen_trial=0.270408%
+Group 1 11/18, elapsed 84.1s
+mp-32884 converged=0.213218% frozen_trial=0.217212%
+Group 1 12/18, elapsed 85.1s
+mp-553278 converged=0.277077% frozen_trial=0.280537%
+Group 1 13/18, elapsed 86.5s
+mp-676431 converged=0.350650% frozen_trial=0.349317%
+Group 1 14/18, elapsed 93.5s
+mp-766025 converged=0.347865% frozen_trial=0.373689%
+Group 1 15/18, elapsed 98.6s
+mp-770419 converged=0.267813% frozen_trial=0.275997%
+Group 1 16/18, elapsed 108.6s
+mp-867110 converged=0.189910% frozen_trial=0.176352%
+Group 1 17/18, elapsed 109.7s
+mp-978274 converged=0.147409% frozen_trial=0.144637%
+Group 1 18/18, elapsed 113.8s
+pert100 {"edengnn": {"perturbed_pct": 0.8417221012971529}, "pxd_dft1616": {"perturbed_pct": 0.5806612950434783}, "converged": {"perturbed_pct": 0.37106595051843994, "analytic_abs_charge_e_mean": 2.006381172314775e-16, "analytic_abs_charge_e_max": 9.992007221626409e-16, "grid_raw_abs_charge_e_mean": 2.513540612748689e-11, "grid_raw_abs_charge_e_max": 2.504047554279934e-10, "grid_abs_charge_e_mean": 1.2368729535779332e-16, "grid_abs_charge_e_max": 7.585043704239069e-16, "total_abs_nelect_error_e_mean": 5.484883711659449e-09, "total_abs_nelect_error_e_max": 2.257851150488932e-08, "scf_iters_mean": 6.57, "scf_iters_max": 9.0, "scf_residual_rms_mean": 4.2981190691016024e-08, "scf_residual_rms_max": 9.698104719291223e-08, "before_fp64_reprojection_abs_charge_e_mean": 1.3383812720636073e-07, "before_fp64_reprojection_abs_charge_e_max": 6.543130230962646e-07, "max_abs_q_change_e_mean": 4.8239062854366075e-08, "max_abs_q_change_e_max": 1.1364347285436338e-07, "max_abs_p_change_eA_mean": 7.42809935776779e-09, "max_abs_p_change_eA_max": 3.007391254084002e-08, "scf_converged_count": 100, "n_grids": 100, "pert_raw_erho_pct": 0.37106595051832264}, "frozen_trial": {"perturbed_pct": 0.37735360839667514, "analytic_abs_charge_e_mean": 2.173261570703744e-16, "analytic_abs_charge_e_max": 1.0824674490095276e-15, "grid_raw_abs_charge_e_mean": 2.3324471716154873e-11, "grid_raw_abs_charge_e_max": 2.3862182309658463e-10, "grid_abs_charge_e_mean": 1.2169599288618714e-16, "grid_abs_charge_e_max": 7.053224217830872e-16, "total_abs_nelect_error_e_mean": 5.484879803674403e-09, "total_abs_nelect_error_e_max": 2.257851150488932e-08, "scf_iters_mean": 0.0, "scf_iters_max": 0.0, "scf_residual_rms_mean": 0.023357809535227717, "scf_residual_rms_max": 0.04543323069810867, "before_fp64_reprojection_abs_charge_e_mean": 1.2369202035313747e-07, "before_fp64_reprojection_abs_charge_e_max": 6.109243706475809e-07, "max_abs_q_change_e_mean": 4.32682561511688e-08, "max_abs_q_change_e_max": 1.4697952999132013e-07, "max_abs_p_change_eA_mean": 8.234801237855886e-09, "max_abs_p_change_eA_max": 4.326701710799519e-08, "scf_converged_count": 0, "n_grids": 100, "pert_raw_erho_pct": 0.3773536083967929}}
+mp-1018683 converged=0.352995% frozen_trial=0.345331%
+Group 2 1/95, elapsed 116.2s
+mp-1020141 converged=0.267895% frozen_trial=0.279139%
+Group 2 2/95, elapsed 128.1s
+mp-10336 converged=0.236455% frozen_trial=0.241402%
+Group 2 3/95, elapsed 131.6s
+mp-1048045 converged=0.332247% frozen_trial=0.343172%
+Group 2 4/95, elapsed 139.2s
+mp-1073539 converged=0.390126% frozen_trial=0.396528%
+Group 2 5/95, elapsed 142.0s
+mp-1075011 converged=0.372001% frozen_trial=0.379365%
+Group 2 6/95, elapsed 144.4s
+mp-1078922 converged=0.313653% frozen_trial=0.311276%
+Group 2 7/95, elapsed 146.2s
+mp-1080783 converged=0.270263% frozen_trial=0.271467%
+Group 2 8/95, elapsed 149.1s
+mp-1094028 converged=0.325131% frozen_trial=0.331561%
+Group 2 9/95, elapsed 151.2s
+mp-1094438 converged=0.162417% frozen_trial=0.170471%
+Group 2 10/95, elapsed 152.4s
+mp-1096822 converged=0.513928% frozen_trial=0.533462%
+Group 2 11/95, elapsed 155.0s
+mp-1100394 converged=0.404437% frozen_trial=0.400651%
+Group 2 12/95, elapsed 155.9s
+mp-1102849 converged=0.210698% frozen_trial=0.216809%
+Group 2 13/95, elapsed 159.5s
+mp-1105655 converged=0.660005% frozen_trial=0.731370%
+Group 2 14/95, elapsed 162.1s
+mp-1111305 converged=0.262433% frozen_trial=0.266438%
+Group 2 15/95, elapsed 163.9s
+mp-1112917 converged=0.158461% frozen_trial=0.161345%
+Group 2 16/95, elapsed 166.2s
+mp-1120735 converged=0.311351% frozen_trial=0.305044%
+Group 2 17/95, elapsed 167.4s
+mp-11691 converged=0.247551% frozen_trial=0.266832%
+Group 2 18/95, elapsed 172.3s
+mp-1178181 converged=0.287227% frozen_trial=0.301905%
+Group 2 19/95, elapsed 174.2s
+mp-1182065 converged=0.694920% frozen_trial=0.717800%
+Group 2 20/95, elapsed 190.1s
+mp-1184241 converged=0.262065% frozen_trial=0.265242%
+Group 2 21/95, elapsed 192.5s
+mp-1184861 converged=0.549768% frozen_trial=0.560853%
+Group 2 22/95, elapsed 193.5s
+mp-1185473 converged=0.473608% frozen_trial=0.476679%
+Group 2 23/95, elapsed 195.0s
+mp-1186499 converged=0.349509% frozen_trial=0.349427%
+Group 2 24/95, elapsed 196.6s
+mp-1187459 converged=0.143252% frozen_trial=0.140974%
+Group 2 25/95, elapsed 197.8s
+mp-1190647 converged=0.233781% frozen_trial=0.233195%
+Group 2 26/95, elapsed 201.4s
+mp-1193265 converged=0.226037% frozen_trial=0.231376%
+Group 2 27/95, elapsed 206.6s
+mp-1195277 converged=0.269571% frozen_trial=0.290212%
+Group 2 28/95, elapsed 212.9s
+mp-1205609 converged=0.490788% frozen_trial=0.501853%
+Group 2 29/95, elapsed 215.2s
+mp-1206040 converged=0.207820% frozen_trial=0.206304%
+Group 2 30/95, elapsed 216.8s
+mp-1206926 converged=0.216441% frozen_trial=0.213896%
+Group 2 31/95, elapsed 220.3s
+mp-1207685 converged=0.328816% frozen_trial=0.333477%
+Group 2 32/95, elapsed 224.4s
+mp-1209722 converged=0.264455% frozen_trial=0.263909%
+Group 2 33/95, elapsed 227.1s
+mp-1211919 converged=0.827050% frozen_trial=0.823939%
+Group 2 34/95, elapsed 229.9s
+mp-1213117 converged=0.882101% frozen_trial=0.884082%
+Group 2 35/95, elapsed 231.0s
+mp-1214399 converged=0.244656% frozen_trial=0.259905%
+Group 2 36/95, elapsed 243.8s
+mp-1215642 converged=0.281118% frozen_trial=0.303548%
+Group 2 37/95, elapsed 246.1s
+mp-1216173 converged=0.193681% frozen_trial=0.194792%
+Group 2 38/95, elapsed 247.0s
+mp-1217975 converged=0.438866% frozen_trial=0.446886%
+Group 2 39/95, elapsed 248.8s
+mp-1219499 converged=0.465592% frozen_trial=0.484094%
+Group 2 40/95, elapsed 255.1s
+mp-1220672 converged=0.262405% frozen_trial=0.261218%
+Group 2 41/95, elapsed 257.8s
+mp-1222506 converged=0.290363% frozen_trial=0.297807%
+Group 2 42/95, elapsed 263.7s
+mp-1223395 converged=0.325136% frozen_trial=0.334601%
+Group 2 43/95, elapsed 267.3s
+mp-1223806 converged=0.239376% frozen_trial=0.242663%
+Group 2 44/95, elapsed 268.2s
+mp-1224291 converged=0.478335% frozen_trial=0.492509%
+Group 2 45/95, elapsed 269.1s
+mp-1225892 converged=0.758466% frozen_trial=0.713718%
+Group 2 46/95, elapsed 270.4s
+mp-1227155 converged=0.252278% frozen_trial=0.253361%
+Group 2 47/95, elapsed 273.8s
+mp-1228113 converged=0.335700% frozen_trial=0.357010%
+Group 2 48/95, elapsed 281.8s
+mp-1228633 converged=1.795078% frozen_trial=1.893491%
+Group 2 49/95, elapsed 283.6s
+mp-1245490 converged=0.444736% frozen_trial=0.456180%
+Group 2 50/95, elapsed 287.3s
+mp-1246905 converged=0.527767% frozen_trial=0.530359%
+Group 2 51/95, elapsed 292.0s
+mp-12603 converged=0.287681% frozen_trial=0.285610%
+Group 2 52/95, elapsed 293.0s
+mp-1348334 converged=0.252026% frozen_trial=0.266888%
+Group 2 53/95, elapsed 295.2s
+mp-14871 converged=0.321944% frozen_trial=0.333331%
+Group 2 54/95, elapsed 303.5s
+mp-16337 converged=0.237587% frozen_trial=0.242995%
+Group 2 55/95, elapsed 305.6s
+mp-1867 converged=0.475269% frozen_trial=0.467191%
+Group 2 56/95, elapsed 307.0s
+mp-21316 converged=0.470648% frozen_trial=0.472171%
+Group 2 57/95, elapsed 308.7s
+mp-2217 converged=0.232903% frozen_trial=0.237118%
+Group 2 58/95, elapsed 309.2s
+mp-2232293 converged=0.285207% frozen_trial=0.297653%
+Group 2 59/95, elapsed 313.2s
+mp-23111 converged=0.291971% frozen_trial=0.317697%
+Group 2 60/95, elapsed 316.3s
+mp-26896 converged=0.442170% frozen_trial=0.468116%
+Group 2 61/95, elapsed 320.2s
+mp-27722 converged=0.815988% frozen_trial=0.819071%
+Group 2 62/95, elapsed 325.9s
+mp-28582 converged=0.931169% frozen_trial=0.997737%
+Group 2 63/95, elapsed 329.7s
+mp-30294 converged=0.203654% frozen_trial=0.210524%
+Group 2 64/95, elapsed 332.2s
+mp-3076 converged=0.300958% frozen_trial=0.299403%
+Group 2 65/95, elapsed 334.4s
+mp-39536 converged=0.621522% frozen_trial=0.679535%
+Group 2 66/95, elapsed 348.5s
+mp-504353 converged=0.606463% frozen_trial=0.611851%
+Group 2 67/95, elapsed 355.8s
+mp-542043 converged=0.471209% frozen_trial=0.485236%
+Group 2 68/95, elapsed 361.7s
+mp-554023 converged=0.542866% frozen_trial=0.551841%
+Group 2 69/95, elapsed 368.0s
+mp-556697 converged=0.259738% frozen_trial=0.281760%
+Group 2 70/95, elapsed 374.2s
+mp-557762 converged=0.487641% frozen_trial=0.482557%
+Group 2 71/95, elapsed 379.2s
+mp-559469 converged=0.461345% frozen_trial=0.484920%
+Group 2 72/95, elapsed 383.5s
+mp-570597 converged=0.339214% frozen_trial=0.341365%
+Group 2 73/95, elapsed 384.8s
+mp-572124 converged=0.440084% frozen_trial=0.440436%
+Group 2 74/95, elapsed 394.8s
+mp-619575 converged=0.730670% frozen_trial=0.732559%
+Group 2 75/95, elapsed 399.1s
+mp-631441 converged=0.597760% frozen_trial=0.603244%
+Group 2 76/95, elapsed 400.6s
+mp-6481 converged=0.295790% frozen_trial=0.295555%
+Group 2 77/95, elapsed 404.9s
+mp-675488 converged=0.663645% frozen_trial=0.630189%
+Group 2 78/95, elapsed 406.6s
+mp-686041 converged=0.393267% frozen_trial=0.402768%
+Group 2 79/95, elapsed 412.1s
+mp-70 converged=0.269982% frozen_trial=0.270285%
+Group 2 80/95, elapsed 412.8s
+mp-7169 converged=0.279414% frozen_trial=0.280141%
+Group 2 81/95, elapsed 414.0s
+mp-753214 converged=0.803559% frozen_trial=0.813243%
+Group 2 82/95, elapsed 418.0s
+mp-755072 converged=0.271010% frozen_trial=0.289674%
+Group 2 83/95, elapsed 419.4s
+mp-757948 converged=0.384735% frozen_trial=0.393413%
+Group 2 84/95, elapsed 421.1s
+mp-768132 converged=0.409171% frozen_trial=0.417724%
+Group 2 85/95, elapsed 424.2s
+mp-770959 converged=0.231745% frozen_trial=0.245633%
+Group 2 86/95, elapsed 433.6s
+mp-778408 converged=0.380424% frozen_trial=0.384062%
+Group 2 87/95, elapsed 435.2s
+mp-861481 converged=0.244145% frozen_trial=0.254214%
+Group 2 88/95, elapsed 436.3s
+mp-863738 converged=0.160876% frozen_trial=0.163908%
+Group 2 89/95, elapsed 437.2s
+mp-866110 converged=0.211588% frozen_trial=0.212023%
+Group 2 90/95, elapsed 438.7s
+mp-8963 converged=0.261354% frozen_trial=0.267707%
+Group 2 91/95, elapsed 442.7s
+mp-972176 converged=0.416037% frozen_trial=0.411040%
+Group 2 92/95, elapsed 445.9s
+mp-973924 converged=0.315205% frozen_trial=0.312946%
+Group 2 93/95, elapsed 451.7s
+mp-980199 converged=0.215186% frozen_trial=0.214304%
+Group 2 94/95, elapsed 452.9s
+mp-989610 converged=0.438559% frozen_trial=0.438379%
+Group 2 95/95, elapsed 455.3s
+bench500 {"edengnn": {"unperturbed_pct": 0.6845181253658338, "perturbed_pct": 0.8351924084171384, "redistribution_Ne_pct": 0.46521900501638974, "redistribution_rel_pct": 5.646234558110459}, "pxd_dft1616": {"unperturbed_pct": 0.5370266988160118, "perturbed_pct": 0.6019026299964865, "redistribution_Ne_pct": 0.30018786739274683, "redistribution_rel_pct": 3.691966783009246}, "converged": {"unperturbed_pct": 0.3462040607010923, "perturbed_pct": 0.3876654160492403, "redistribution_Ne_pct": 0.1928401545767587, "redistribution_rel_pct": 2.3990057584554463, "analytic_abs_charge_e_mean": 2.1650129305629574e-16, "analytic_abs_charge_e_max": 2.220446049250313e-15, "grid_raw_abs_charge_e_mean": 3.483865349546623e-11, "grid_raw_abs_charge_e_max": 5.960390389128722e-10, "grid_abs_charge_e_mean": 1.283587900476898e-16, "grid_abs_charge_e_max": 1.4742553361008882e-15, "total_abs_nelect_error_e_mean": 7.0888922336965375e-09, "total_abs_nelect_error_e_max": 1.3848747926203941e-07, "scf_iters_mean": 6.356401384083045, "scf_iters_max": 13.0, "scf_residual_rms_mean": 4.159401783845452e-08, "scf_residual_rms_max": 9.990996829856158e-08, "before_fp64_reprojection_abs_charge_e_mean": 1.2494081921748027e-07, "before_fp64_reprojection_abs_charge_e_max": 1.823579920068319e-06, "max_abs_q_change_e_mean": 4.382077962740785e-08, "max_abs_q_change_e_max": 1.4511907941994195e-07, "max_abs_p_change_eA_mean": 7.438190164276167e-09, "max_abs_p_change_eA_max": 5.5972901757961324e-08, "scf_converged_count": 1156, "n_grids": 1156, "ref_raw_erho_pct": 0.34620406070092635, "pert_raw_erho_pct": 0.3876654160487447}, "frozen_trial": {"unperturbed_pct": 0.354524787259887, "perturbed_pct": 0.395318550050023, "redistribution_Ne_pct": 0.19470920522317509, "redistribution_rel_pct": 2.4244000281137272, "analytic_abs_charge_e_mean": 2.0758907616717267e-16, "analytic_abs_charge_e_max": 1.7763568394002505e-15, "grid_raw_abs_charge_e_mean": 3.059285312812781e-11, "grid_raw_abs_charge_e_max": 5.902948105133804e-10, "grid_abs_charge_e_mean": 1.2359013079505522e-16, "grid_abs_charge_e_max": 1.6069114628830082e-15, "total_abs_nelect_error_e_mean": 7.088894452605946e-09, "total_abs_nelect_error_e_max": 1.3848750768374885e-07, "scf_iters_mean": 0.0, "scf_iters_max": 0.0, "scf_residual_rms_mean": 0.02313223205165209, "scf_residual_rms_max": 0.08497671782970428, "before_fp64_reprojection_abs_charge_e_mean": 1.1864116708364582e-07, "before_fp64_reprojection_abs_charge_e_max": 1.6405839078359463e-06, "max_abs_q_change_e_mean": 4.258665841566809e-08, "max_abs_q_change_e_max": 1.4697952999132013e-07, "max_abs_p_change_eA_mean": 7.385483537920025e-09, "max_abs_p_change_eA_max": 6.601794727556509e-08, "scf_converged_count": 0, "n_grids": 1156, "ref_raw_erho_pct": 0.35452478725936315, "pert_raw_erho_pct": 0.39531855004973737}}
+
+Sender: Unischeduler System <<HPC_USER>@login01>
+Subject: Job 328383: <bash /path/to/hpc_home/running/PxD_EPC/pxd_world_v21_dft1616/scripts/run_pxd_world_v21_dft1616.sh eval_pxd_world_v21_dft1616.py --checkpoint runs/PxD-World-v21-PAWBasis-DFT1616/PxD-World-v21-PAWBasis-DFT1616.pt --suite all --shards 5 --shard 3> Done
+
+Job <bash /path/to/hpc_home/running/PxD_EPC/pxd_world_v21_dft1616/scripts/run_pxd_world_v21_dft1616.sh eval_pxd_world_v21_dft1616.py --checkpoint runs/PxD-World-v21-PAWBasis-DFT1616/PxD-World-v21-PAWBasis-DFT1616.pt --suite all --shards 5 --shard 3> was submitted from host <login01> by user <<HPC_USER>>.
+Job was executed on host(s) <8*node02>, in queue <gpu>, as user <<HPC_USER>>.
+</path/to/hpc_home> was used as the home directory.
+</path/to/hpc_home/running/PxD_EPC/pxd_world_v21_dft1616> was used as the working directory.
+Started at 2026-12-16 11:40:36
+Results reported at 2026-12-16 11:49:47
+
+Your job looked like:
+
+------------------------------------------------------------
+# User input
+bash /path/to/hpc_home/running/PxD_EPC/pxd_world_v21_dft1616/scripts/run_pxd_world_v21_dft1616.sh eval_pxd_world_v21_dft1616.py --checkpoint runs/PxD-World-v21-PAWBasis-DFT1616/PxD-World-v21-PAWBasis-DFT1616.pt --suite all --shards 5 --shard 3
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+		CPU time:       394.19 sec.
+		Max Memory:     2.6 GB
+		Max Processes:  2
+
+
+The output (if any) follows:
+

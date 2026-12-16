@@ -1,0 +1,53 @@
+{
+  "checkpoint_sha256": "784cf1b56cfe4bd5fed5859a2754565b01e76015ed8f286c8acb3e5a51c8fbb1",
+  "n_grids": 4,
+  "tolerance": 1e-11,
+  "protocol": "Repeat the root in FP64 from FP32 trial features with FP64 analytical moments. Check mp-1224584, all retries and any cell taking at least 80 iterations.",
+  "max_abs_difference_pp": 2.926882751719262e-07,
+  "cases": [
+    {
+      "material_id": "mp-1224466",
+      "arm": "ref",
+      "scf_iters": 37,
+      "residual_rms": 8.011279282974605e-12,
+      "erho_pct": 1.3484669108324159,
+      "benchmark_erho_pct": 1.3484667121603504,
+      "abs_difference_pp": 1.9867206546564375e-07,
+      "parity_max_abs_e_A3": 5.689893001203927e-16,
+      "abs_charge_e": 4.065636716177323e-14
+    },
+    {
+      "material_id": "mp-1224584",
+      "arm": "pert",
+      "scf_iters": 33,
+      "residual_rms": 6.1751057314731094e-12,
+      "erho_pct": 1.3431300716985293,
+      "benchmark_erho_pct": 1.3431301714272033,
+      "abs_difference_pp": 9.97286739856662e-08,
+      "parity_max_abs_e_A3": 6.938893903907228e-16,
+      "abs_charge_e": 6.578864437350213e-14
+    },
+    {
+      "material_id": "mp-1224584",
+      "arm": "ref",
+      "scf_iters": 33,
+      "residual_rms": 5.313110662000475e-12,
+      "erho_pct": 1.308894905660978,
+      "benchmark_erho_pct": 1.3088951301664749,
+      "abs_difference_pp": 2.24505496859706e-07,
+      "parity_max_abs_e_A3": 9.020562075079397e-16,
+      "abs_charge_e": 6.236915745765665e-14
+    },
+    {
+      "material_id": "mp-875",
+      "arm": "ref",
+      "scf_iters": 18,
+      "residual_rms": 9.76850896399998e-12,
+      "erho_pct": 1.163165902347652,
+      "benchmark_erho_pct": 1.163166195035927,
+      "abs_difference_pp": 2.926882751719262e-07,
+      "parity_max_abs_e_A3": 2.498001805406602e-16,
+      "abs_charge_e": 1.2480243176353438e-14
+    }
+  ]
+}

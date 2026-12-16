@@ -12,7 +12,7 @@ from the frozen-density geometric restoring force `-dE/dR|_{c_rho fixed}`!
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 import hashlib
 import os
 from pathlib import Path
@@ -32,6 +32,7 @@ from .flow_epc import (
     ScreenedFlowBridge,
 )
 from .graph import DifferentiableCrystalGraph, ProbeMesh, build_crystal_graph
+from .physical_basis import AnalyticalPhysicalBasisDecoder
 
 if TYPE_CHECKING:
     from .variational_scf import PxDSCFModel
@@ -57,7 +58,10 @@ class PxDEPCConfig:
     backbone_type: str = "standalone"  # "eqv3" or "standalone"
     eqv3_train_mode: str = "frozen"  # "frozen", "top_blocks", or "full"
     eqv3_unfreeze_top_k: int = 2
-    decoder_type: str = "native"  # "native" or "edengnn"
+    decoder_type: str = "native"  # "native", "edengnn" or "analytical_paw"
+    n_shells: int = 3
+    basis_cutoff: float | None = None  # the bridge retains its own neighbor cutoff
+    orthogonal_basis: bool = False
 
 
 FORWARD_CONFIG_KEYS = (
@@ -75,6 +79,9 @@ FORWARD_CONFIG_KEYS = (
     "enable_dos_head",
     "backbone_type",
     "decoder_type",
+    "n_shells",
+    "basis_cutoff",
+    "orthogonal_basis",
 )
 
 _CHECKPOINT_MODULES = (
@@ -134,6 +141,10 @@ def sym_tensor_to_voigt(stress_3x3: torch.Tensor) -> torch.Tensor:
     return torch.stack([s[0, 0], s[1, 1], s[2, 2], s[1, 2], s[0, 2], s[0, 1]])
 
 
+class _SCFCheckpointError(ValueError):
+    """The checkpoint requires the variational model loader."""
+
+
 class PxDEPCModel(nn.Module):
     """Closed-loop O(3)-equivariant electron-phonon coupled potential & density model."""
 
@@ -144,6 +155,7 @@ class PxDEPCModel(nn.Module):
         eden_yaml_path: str | Path | None = None,
         strict_eqv3_sha256: bool = False,
         device: str | torch.device = "cpu",
+        physical_basis: AnalyticalPhysicalBasisDecoder | None = None,
     ):
         super().__init__()
         self.config = config or PxDEPCConfig()
@@ -194,7 +206,18 @@ class PxDEPCModel(nn.Module):
             init_k_tf=self.config.init_k_tf,
         )
 
-        if self.config.decoder_type == "edengnn":
+        if physical_basis is not None or self.config.decoder_type == "analytical_paw":
+            self.bind_physical_basis(
+                physical_basis if physical_basis is not None
+                else AnalyticalPhysicalBasisDecoder(
+                    n_shells=self.config.n_shells,
+                    cutoff=self.config.cutoff if self.config.basis_cutoff is None else self.config.basis_cutoff,
+                    orthogonal=self.config.orthogonal_basis,
+                )
+            )
+        elif self.config.n_shells != 3 or self.config.orthogonal_basis or self.config.basis_cutoff is not None:
+            raise ValueError("Custom radial shells require decoder_type='analytical_paw'")
+        elif self.config.decoder_type == "edengnn":
             if eden_yaml_path is None:
                 raise ValueError("decoder_type='edengnn' requires `eden_yaml_path`")
             self.decoder = EdenMultipoleDecoderWrapper(Path(eden_yaml_path))
@@ -204,7 +227,7 @@ class PxDEPCModel(nn.Module):
             )
 
         self.epc_head = EPCFunctionalHead(
-            n_shells=3,
+            n_shells=self.config.n_shells,
             l_max=6,
             cutoff=self.config.cutoff,
             n_rbf=8,
@@ -212,10 +235,33 @@ class PxDEPCModel(nn.Module):
             use_latent=self.config.epc_use_latent,
         )
         self.dos_head = (
-            FermiDOSHead(n_shells=3, l_max=6) if self.config.enable_dos_head else None
+            FermiDOSHead(n_shells=self.config.n_shells, l_max=6) if self.config.enable_dos_head else None
         )
         self.wannier_head: Any = None
         self.to(self.dev)
+
+    def bind_physical_basis(self, basis: AnalyticalPhysicalBasisDecoder) -> None:
+        """Replace the readout, including screening in all bridge flow stages."""
+        if basis.l_max != 6:
+            raise ValueError("EPC and SCF require l_max=6")
+        if hasattr(self, "epc_head") and self.epc_head.n_shells != basis.n_shells:
+            raise ValueError("Construct the model with physical_basis= to change the EPC shell count")
+        self.config = replace(
+            self.config, decoder_type="analytical_paw", n_shells=basis.n_shells,
+            basis_cutoff=basis.cutoff, orthogonal_basis=basis.orthogonal,
+        )
+        self.decoder = basis.to(self.dev)
+        if basis.orthogonal:
+            self.bridge.flow_refiner.enable_multipole_head(basis.n_shells)
+        else:
+            self.bridge.flow_refiner.multipole_head = None
+        hartree = self.bridge.flow_refiner.hartree
+        hartree.q_proj.requires_grad_(False)
+        hartree.p_proj.requires_grad_(False)
+
+    @property
+    def physical_basis(self) -> AnalyticalPhysicalBasisDecoder | None:
+        return self.decoder if isinstance(self.decoder, AnalyticalPhysicalBasisDecoder) else None
 
     def _apply(self, fn, recurse=True):
         # Module.to(), cuda(), cpu() and dtype conversions all use _apply.
@@ -335,15 +381,20 @@ class PxDEPCModel(nn.Module):
         device: str | torch.device = "cpu",
         dtype: torch.dtype | None = None,
         _allow_scf_payload: bool = False,
+        physical_basis: AnalyticalPhysicalBasisDecoder | None = None,
     ) -> "PxDEPCModel":
-        """Construct a `PxDEPCModel` with the exact saved `PxDEPCConfig` and load weights."""
+        """Restore the saved model, optionally replacing only its density decoder.
+
+        Passing physical_basis bypasses construction and loading of the saved
+        decoder, including the EdenGNN dependency. This changes predictions.
+        """
         state = torch.load(Path(ckpt_path), map_location="cpu", weights_only=True)
         if not isinstance(state, dict) or not isinstance(state.get("config"), dict):
             raise ValueError(f"Checkpoint {ckpt_path} does not contain a 'config' dictionary")
         if not _allow_scf_payload and any(
             k in state for k in ("scf_version", "scf_config", "scf_layer")
         ):
-            raise ValueError(
+            raise _SCFCheckpointError(
                 f"Checkpoint {ckpt_path} contains PxD-SCF-v1 variational SCF weights; "
                 "load it with PxDSCFModel.from_checkpoint() / PxDWorldModel.from_checkpoint() "
                 "instead of PxDEPCModel.from_checkpoint()."
@@ -360,6 +411,7 @@ class PxDEPCModel(nn.Module):
             eden_yaml_path=eden_yaml_path,
             strict_eqv3_sha256=strict_eqv3_sha256,
             device=device,
+            physical_basis=physical_basis,
         )
         model._load_epc_state(
             state, ckpt_path,
@@ -367,6 +419,7 @@ class PxDEPCModel(nn.Module):
             reinit_dead_screening=reinit_dead_screening,
             allow_config_override=bool(config_overrides),
             verify_provenance=verify_provenance,
+            replace_decoder=physical_basis is not None,
         )
         return model
 
@@ -441,7 +494,7 @@ class PxDEPCModel(nn.Module):
 
     def _load_epc_state(
         self, state, path, reinit_dead_screening, allow_config_override, verify_provenance,
-        *, dtype, in_place=False,
+        *, dtype, in_place=False, replace_decoder=False,
     ):
         if not isinstance(state, dict):
             raise ValueError(f"Checkpoint {path} must contain a dictionary.")
@@ -457,12 +510,18 @@ class PxDEPCModel(nn.Module):
             effective_saved_cfg = asdict(PxDEPCConfig(**saved_cfg))
             mismatches: dict[str, tuple[Any, Any]] = {}
             for key in FORWARD_CONFIG_KEYS:
+                if replace_decoder and key in ("decoder_type", "basis_cutoff"):
+                    continue
+                if key == "basis_cutoff" and saved_cfg.get(key) is None:
+                    # Legacy analytical checkpoints only serialized decoder.radius.
+                    continue
                 expected = effective_saved_cfg[key]
                 actual = getattr(self.config, key, None)
                 if expected != actual:
                     mismatches[key] = (expected, actual)
             # Architecture-structural keys can never be silently overridden
-            for arch_key in ("backbone_type", "decoder_type", "width", "flow_channels", "epc_hidden_dim", "use_odd"):
+            for arch_key in ("backbone_type", "decoder_type", "width", "flow_channels",
+                             "epc_hidden_dim", "use_odd", "n_shells", "orthogonal_basis"):
                 if arch_key in mismatches:
                     exp_v, act_v = mismatches[arch_key]
                     raise ValueError(
@@ -518,7 +577,12 @@ class PxDEPCModel(nn.Module):
                 and int(torch.count_nonzero(ref.field_to_1o.weight)) == 0
             ):
                 ref.reset_field_injection_parameters()
-        self.decoder.load_state_dict(state["decoder"], strict=True)
+        if not replace_decoder:
+            self.decoder.load_state_dict(state["decoder"], strict=True)
+            if self.physical_basis is not None and self.config.basis_cutoff != self.decoder.cutoff:
+                # Older checkpoints could use a different radius from the bridge
+                # cutoff without recording that distinction in their config.
+                self.config = replace(self.config, basis_cutoff=self.decoder.cutoff)
         self.epc_head.load_state_dict(state["epc_head"], strict=True)
         saved_had_dos = (
             bool(effective_saved_cfg.get("enable_dos_head", True))
@@ -606,8 +670,12 @@ class PxDEPCModel(nn.Module):
             cyclic_vec,
             flow_steps=flow_steps,
             disable_screening=disable_screening,
+            physical_basis=self.physical_basis,
         )
-        coeff = self.decoder.coefficients(h_1, graph.z, pos_def, graph.edge_index, cyclic_vec)
+        if self.physical_basis is None:
+            coeff = self.decoder.coefficients(h_1, graph.z, pos_def, graph.edge_index, cyclic_vec)
+        else:
+            coeff = flow_info["screening"]["coeff"]
         e_epc, e_epc_atoms = self.epc_head(
             coeff=coeff,
             h_1=h_1,
@@ -729,8 +797,10 @@ class PxDEPCModel(nn.Module):
                     f_base = torch.zeros_like(pos)
 
                 if e_tot.requires_grad and coeff.requires_grad:
+                    # In physical mode screening depends on coeff too. Attribute
+                    # that path only once, via the screening VJP below.
                     dE_dc = torch.autograd.grad(
-                        e_tot,
+                        e_tot if self.physical_basis is None else out["energy_epc"],
                         coeff,
                         retain_graph=True,
                         create_graph=keep_higher_grad,
@@ -989,6 +1059,8 @@ class PxDEPCModel(nn.Module):
             z = torch.as_tensor(atoms.numbers.copy(), dtype=torch.long, device=self.dev)
 
         shape = tuple(int(s) for s in grid_shape)
+        if self.physical_basis is not None:
+            return self.physical_basis.reconstruct_grid(atoms, coeff, shape, chunk_size).cpu().numpy()
         mesh = ProbeMesh(atoms, shape=shape, cutoff=self.config.cutoff)
         out_grid = np.empty(shape, dtype=np.float32)
         total_voxels = out_grid.size

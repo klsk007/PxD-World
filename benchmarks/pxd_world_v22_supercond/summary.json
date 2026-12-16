@@ -1,0 +1,1554 @@
+{
+  "training": {
+    "n_changed_scf_tensors": 20,
+    "n_changed_scf_values": 93144,
+    "best_epoch": 32,
+    "checkpoint_sha256": "14ba582eaf353ecaf6d6fa83b95f42bbf0eb193d4502da21a8f2e552218e839b",
+    "v21_validation": {
+      "loss": 0.5915019363164902,
+      "ambient_pct": 0.22852033004164696,
+      "hydride_pct": 2.3946489890416465,
+      "delta_pct": 0.6065724889437357,
+      "trial_delta_pct": 0.6175123751163483,
+      "delta_005A_pct": 0.3973960801959038,
+      "sadl": 2.060462882121404,
+      "max_residual": 4.149330670349258e-08
+    },
+    "v22_validation": {
+      "loss": 0.31217871606349945,
+      "ambient_pct": 0.23016715298096338,
+      "hydride_pct": 0.16636267925302187,
+      "delta_pct": 0.1643113133807977,
+      "trial_delta_pct": 0.6175124744574229,
+      "delta_005A_pct": 0.10899911013742287,
+      "sadl": 1.7530249853928883,
+      "max_residual": 4.650077172105103e-08
+    },
+    "bench500": {
+      "converged": {
+        "unperturbed_pct": 0.35241146648900673,
+        "perturbed_pct": 0.39311196042502033,
+        "redistribution_Ne_pct": 0.193128420634834,
+        "redistribution_rel_pct": 2.400018113675292
+      },
+      "frozen_trial": {
+        "unperturbed_pct": 0.3545247562297553,
+        "perturbed_pct": 0.39531856717497854,
+        "redistribution_Ne_pct": 0.1947091539126565,
+        "redistribution_rel_pct": 2.4243973759031245
+      },
+      "scf_density_wins": 374,
+      "n_materials": 578,
+      "mean_scf_below_045_percent": true,
+      "scf_redistribution_wins": 377
+    },
+    "pert100": {
+      "converged": {
+        "perturbed_pct": 0.3775986160404643
+      },
+      "frozen_trial": {
+        "perturbed_pct": 0.37735387274621834
+      },
+      "scf_density_wins": 59,
+      "n_materials": 100,
+      "mean_scf_below_045_percent": true
+    },
+    "hydride_validation": {
+      "summary": {
+        "v21_converged": {
+          "ref_pct": 2.364456363324374,
+          "pert_pct": 2.3899959339634824,
+          "delta_pct": 0.6201977005993532
+        },
+        "v21_frozen_trial": {
+          "ref_pct": 2.2479009030851365,
+          "pert_pct": 2.2955202043722984,
+          "delta_pct": 0.630631798088957
+        },
+        "v22_converged": {
+          "ref_pct": 0.1239925725678465,
+          "pert_pct": 0.20547824021264927,
+          "delta_pct": 0.1666748865864708
+        },
+        "v22_frozen_trial": {
+          "ref_pct": 2.247900895663044,
+          "pert_pct": 2.295520191491173,
+          "delta_pct": 0.6306318322411255
+        }
+      },
+      "sadl_audit": {
+        "id": "CaH6_150GPa_rattle_chg_03",
+        "polar_feature_relative_l2": 2.909517888838309e-06,
+        "sadl_gradient_l2": 1.4151254892349243,
+        "penalty": 1.9399290084838867
+      }
+    },
+    "decoder_parameters": 0,
+    "trainable_scf": 93278,
+    "n_training_pairs": 24,
+    "trial_weight": 0,
+    "n_epochs": 32,
+    "elapsed_seconds": 2419.6896612644196
+  },
+  "mu_star": 0.1,
+  "sigma_mRy": 20,
+  "tc": "Allen-Dynes f1 f2",
+  "primary_supercell": [
+    2,
+    2,
+    2
+  ],
+  "vertex_kmesh": [
+    12,
+    12,
+    12
+  ],
+  "integration_kmesh": [
+    24,
+    24,
+    24
+  ],
+  "electronic_basis": "Scalar PseudoDojo PBE NC, one equilibrium pw.x SCF per material",
+  "displaced_dft_probes_per_material": 0,
+  "independent_displaced_qe_validation_runs_per_material": 2,
+  "ml_forces": "Frozen OMat24",
+  "reference": "Route A PAW DFPT direct_full",
+  "mgb2": {
+    "qe_direct_mesh": [
+      6,
+      6,
+      4
+    ],
+    "qe_matdyn_mesh": [
+      24,
+      24,
+      16
+    ],
+    "matdyn_nq_irreducible": 549,
+    "matdyn_imaginary_modes": 0,
+    "matdyn_min_cm1": -0.0,
+    "raw_gamma_meV": [
+      -3.5560207838584046,
+      -3.5560207838584046,
+      -1.2658451686744547,
+      40.80319229002387,
+      40.80319229002387,
+      49.235467192297385,
+      73.21264169370647,
+      73.21264169370647,
+      84.80340459380699
+    ],
+    "direct_min_excluding_translations_meV": 13.538410109622127,
+    "largest_direct_mode": {
+      "star": 1,
+      "multiplicity": 1,
+      "rank": 7,
+      "meV": 73.21264169370647,
+      "lambda_qnu": 2.2224,
+      "contribution": 0.015433333333333334
+    },
+    "ml": {
+      "gamma_meV": [
+        0.0,
+        0.0,
+        0.0,
+        40.94792244937111,
+        40.94792300024965,
+        48.67751887437135,
+        60.773135792823254,
+        60.773136635187385,
+        87.19091770128956
+      ],
+      "min_excluding_translations_meV": 13.382985075579505,
+      "sorted_mae_excl_translations_meV": 0.7315913834722589,
+      "max_force_drift_eV_A": 3.0324934991094106e-09,
+      "backbone_sha256": "1c4b9139c1a14094ed724c3addd584ce07afaf0032e1ec77490d2c60ed8b8a2b",
+      "reciprocity_relative": 1.6177246223799785e-15,
+      "inversion_relative": 1.9001493965624964e-15
+    },
+    "dfpt_reference": {
+      "sigma_Ry": 0.02,
+      "lambda": 0.6473180555555555,
+      "omega_log_K": 706.7576915689705,
+      "omega_rms_K": 758.8399836275948,
+      "Tc_K": 20.095190369833322,
+      "f1": 1.027017994037369,
+      "f2": 1.002922816082312,
+      "Tc_ad_K": 20.698443538617884,
+      "selected_energy_meV": 73.212642,
+      "selected_lambda": 0.030702777777777777,
+      "lambda_below_40_meV": 0.0733361111111111
+    },
+    "pressure_GPa": {
+      "qe_paw": -0.724,
+      "qe_nc": -0.186
+    },
+    "qe_reference_gap_meV": 251.54946167813728,
+    "v21": {
+      "supercell": [
+        2,
+        2,
+        2
+      ],
+      "checkpoint_sha256": "fdd20fa67183ee2a3ca4049de168ec237d79227e82446ddf680ce3ddbbce7b7a",
+      "reciprocity_max_error_A_minus2": 2.6647917968412606e-15,
+      "fold_max_error_eV_A": 2.598725018613343e-13,
+      "converged": {
+        "gap_meV": 255.60879294857415,
+        "signed_gap_error_percent": 1.613730851720474,
+        "local_gap_meV": 211.2232494316691,
+        "vasp": {
+          "primitive_density_L1_percent": {
+            "eq": 0.4641430430496719,
+            "plus": 0.46744254680545744,
+            "minus": 0.4687640810717657
+          },
+          "optical_drho_relative_L2": 0.06696360828585898
+        },
+        "qe_valence_drho_relative_L2": 0.11195055755641568,
+        "qe_deformation_drho_relative_L2": 0.2283369655893442,
+        "ml": {
+          "lambda_epc": 0.6766833497876125,
+          "omega_log_K": 706.3555552911992,
+          "omega_2_meV": 65.59760684908419,
+          "tc_allen_dynes_K": 23.302053304751848,
+          "tc_mcmillan_K": 22.573985486121938,
+          "dos_per_spin_eV": 0.34800529695764365,
+          "gamma_contribution": 0.04655423711990902,
+          "nested_lambda": {
+            "2x2x2": 1.8756460962822112,
+            "3x3x2": 0.9955453963189215,
+            "6x6x4": 0.6766833497876124
+          },
+          "direct_k12": {
+            "lambda_epc": 0.6803749486641864,
+            "omega_log_K": 712.6246505383106,
+            "omega_2_meV": 65.75404210828083,
+            "tc_allen_dynes_K": 23.836585685366877,
+            "tc_mcmillan_K": 23.09189920820471,
+            "dos_per_spin_eV": 0.3172052719580673,
+            "gamma_contribution": 0.05011244921792657,
+            "nested_lambda": {
+              "2x2x2": 2.0845024261846223,
+              "3x3x2": 1.0614191508061144,
+              "6x6x4": 0.6803749486641865
+            }
+          },
+          "lambda_below_40_meV": 0.0758455895665903,
+          "lambda_vs_reference_percent": 4.536455298910891,
+          "tc_minus_reference_K": 2.603609766133964
+        },
+        "dfpt": {
+          "lambda_epc": 0.6831246449724113,
+          "omega_log_K": 704.4870553269587,
+          "omega_2_meV": 65.2876067785743,
+          "tc_allen_dynes_K": 23.814750634816612,
+          "tc_mcmillan_K": 23.062228759767585,
+          "dos_per_spin_eV": 0.34800529695764365,
+          "gamma_contribution": 0.03211524849589875,
+          "nested_lambda": {
+            "2x2x2": 1.487280992669727,
+            "3x3x2": 0.8137289876383298,
+            "6x6x4": 0.6831246449724112
+          },
+          "direct_k12": {
+            "lambda_epc": 0.6896103996741272,
+            "omega_log_K": 709.0130092845203,
+            "omega_2_meV": 65.31225861092709,
+            "tc_allen_dynes_K": 24.546930272544763,
+            "tc_mcmillan_K": 23.766474533634018,
+            "dos_per_spin_eV": 0.3172052719580673,
+            "gamma_contribution": 0.034560921777438997,
+            "nested_lambda": {
+              "2x2x2": 1.6490344234808516,
+              "3x3x2": 0.8583424014835227,
+              "6x6x4": 0.6896103996741272
+            }
+          },
+          "lambda_below_40_meV": 0.08058088997653826,
+          "selected_energy_meV": 73.212642,
+          "selected_lambda": 0.03199802974441525,
+          "lambda_vs_reference_percent": 5.531529533209922,
+          "tc_minus_reference_K": 3.116307096198728
+        }
+      },
+      "frozen_trial": {
+        "gap_meV": 255.73625420513923,
+        "signed_gap_error_percent": 1.6644013066341001,
+        "local_gap_meV": 211.35071068823407,
+        "vasp": {
+          "primitive_density_L1_percent": {
+            "eq": 0.5070105506582129,
+            "plus": 0.5084143249367598,
+            "minus": 0.5098831051813577
+          },
+          "optical_drho_relative_L2": 0.06732742711187858
+        },
+        "qe_valence_drho_relative_L2": 0.11247382949693467,
+        "qe_deformation_drho_relative_L2": 0.2294042432312259,
+        "ml": {
+          "lambda_epc": 0.6749052716495572,
+          "omega_log_K": 708.1023229511775,
+          "omega_2_meV": 65.69645082781246,
+          "tc_allen_dynes_K": 23.199141166162338,
+          "tc_mcmillan_K": 22.477932985735766,
+          "dos_per_spin_eV": 0.34800529695764365,
+          "gamma_contribution": 0.046623592795050635,
+          "nested_lambda": {
+            "2x2x2": 1.874400162558891,
+            "3x3x2": 0.9940685231517512,
+            "6x6x4": 0.6749052716495572
+          },
+          "direct_k12": {
+            "lambda_epc": 0.6786615415279482,
+            "omega_log_K": 714.3255034663114,
+            "omega_2_meV": 65.84824123140936,
+            "tc_allen_dynes_K": 23.737194979747894,
+            "tc_mcmillan_K": 22.999231849114977,
+            "dos_per_spin_eV": 0.3172052719580673,
+            "gamma_contribution": 0.05017864422667563,
+            "nested_lambda": {
+              "2x2x2": 2.08344284339836,
+              "3x3x2": 1.06030309764175,
+              "6x6x4": 0.6786615415279482
+            }
+          },
+          "lambda_below_40_meV": 0.07356916744350486,
+          "lambda_vs_reference_percent": 4.2617714517981575,
+          "tc_minus_reference_K": 2.5006976275444543
+        },
+        "dfpt": {
+          "lambda_epc": 0.6813920158079829,
+          "omega_log_K": 706.1814712646025,
+          "omega_2_meV": 65.38299099837727,
+          "tc_allen_dynes_K": 23.71559929310425,
+          "tc_mcmillan_K": 22.969865281265605,
+          "dos_per_spin_eV": 0.34800529695764365,
+          "gamma_contribution": 0.032162570222419404,
+          "nested_lambda": {
+            "2x2x2": 1.485695349840376,
+            "3x3x2": 0.8121296846490693,
+            "6x6x4": 0.6813920158079829
+          },
+          "direct_k12": {
+            "lambda_epc": 0.6879315116261703,
+            "omega_log_K": 710.6562308389681,
+            "omega_2_meV": 65.40307829241884,
+            "tc_allen_dynes_K": 24.450932404412605,
+            "tc_mcmillan_K": 23.67720767762915,
+            "dos_per_spin_eV": 0.3172052719580673,
+            "gamma_contribution": 0.03460607759691669,
+            "nested_lambda": {
+              "2x2x2": 1.6476467534295574,
+              "3x3x2": 0.8571000182484608,
+              "6x6x4": 0.6879315116261703
+            }
+          },
+          "lambda_below_40_meV": 0.07831852500673382,
+          "selected_energy_meV": 73.212642,
+          "selected_lambda": 0.03204684749832647,
+          "lambda_vs_reference_percent": 5.263866805504702,
+          "tc_minus_reference_K": 3.0171557544863674
+        }
+      }
+    },
+    "v21_large": {
+      "supercell": [
+        3,
+        3,
+        2
+      ],
+      "checkpoint_sha256": "fdd20fa67183ee2a3ca4049de168ec237d79227e82446ddf680ce3ddbbce7b7a",
+      "reciprocity_max_error_A_minus2": 2.6666127536458016e-15,
+      "fold_max_error_eV_A": 1.0435064581705444e-12,
+      "converged": {
+        "gap_meV": 255.6070509492841,
+        "signed_gap_error_percent": 1.6130383440607687,
+        "local_gap_meV": 211.22150743238137,
+        "ml": {
+          "lambda_epc": 0.675913906027906,
+          "omega_log_K": 706.4281496955313,
+          "omega_2_meV": 65.60387996228486,
+          "tc_allen_dynes_K": 23.235502887817646,
+          "tc_mcmillan_K": 22.510729010618377,
+          "dos_per_spin_eV": 0.34800529695764365,
+          "gamma_contribution": 0.04655354512095951,
+          "nested_lambda": {
+            "2x2x2": 1.8742986492097522,
+            "3x3x2": 0.9913876044109016,
+            "6x6x4": 0.675913906027906
+          },
+          "direct_k12": {
+            "lambda_epc": 0.6813199321230978,
+            "omega_log_K": 712.1857356660447,
+            "omega_2_meV": 65.72474716474389,
+            "tc_allen_dynes_K": 23.907543998820902,
+            "tc_mcmillan_K": 23.158963781852812,
+            "dos_per_spin_eV": 0.3172052719580673,
+            "gamma_contribution": 0.050111709436913565,
+            "nested_lambda": {
+              "2x2x2": 2.0831374177859647,
+              "3x3x2": 1.0577064340846691,
+              "6x6x4": 0.6813199321230977
+            }
+          },
+          "lambda_below_40_meV": 0.07527810259011204,
+          "lambda_vs_reference_percent": 4.417588884927404,
+          "tc_minus_reference_K": 2.5370593491997617
+        },
+        "dfpt": {
+          "lambda_epc": 0.683406389990834,
+          "omega_log_K": 703.8631058690319,
+          "omega_2_meV": 65.2432645481781,
+          "tc_allen_dynes_K": 23.819075116611632,
+          "tc_mcmillan_K": 23.065768736506342,
+          "dos_per_spin_eV": 0.34800529695764365,
+          "gamma_contribution": 0.03211477249090281,
+          "nested_lambda": {
+            "2x2x2": 1.485875814058225,
+            "3x3x2": 0.8096987398381467,
+            "6x6x4": 0.683406389990834
+          },
+          "direct_k12": {
+            "lambda_epc": 0.691830459135292,
+            "omega_log_K": 707.7372301511538,
+            "omega_2_meV": 65.22357854846334,
+            "tc_allen_dynes_K": 24.703437904784437,
+            "tc_mcmillan_K": 23.913869420410528,
+            "dos_per_spin_eV": 0.3172052719580673,
+            "gamma_contribution": 0.03456041281236903,
+            "nested_lambda": {
+              "2x2x2": 1.6476108547660222,
+              "3x3x2": 0.854769398886933,
+              "6x6x4": 0.6918304591352922
+            }
+          },
+          "lambda_below_40_meV": 0.0804693566883797,
+          "selected_energy_meV": 73.212642,
+          "selected_lambda": 0.03199755115094797,
+          "lambda_vs_reference_percent": 5.575054507680299,
+          "tc_minus_reference_K": 3.1206315779937484
+        }
+      },
+      "frozen_trial": {
+        "gap_meV": 255.73451959965132,
+        "signed_gap_error_percent": 1.6637117382779065,
+        "local_gap_meV": 211.34897608274855,
+        "ml": {
+          "lambda_epc": 0.6717021709014055,
+          "omega_log_K": 709.0700629620219,
+          "omega_2_meV": 65.75269681231778,
+          "tc_allen_dynes_K": 22.94271687371484,
+          "tc_mcmillan_K": 22.234875931077273,
+          "dos_per_spin_eV": 0.34800529695764365,
+          "gamma_contribution": 0.04662290420655507,
+          "nested_lambda": {
+            "2x2x2": 1.8723797739836205,
+            "3x3x2": 0.9885675670384979,
+            "6x6x4": 0.6717021709014055
+          },
+          "direct_k12": {
+            "lambda_epc": 0.6778172091440658,
+            "omega_log_K": 714.3459032130862,
+            "omega_2_meV": 65.84576474347146,
+            "tc_allen_dynes_K": 23.66129202308247,
+            "tc_mcmillan_K": 22.927086075704363,
+            "dos_per_spin_eV": 0.3172052719580673,
+            "gamma_contribution": 0.05017790785040865,
+            "nested_lambda": {
+              "2x2x2": 2.0816483052717913,
+              "3x3x2": 1.0549264307032693,
+              "6x6x4": 0.6778172091440658
+            }
+          },
+          "lambda_below_40_meV": 0.07126630056681023,
+          "lambda_vs_reference_percent": 3.7669450336778265,
+          "tc_minus_reference_K": 2.244273335096956
+        },
+        "dfpt": {
+          "lambda_epc": 0.6791494161782681,
+          "omega_log_K": 706.4773401748398,
+          "omega_2_meV": 65.39119377444565,
+          "tc_allen_dynes_K": 23.524038548963848,
+          "tc_mcmillan_K": 22.788154182760447,
+          "dos_per_spin_eV": 0.34800529695764365,
+          "gamma_contribution": 0.032162096479855594,
+          "nested_lambda": {
+            "2x2x2": 1.4836200459113773,
+            "3x3x2": 0.8067516305225652,
+            "6x6x4": 0.6791494161782679
+          },
+          "direct_k12": {
+            "lambda_epc": 0.6882654449723457,
+            "omega_log_K": 709.8639074187917,
+            "omega_2_meV": 65.3440653466902,
+            "tc_allen_dynes_K": 24.45406889949933,
+            "tc_mcmillan_K": 23.679485064818504,
+            "dos_per_spin_eV": 0.3172052719580673,
+            "gamma_contribution": 0.03460557089446195,
+            "nested_lambda": {
+              "2x2x2": 1.6457950267093178,
+              "3x3x2": 0.8518665568784619,
+              "6x6x4": 0.6882654449723457
+            }
+          },
+          "lambda_below_40_meV": 0.07644605841118,
+          "selected_energy_meV": 73.212642,
+          "selected_lambda": 0.032046371443266775,
+          "lambda_vs_reference_percent": 4.917422022995099,
+          "tc_minus_reference_K": 2.825595010345964
+        }
+      }
+    },
+    "v22": {
+      "supercell": [
+        2,
+        2,
+        2
+      ],
+      "checkpoint_sha256": "14ba582eaf353ecaf6d6fa83b95f42bbf0eb193d4502da21a8f2e552218e839b",
+      "reciprocity_max_error_A_minus2": 2.681809473384665e-15,
+      "fold_max_error_eV_A": 2.598724995125911e-13,
+      "converged": {
+        "gap_meV": 256.20870990558,
+        "signed_gap_error_percent": 1.8522195183245271,
+        "local_gap_meV": 211.8231663886757,
+        "vasp": {
+          "primitive_density_L1_percent": {
+            "eq": 0.482885273281352,
+            "plus": 0.48531979355830773,
+            "minus": 0.4873350577138997
+          },
+          "optical_drho_relative_L2": 0.0698271381861782
+        },
+        "qe_valence_drho_relative_L2": 0.1140110550634001,
+        "qe_deformation_drho_relative_L2": 0.23253960431324816,
+        "ml": {
+          "lambda_epc": 0.6766245822762698,
+          "omega_log_K": 708.4892741831422,
+          "omega_2_meV": 65.72077250508569,
+          "tc_allen_dynes_K": 23.366101860469183,
+          "tc_mcmillan_K": 22.637152101338046,
+          "dos_per_spin_eV": 0.34800529695764365,
+          "gamma_contribution": 0.0468057603728432,
+          "nested_lambda": {
+            "2x2x2": 1.878921781830238,
+            "3x3x2": 0.9968520110902848,
+            "6x6x4": 0.6766245822762698
+          },
+          "direct_k12": {
+            "lambda_epc": 0.6802642888162089,
+            "omega_log_K": 714.9192242702953,
+            "omega_2_meV": 65.88098276888617,
+            "tc_allen_dynes_K": 23.90203196505904,
+            "tc_mcmillan_K": 23.156698354387824,
+            "dos_per_spin_eV": 0.3172052719580673,
+            "gamma_contribution": 0.050379148768238444,
+            "nested_lambda": {
+              "2x2x2": 2.0891449145930228,
+              "3x3x2": 1.0633806031190831,
+              "6x6x4": 0.6802642888162089
+            }
+          },
+          "lambda_below_40_meV": 0.07356264264147937,
+          "lambda_vs_reference_percent": 4.527376684335205,
+          "tc_minus_reference_K": 2.667658321851299,
+          "larger_supercell_shift_percent": -0.09171863449444206
+        },
+        "dfpt": {
+          "lambda_epc": 0.6830508320022196,
+          "omega_log_K": 706.6296045386629,
+          "omega_2_meV": 65.41088389937599,
+          "tc_allen_dynes_K": 23.87942710048219,
+          "tc_mcmillan_K": 23.12606459201049,
+          "dos_per_spin_eV": 0.34800529695764365,
+          "gamma_contribution": 0.03228902520948927,
+          "nested_lambda": {
+            "2x2x2": 1.4884701686050255,
+            "3x3x2": 0.8141119271955495,
+            "6x6x4": 0.6830508320022195
+          },
+          "direct_k12": {
+            "lambda_epc": 0.6894703006885978,
+            "omega_log_K": 711.317687496889,
+            "omega_2_meV": 65.4396720671358,
+            "tc_allen_dynes_K": 24.612679179687444,
+            "tc_mcmillan_K": 23.831670083806866,
+            "dos_per_spin_eV": 0.3172052719580673,
+            "gamma_contribution": 0.03474513277615309,
+            "nested_lambda": {
+              "2x2x2": 1.6513480884846545,
+              "3x3x2": 0.8592678165377385,
+              "6x6x4": 0.6894703006885979
+            }
+          },
+          "lambda_below_40_meV": 0.07831002298420225,
+          "selected_energy_meV": 73.212642,
+          "selected_lambda": 0.03217032471891779,
+          "lambda_vs_reference_percent": 5.520126642535361,
+          "tc_minus_reference_K": 3.1809835618643056,
+          "larger_supercell_shift_percent": 0.07118177518552482
+        }
+      },
+      "frozen_trial": {
+        "gap_meV": 255.7362335764013,
+        "signed_gap_error_percent": 1.6643931059654227,
+        "local_gap_meV": 211.35069005949697,
+        "vasp": {
+          "primitive_density_L1_percent": {
+            "eq": 0.5070101720003141,
+            "plus": 0.5084144653952472,
+            "minus": 0.5098829456187505
+          },
+          "optical_drho_relative_L2": 0.06732744807618088
+        },
+        "qe_valence_drho_relative_L2": 0.11247375805931792,
+        "qe_deformation_drho_relative_L2": 0.2294040975253983,
+        "ml": {
+          "lambda_epc": 0.6749032878279304,
+          "omega_log_K": 708.1035384301406,
+          "omega_2_meV": 65.69651579230911,
+          "tc_allen_dynes_K": 23.199002272469208,
+          "tc_mcmillan_K": 22.477802160872024,
+          "dos_per_spin_eV": 0.34800529695764365,
+          "gamma_contribution": 0.04662359025618747,
+          "nested_lambda": {
+            "2x2x2": 1.8743939353038839,
+            "3x3x2": 0.994065704509929,
+            "6x6x4": 0.6749032878279304
+          },
+          "direct_k12": {
+            "lambda_epc": 0.6786593764838826,
+            "omega_log_K": 714.3269019493043,
+            "omega_2_meV": 65.84831361166194,
+            "tc_allen_dynes_K": 23.737044386177924,
+            "tc_mcmillan_K": 22.999090180171994,
+            "dos_per_spin_eV": 0.3172052719580673,
+            "gamma_contribution": 0.050178640565681915,
+            "nested_lambda": {
+              "2x2x2": 2.0834368896363173,
+              "3x3x2": 1.0603003445980652,
+              "6x6x4": 0.6786593764838826
+            }
+          },
+          "lambda_below_40_meV": 0.07356748818337874,
+          "lambda_vs_reference_percent": 4.261464983963736,
+          "tc_minus_reference_K": 2.5005587338513244,
+          "larger_supercell_shift_percent": -0.4745349761489881
+        },
+        "dfpt": {
+          "lambda_epc": 0.6813900251813698,
+          "omega_log_K": 706.1826681834018,
+          "omega_2_meV": 65.38305506458366,
+          "tc_allen_dynes_K": 23.715460188233177,
+          "tc_mcmillan_K": 22.969734401706695,
+          "dos_per_spin_eV": 0.34800529695764365,
+          "gamma_contribution": 0.0321625685003333,
+          "nested_lambda": {
+            "2x2x2": 1.4856893716889674,
+            "3x3x2": 0.8121269771061673,
+            "6x6x4": 0.6813900251813698
+          },
+          "direct_k12": {
+            "lambda_epc": 0.6879293332811527,
+            "omega_log_K": 710.6576008150373,
+            "omega_2_meV": 65.4031494098383,
+            "tc_allen_dynes_K": 24.45078160590026,
+            "tc_mcmillan_K": 23.67706605957215,
+            "dos_per_spin_eV": 0.3172052719580673,
+            "gamma_contribution": 0.034606075105184236,
+            "nested_lambda": {
+              "2x2x2": 1.6476410140451254,
+              "3x3x2": 0.8570973635064437,
+              "6x6x4": 0.6879293332811527
+            }
+          },
+          "lambda_below_40_meV": 0.07831687240302276,
+          "selected_energy_meV": 73.212642,
+          "selected_lambda": 0.03204684568871482,
+          "lambda_vs_reference_percent": 5.263559286411734,
+          "tc_minus_reference_K": 3.017016649615293,
+          "larger_supercell_shift_percent": -0.32905400857496936
+        }
+      }
+    },
+    "v22_large": {
+      "supercell": [
+        3,
+        3,
+        2
+      ],
+      "checkpoint_sha256": "14ba582eaf353ecaf6d6fa83b95f42bbf0eb193d4502da21a8f2e552218e839b",
+      "reciprocity_max_error_A_minus2": 3.552716384616192e-15,
+      "fold_max_error_eV_A": 1.0435064581705444e-12,
+      "converged": {
+        "gap_meV": 256.2069598901918,
+        "signed_gap_error_percent": 1.8515238239761755,
+        "local_gap_meV": 211.82141637328846,
+        "ml": {
+          "lambda_epc": 0.6760039914487522,
+          "omega_log_K": 708.6394247317647,
+          "omega_2_meV": 65.733354104412,
+          "tc_allen_dynes_K": 23.315262717461387,
+          "tc_mcmillan_K": 22.588893458095686,
+          "dos_per_spin_eV": 0.34800529695764365,
+          "gamma_contribution": 0.04680506885155282,
+          "nested_lambda": {
+            "2x2x2": 1.8775605710989949,
+            "3x3x2": 0.9926082035689592,
+            "6x6x4": 0.6760039914487522
+          },
+          "direct_k12": {
+            "lambda_epc": 0.6816294149239862,
+            "omega_log_K": 714.4036910562958,
+            "omega_2_meV": 65.84918885209785,
+            "tc_allen_dynes_K": 24.008883666312542,
+            "tc_mcmillan_K": 23.25779606767722,
+            "dos_per_spin_eV": 0.3172052719580673,
+            "gamma_contribution": 0.050378411113300776,
+            "nested_lambda": {
+              "2x2x2": 2.087805092057248,
+              "3x3x2": 1.059520575080888,
+              "6x6x4": 0.6816294149239863
+            }
+          },
+          "lambda_below_40_meV": 0.07293124695231702,
+          "lambda_vs_reference_percent": 4.43150560176746,
+          "tc_minus_reference_K": 2.616819178843503
+        },
+        "dfpt": {
+          "lambda_epc": 0.6835370397098582,
+          "omega_log_K": 706.0494753319916,
+          "omega_2_meV": 65.37013488976069,
+          "tc_allen_dynes_K": 23.903664020077773,
+          "tc_mcmillan_K": 23.14856492220231,
+          "dos_per_spin_eV": 0.34800529695764365,
+          "gamma_contribution": 0.03228854956421331,
+          "nested_lambda": {
+            "2x2x2": 1.4870504861665423,
+            "3x3x2": 0.8099982898750159,
+            "6x6x4": 0.6835370397098582
+          },
+          "direct_k12": {
+            "lambda_epc": 0.6921859090948426,
+            "omega_log_K": 709.9211883055609,
+            "omega_2_meV": 65.34512678583857,
+            "tc_allen_dynes_K": 24.810551352627407,
+            "tc_mcmillan_K": 24.018210339556937,
+            "dos_per_spin_eV": 0.3172052719580673,
+            "gamma_contribution": 0.03474462529616492,
+            "nested_lambda": {
+              "2x2x2": 1.649949162562773,
+              "3x3x2": 0.8555504064329605,
+              "6x6x4": 0.6921859090948426
+            }
+          },
+          "lambda_below_40_meV": 0.07814496129305575,
+          "selected_energy_meV": 73.212642,
+          "selected_lambda": 0.03216984638514904,
+          "lambda_vs_reference_percent": 5.595237741857528,
+          "tc_minus_reference_K": 3.2052204814598895
+        }
+      },
+      "frozen_trial": {
+        "gap_meV": 255.73448509381276,
+        "signed_gap_error_percent": 1.6636980209603136,
+        "local_gap_meV": 211.34894157690925,
+        "ml": {
+          "lambda_epc": 0.6717006356720074,
+          "omega_log_K": 709.0709315182835,
+          "omega_2_meV": 65.75274293941813,
+          "tc_allen_dynes_K": 22.942606727510015,
+          "tc_mcmillan_K": 22.234772009157417,
+          "dos_per_spin_eV": 0.34800529695764365,
+          "gamma_contribution": 0.04662289961971252,
+          "nested_lambda": {
+            "2x2x2": 1.8723750341189191,
+            "3x3x2": 0.9885652474978062,
+            "6x6x4": 0.6717006356720073
+          },
+          "direct_k12": {
+            "lambda_epc": 0.677815833172004,
+            "omega_log_K": 714.346760201571,
+            "omega_2_meV": 65.84580794624092,
+            "tc_allen_dynes_K": 23.66119521018573,
+            "tc_mcmillan_K": 22.92699495045554,
+            "dos_per_spin_eV": 0.3172052719580673,
+            "gamma_contribution": 0.050177904092828476,
+            "nested_lambda": {
+              "2x2x2": 2.0816437551276623,
+              "3x3x2": 1.054924128149408,
+              "6x6x4": 0.677815833172004
+            }
+          },
+          "lambda_below_40_meV": 0.07126509559076813,
+          "lambda_vs_reference_percent": 3.7667078659694875,
+          "tc_minus_reference_K": 2.2441631888921307
+        },
+        "dfpt": {
+          "lambda_epc": 0.6791478839894806,
+          "omega_log_K": 706.4781875283043,
+          "omega_2_meV": 65.39123868211404,
+          "tc_allen_dynes_K": 23.523928863300302,
+          "tc_mcmillan_K": 22.788050826989476,
+          "dos_per_spin_eV": 0.34800529695764365,
+          "gamma_contribution": 0.0321620933271836,
+          "nested_lambda": {
+            "2x2x2": 1.4836154889616644,
+            "3x3x2": 0.8067493937076117,
+            "6x6x4": 0.6791478839894806
+          },
+          "direct_k12": {
+            "lambda_epc": 0.6882640782835574,
+            "omega_log_K": 709.8647320726604,
+            "omega_2_meV": 65.34410677276001,
+            "tc_allen_dynes_K": 24.453973246022272,
+            "tc_mcmillan_K": 23.67939520928928,
+            "dos_per_spin_eV": 0.3172052719580673,
+            "gamma_contribution": 0.03460556830585366,
+            "nested_lambda": {
+              "2x2x2": 1.6457906634202257,
+              "3x3x2": 0.8518643393890801,
+              "6x6x4": 0.6882640782835574
+            }
+          },
+          "lambda_below_40_meV": 0.076444870216611,
+          "selected_energy_meV": 73.212642,
+          "selected_lambda": 0.032046368265197175,
+          "lambda_vs_reference_percent": 4.917185325011109,
+          "tc_minus_reference_K": 2.8254853246824183
+        }
+      }
+    },
+    "checks": {
+      "gap_below_3_percent": true,
+      "scf_smaller_gap_error": false,
+      "scf_smaller_qe_drho_error": false,
+      "scf_smaller_vasp_drho_error": false
+    }
+  },
+  "h3s": {
+    "qe_direct_mesh": [
+      6,
+      6,
+      6
+    ],
+    "qe_matdyn_mesh": [
+      24,
+      24,
+      24
+    ],
+    "matdyn_nq_irreducible": 413,
+    "matdyn_imaginary_modes": 19,
+    "matdyn_min_cm1": -593.7015,
+    "raw_gamma_meV": [
+      0.27089864115160356,
+      0.27089864115160356,
+      0.27089864115160356,
+      71.76435981591762,
+      71.76435981591762,
+      71.76435981591762,
+      150.70920236426844,
+      150.70920236426844,
+      150.70920236426844,
+      205.23014799359154,
+      205.23014799359154,
+      205.23014799359154
+    ],
+    "direct_min_excluding_translations_meV": 18.92177566536634,
+    "largest_direct_mode": {
+      "star": 2,
+      "multiplicity": 12,
+      "rank": 1,
+      "meV": 18.92177566536634,
+      "lambda_qnu": 43.1117,
+      "contribution": 2.3950944444444446
+    },
+    "ml": {
+      "gamma_meV": [
+        0.0,
+        0.0,
+        0.0,
+        80.9007938207185,
+        80.90079382071858,
+        80.9007938207186,
+        149.83166775787504,
+        149.83166775787512,
+        149.83166775787512,
+        211.05278353827592,
+        211.05278353827592,
+        211.05278353827595
+      ],
+      "min_excluding_translations_meV": 23.255192469538194,
+      "sorted_mae_excl_translations_meV": 11.554261417521476,
+      "max_force_drift_eV_A": 8.288527197919393e-09,
+      "backbone_sha256": "1c4b9139c1a14094ed724c3addd584ce07afaf0032e1ec77490d2c60ed8b8a2b",
+      "reciprocity_relative": 4.433578353127493e-15,
+      "inversion_relative": 2.164302414836541e-15,
+      "batch_error_eV_A": 1.4123506844043732e-06
+    },
+    "dfpt_reference": {
+      "sigma_Ry": 0.02,
+      "lambda": 6.278726851851852,
+      "omega_log_K": 473.89018217862315,
+      "omega_rms_K": 900.5629546976741,
+      "Tc_K": 106.81770937019712,
+      "f1": 1.520500555633332,
+      "f2": 1.4984817501508993,
+      "Tc_ad_K": 243.3779910190793,
+      "selected_energy_meV": 18.921776,
+      "selected_lambda": 2.395094444444444,
+      "lambda_below_40_meV": 3.7273462962962958
+    },
+    "pressure_GPa": {
+      "qe_paw": 204.656,
+      "qe_nc": 202.553,
+      "vasp": 201.23
+    },
+    "cubic_a_A": 2.98,
+    "pressure_label": "201\u2013205 GPa",
+    "qe_reference_gap_meV": 61.54448592374706,
+    "v21": {
+      "supercell": [
+        2,
+        2,
+        2
+      ],
+      "checkpoint_sha256": "fdd20fa67183ee2a3ca4049de168ec237d79227e82446ddf680ce3ddbbce7b7a",
+      "reciprocity_max_error_A_minus2": 8.438154694411559e-14,
+      "fold_max_error_eV_A": 1.6881080127369156e-13,
+      "converged": {
+        "gap_meV": 57.56344453944286,
+        "signed_gap_error_percent": -6.468559001754704,
+        "local_gap_meV": 50.3413495507985,
+        "vasp": {
+          "primitive_density_L1_percent": {
+            "eq": 3.4726551715439617,
+            "plus": 3.4713849162470485,
+            "minus": 3.4713855290937743
+          },
+          "optical_drho_relative_L2": 0.13384735623207628
+        },
+        "qe_valence_drho_relative_L2": 0.18112681541828138,
+        "qe_deformation_drho_relative_L2": 0.4038540971450617,
+        "ml": {
+          "lambda_epc": 1.6719498691948327,
+          "omega_log_K": 1547.3387281725636,
+          "omega_2_meV": 153.19702102468042,
+          "tc_allen_dynes_K": 220.70755912853707,
+          "tc_mcmillan_K": 194.30095441330508,
+          "dos_per_spin_eV": 0.27682301861554115,
+          "gamma_contribution": 0.0005927556308522148,
+          "nested_lambda": {
+            "2x2x2": 0.9561469756129289,
+            "3x3x3": 1.5138960839632494,
+            "6x6x6": 1.6719498691948327
+          },
+          "direct_k12": {
+            "lambda_epc": 2.1549844809253944,
+            "omega_log_K": 1545.1654818794314,
+            "omega_2_meV": 152.91460644200862,
+            "tc_allen_dynes_K": 278.88781209508664,
+            "tc_mcmillan_K": 233.41971453583062,
+            "dos_per_spin_eV": 0.35270295909090166,
+            "gamma_contribution": 0.0024065636138450304,
+            "nested_lambda": {
+              "2x2x2": 1.5517836886938077,
+              "3x3x3": 1.8777640925861092,
+              "6x6x6": 2.1549844809253944
+            }
+          },
+          "lambda_below_40_meV": 0.05281641907998301,
+          "lambda_vs_reference_percent": -73.37119596623786,
+          "tc_minus_reference_K": -22.670431890542233
+        },
+        "dfpt": {
+          "lambda_epc": 6.695262595832695,
+          "omega_log_K": 463.69973211531186,
+          "omega_2_meV": 76.5558069442341,
+          "tc_allen_dynes_K": 252.407898662281,
+          "tc_mcmillan_K": 105.8425660432142,
+          "dos_per_spin_eV": 0.27682301861554115,
+          "gamma_contribution": 0.0008012112642702449,
+          "nested_lambda": {
+            "2x2x2": 1.2751561733609527,
+            "3x3x3": 2.716060179468958,
+            "6x6x6": 6.695262595832694
+          },
+          "direct_k12": {
+            "lambda_epc": 9.198208055781347,
+            "omega_log_K": 451.878364395961,
+            "omega_2_meV": 74.01494665523789,
+            "tc_allen_dynes_K": 316.34576092531216,
+            "tc_mcmillan_K": 108.57007122636774,
+            "dos_per_spin_eV": 0.35270295909090166,
+            "gamma_contribution": 0.0032534405794159152,
+            "nested_lambda": {
+              "2x2x2": 2.1136034910274692,
+              "3x3x3": 3.3043765707824315,
+              "6x6x6": 9.198208055781345
+            }
+          },
+          "lambda_below_40_meV": 4.055067318438856,
+          "selected_energy_meV": 18.921776,
+          "selected_lambda": 2.661485118896736,
+          "lambda_vs_reference_percent": 6.634079707703622,
+          "tc_minus_reference_K": 9.02990764320171
+        }
+      },
+      "frozen_trial": {
+        "gap_meV": 64.25374251376641,
+        "signed_gap_error_percent": 4.402111008573684,
+        "local_gap_meV": 57.03164752514104,
+        "vasp": {
+          "primitive_density_L1_percent": {
+            "eq": 3.4776865283360188,
+            "plus": 3.4761697253755726,
+            "minus": 3.4761702907851606
+          },
+          "optical_drho_relative_L2": 0.11836542278052838
+        },
+        "qe_valence_drho_relative_L2": 0.18595425825077358,
+        "qe_deformation_drho_relative_L2": 0.41461773013962033,
+        "ml": {
+          "lambda_epc": 1.6969227131961238,
+          "omega_log_K": 1546.0908276255332,
+          "omega_2_meV": 153.17977302687322,
+          "tc_allen_dynes_K": 223.86846230533675,
+          "tc_mcmillan_K": 196.5486267503881,
+          "dos_per_spin_eV": 0.27682301861554115,
+          "gamma_contribution": 0.0005936625565531199,
+          "nested_lambda": {
+            "2x2x2": 0.9684699732469326,
+            "3x3x3": 1.5314239789233028,
+            "6x6x6": 1.6969227131961235
+          },
+          "direct_k12": {
+            "lambda_epc": 2.1865821890279205,
+            "omega_log_K": 1543.336987611427,
+            "omega_2_meV": 152.8584798838803,
+            "tc_allen_dynes_K": 282.0973811618115,
+            "tc_mcmillan_K": 235.27464549442413,
+            "dos_per_spin_eV": 0.35270295909090166,
+            "gamma_contribution": 0.0024105008778091516,
+            "nested_lambda": {
+              "2x2x2": 1.570423793697944,
+              "3x3x3": 1.9021184212405093,
+              "6x6x6": 2.1865821890279205
+            }
+          },
+          "lambda_below_40_meV": 0.05301140663180603,
+          "lambda_vs_reference_percent": -72.97345858108747,
+          "tc_minus_reference_K": -19.509528713742554
+        },
+        "dfpt": {
+          "lambda_epc": 6.856990293979748,
+          "omega_log_K": 460.71823848771885,
+          "omega_2_meV": 76.20187992649672,
+          "tc_allen_dynes_K": 256.10199549528267,
+          "tc_mcmillan_K": 105.632252672475,
+          "dos_per_spin_eV": 0.27682301861554115,
+          "gamma_contribution": 0.0008023485269972382,
+          "nested_lambda": {
+            "2x2x2": 1.290402969596128,
+            "3x3x3": 2.7447790516765918,
+            "6x6x6": 6.856990293979748
+          },
+          "direct_k12": {
+            "lambda_epc": 9.413724962412882,
+            "omega_log_K": 448.8099173118034,
+            "omega_2_meV": 73.6701725016854,
+            "tc_allen_dynes_K": 320.19436894903725,
+            "tc_mcmillan_K": 108.17033954764209,
+            "dos_per_spin_eV": 0.35270295909090166,
+            "gamma_contribution": 0.003258289828715936,
+            "nested_lambda": {
+              "2x2x2": 2.1371526304475257,
+              "3x3x3": 3.3412630985160146,
+              "6x6x6": 9.413724962412882
+            }
+          },
+          "lambda_below_40_meV": 4.179651256887414,
+          "selected_energy_meV": 18.921776,
+          "selected_lambda": 2.7515441837557866,
+          "lambda_vs_reference_percent": 9.20988371961653,
+          "tc_minus_reference_K": 12.724004476203362
+        }
+      }
+    },
+    "v21_large": {
+      "supercell": [
+        3,
+        3,
+        3
+      ],
+      "checkpoint_sha256": "fdd20fa67183ee2a3ca4049de168ec237d79227e82446ddf680ce3ddbbce7b7a",
+      "reciprocity_max_error_A_minus2": 8.711411083892009e-14,
+      "fold_max_error_eV_A": 1.1089020503561304e-12,
+      "converged": {
+        "gap_meV": 63.619920913011384,
+        "signed_gap_error_percent": 3.3722517267197105,
+        "local_gap_meV": 56.39782592419357,
+        "ml": {
+          "lambda_epc": 1.6901552312817467,
+          "omega_log_K": 1546.274384489756,
+          "omega_2_meV": 153.0247098535974,
+          "tc_allen_dynes_K": 222.9567763287959,
+          "tc_mcmillan_K": 195.92490124862957,
+          "dos_per_spin_eV": 0.27682301861554115,
+          "gamma_contribution": 0.000592750253513679,
+          "nested_lambda": {
+            "2x2x2": 0.9611614376831756,
+            "3x3x3": 1.5125240309350152,
+            "6x6x6": 1.690155231281747
+          },
+          "direct_k12": {
+            "lambda_epc": 2.1769039496837244,
+            "omega_log_K": 1543.8741881383253,
+            "omega_2_meV": 152.70796863917408,
+            "tc_allen_dynes_K": 281.035076317841,
+            "tc_mcmillan_K": 234.70841338514302,
+            "dos_per_spin_eV": 0.35270295909090166,
+            "gamma_contribution": 0.0024065444758508757,
+            "nested_lambda": {
+              "2x2x2": 1.562154547090158,
+              "3x3x3": 1.8795071004187451,
+              "6x6x6": 2.176903949683724
+            }
+          },
+          "lambda_below_40_meV": 0.05294484995626472,
+          "lambda_vs_reference_percent": -73.08124288312922,
+          "tc_minus_reference_K": -20.421214690283392
+        },
+        "dfpt": {
+          "lambda_epc": 7.107337640256033,
+          "omega_log_K": 446.9842232130366,
+          "omega_2_meV": 74.62277376771618,
+          "tc_allen_dynes_K": 257.16775592493116,
+          "tc_mcmillan_K": 103.15163970204692,
+          "dos_per_spin_eV": 0.27682301861554115,
+          "gamma_contribution": 0.0008012035704269291,
+          "nested_lambda": {
+            "2x2x2": 1.2813384421649943,
+            "3x3x3": 2.710876810397865,
+            "6x6x6": 7.107337640256033
+          },
+          "direct_k12": {
+            "lambda_epc": 9.772000612285646,
+            "omega_log_K": 435.42401423336145,
+            "omega_2_meV": 72.07581983895375,
+            "tc_allen_dynes_K": 321.21790317798013,
+            "tc_mcmillan_K": 105.45819984201006,
+            "dos_per_spin_eV": 0.35270295909090166,
+            "gamma_contribution": 0.0032534127061254435,
+            "nested_lambda": {
+              "2x2x2": 2.126161945506836,
+              "3x3x3": 3.3018686162704234,
+              "6x6x6": 9.772000612285645
+            }
+          },
+          "lambda_below_40_meV": 4.433606680613696,
+          "selected_energy_meV": 18.921776,
+          "selected_lambda": 3.0289788063396728,
+          "lambda_vs_reference_percent": 13.197114764751872,
+          "tc_minus_reference_K": 13.789764905851854
+        }
+      },
+      "frozen_trial": {
+        "gap_meV": 68.76865388755394,
+        "signed_gap_error_percent": 11.738123822754076,
+        "local_gap_meV": 61.54655889900564,
+        "ml": {
+          "lambda_epc": 1.7306135550222992,
+          "omega_log_K": 1535.161292188947,
+          "omega_2_meV": 152.53884232659254,
+          "tc_allen_dynes_K": 226.78620772727018,
+          "tc_mcmillan_K": 198.30793414756778,
+          "dos_per_spin_eV": 0.27682301861554115,
+          "gamma_contribution": 0.0005936577907349138,
+          "nested_lambda": {
+            "2x2x2": 0.9749905481303848,
+            "3x3x3": 1.5383539028729654,
+            "6x6x6": 1.7306135550222994
+          },
+          "direct_k12": {
+            "lambda_epc": 2.229567179258414,
+            "omega_log_K": 1531.4408476704853,
+            "omega_2_meV": 152.16347966535827,
+            "tc_allen_dynes_K": 284.8095719012056,
+            "tc_mcmillan_K": 236.2662683713755,
+            "dos_per_spin_eV": 0.35270295909090166,
+            "gamma_contribution": 0.002410483687934985,
+            "nested_lambda": {
+              "2x2x2": 1.5814496593180196,
+              "3x3x3": 1.9163069618921473,
+              "6x6x6": 2.229567179258414
+            }
+          },
+          "lambda_below_40_meV": 0.05303298194438672,
+          "lambda_vs_reference_percent": -72.43687142542487,
+          "tc_minus_reference_K": -16.591783291809122
+        },
+        "dfpt": {
+          "lambda_epc": 7.437694443886278,
+          "omega_log_K": 437.81469083896553,
+          "omega_2_meV": 73.58026205210352,
+          "tc_allen_dynes_K": 262.4693466758406,
+          "tc_mcmillan_K": 101.83666519654248,
+          "dos_per_spin_eV": 0.27682301861554115,
+          "gamma_contribution": 0.0008023416882603254,
+          "nested_lambda": {
+            "2x2x2": 1.2978597652160824,
+            "3x3x3": 2.7464316339192636,
+            "6x6x6": 7.437694443886279
+          },
+          "direct_k12": {
+            "lambda_epc": 10.222823421921829,
+            "omega_log_K": 426.4507094847381,
+            "omega_2_meV": 71.06164927352111,
+            "tc_allen_dynes_K": 326.7718557171403,
+            "tc_mcmillan_K": 103.87084458111215,
+            "dos_per_spin_eV": 0.35270295909090166,
+            "gamma_contribution": 0.0032582647072908113,
+            "nested_lambda": {
+              "2x2x2": 2.1499356078948684,
+              "3x3x3": 3.3510486532666675,
+              "6x6x6": 10.222823421921829
+            }
+          },
+          "lambda_below_40_meV": 4.723024606597381,
+          "selected_energy_meV": 18.921776,
+          "selected_lambda": 3.2923589420497685,
+          "lambda_vs_reference_percent": 18.458640093454616,
+          "tc_minus_reference_K": 19.091355656761294
+        }
+      }
+    },
+    "v22": {
+      "supercell": [
+        2,
+        2,
+        2
+      ],
+      "checkpoint_sha256": "14ba582eaf353ecaf6d6fa83b95f42bbf0eb193d4502da21a8f2e552218e839b",
+      "reciprocity_max_error_A_minus2": 8.26323884537065e-14,
+      "fold_max_error_eV_A": 1.6881078609846348e-13,
+      "converged": {
+        "gap_meV": 51.18631730199132,
+        "signed_gap_error_percent": -16.830376379436164,
+        "local_gap_meV": 43.964222313231446,
+        "vasp": {
+          "primitive_density_L1_percent": {
+            "eq": 3.5176813303927106,
+            "plus": 3.5175978904207894,
+            "minus": 3.517597981711449
+          },
+          "optical_drho_relative_L2": 0.1208253234646458
+        },
+        "qe_valence_drho_relative_L2": 0.17771243423891486,
+        "qe_deformation_drho_relative_L2": 0.3962411336790074,
+        "ml": {
+          "lambda_epc": 1.6454239128621286,
+          "omega_log_K": 1551.3171850173871,
+          "omega_2_meV": 153.36159702461208,
+          "tc_allen_dynes_K": 217.65095739570145,
+          "tc_mcmillan_K": 192.1862017598525,
+          "dos_per_spin_eV": 0.27682301861554115,
+          "gamma_contribution": 0.0005862470843003748,
+          "nested_lambda": {
+            "2x2x2": 0.945043370659727,
+            "3x3x3": 1.4918087048846569,
+            "6x6x6": 1.6454239128621286
+          },
+          "direct_k12": {
+            "lambda_epc": 2.1213219527130756,
+            "omega_log_K": 1550.0039689699652,
+            "omega_2_meV": 153.11704082358824,
+            "tc_allen_dynes_K": 275.87345337056064,
+            "tc_mcmillan_K": 231.81893508861222,
+            "dos_per_spin_eV": 0.35270295909090166,
+            "gamma_contribution": 0.0023844827169585006,
+            "nested_lambda": {
+              "2x2x2": 1.536629429126089,
+              "3x3x3": 1.8508944986386735,
+              "6x6x6": 2.1213219527130756
+            }
+          },
+          "lambda_below_40_meV": 0.05324800044161037,
+          "lambda_vs_reference_percent": -73.79366945423297,
+          "tc_minus_reference_K": -25.72703362337785,
+          "larger_supercell_shift_percent": 1.27666113578353
+        },
+        "dfpt": {
+          "lambda_epc": 6.55709898572571,
+          "omega_log_K": 465.77222905913237,
+          "omega_2_meV": 76.82448450457784,
+          "tc_allen_dynes_K": 248.98127011947696,
+          "tc_mcmillan_K": 105.89241269938128,
+          "dos_per_spin_eV": 0.27682301861554115,
+          "gamma_contribution": 0.0007927186278718987,
+          "nested_lambda": {
+            "2x2x2": 1.2610328275446783,
+            "3x3x3": 2.680214448627701,
+            "6x6x6": 6.557098985725709
+          },
+          "direct_k12": {
+            "lambda_epc": 9.020444963816635,
+            "omega_log_K": 453.93861987331076,
+            "omega_2_meV": 74.25280082094733,
+            "tc_allen_dynes_K": 312.8311753788167,
+            "tc_mcmillan_K": 108.77194431773364,
+            "dos_per_spin_eV": 0.35270295909090166,
+            "gamma_contribution": 0.0032250483321801084,
+            "nested_lambda": {
+              "2x2x2": 2.0938112693773827,
+              "3x3x3": 3.262105041901228,
+              "6x6x6": 9.020444963816633
+            }
+          },
+          "lambda_below_40_meV": 3.954261116350642,
+          "selected_energy_meV": 18.921776,
+          "selected_lambda": 2.593757021448766,
+          "lambda_vs_reference_percent": 4.433576112516424,
+          "tc_minus_reference_K": 5.603279100397657,
+          "larger_supercell_shift_percent": 1.7615697623580395
+        }
+      },
+      "frozen_trial": {
+        "gap_meV": 64.25172299802664,
+        "signed_gap_error_percent": 4.398829616732547,
+        "local_gap_meV": 57.029628009310485,
+        "vasp": {
+          "primitive_density_L1_percent": {
+            "eq": 3.4776870281935315,
+            "plus": 3.47617063616297,
+            "minus": 3.476170592779776
+          },
+          "optical_drho_relative_L2": 0.11836542334546883
+        },
+        "qe_valence_drho_relative_L2": 0.1859521852955084,
+        "qe_deformation_drho_relative_L2": 0.4146131081212013,
+        "ml": {
+          "lambda_epc": 1.6969239651294215,
+          "omega_log_K": 1546.0904657788137,
+          "omega_2_meV": 153.17975234933087,
+          "tc_allen_dynes_K": 223.86857896807047,
+          "tc_mcmillan_K": 196.5487001244692,
+          "dos_per_spin_eV": 0.27682301861554115,
+          "gamma_contribution": 0.0005936622161034112,
+          "nested_lambda": {
+            "2x2x2": 0.968470198469522,
+            "3x3x3": 1.5314244006972635,
+            "6x6x6": 1.6969239651294215
+          },
+          "direct_k12": {
+            "lambda_epc": 2.1865836936770653,
+            "omega_log_K": 1543.3365986837778,
+            "omega_2_meV": 152.85845817916666,
+            "tc_allen_dynes_K": 282.09748312491786,
+            "tc_mcmillan_K": 235.27468660099896,
+            "dos_per_spin_eV": 0.35270295909090166,
+            "gamma_contribution": 0.0024104999443938764,
+            "nested_lambda": {
+              "2x2x2": 1.570424155999731,
+              "3x3x3": 1.9021194415873253,
+              "6x6x6": 2.1865836936770653
+            }
+          },
+          "lambda_below_40_meV": 0.0530113961467504,
+          "lambda_vs_reference_percent": -72.97343864180156,
+          "tc_minus_reference_K": -19.509412051008837,
+          "larger_supercell_shift_percent": 1.9856414139866496
+        },
+        "dfpt": {
+          "lambda_epc": 6.857008226675287,
+          "omega_log_K": 460.7176282707472,
+          "omega_2_meV": 76.20179810666035,
+          "tc_allen_dynes_K": 256.10224974285796,
+          "tc_mcmillan_K": 105.63216376811005,
+          "dos_per_spin_eV": 0.27682301861554115,
+          "gamma_contribution": 0.0008023480326627587,
+          "nested_lambda": {
+            "2x2x2": 1.2904032219805406,
+            "3x3x3": 2.74477985956219,
+            "6x6x6": 6.857008226675288
+          },
+          "direct_k12": {
+            "lambda_epc": 9.413749569248186,
+            "omega_log_K": 448.80929744708,
+            "omega_2_meV": 73.6700911041179,
+            "tc_allen_dynes_K": 320.19461508795587,
+            "tc_mcmillan_K": 108.17022785173874,
+            "dos_per_spin_eV": 0.35270295909090166,
+            "gamma_contribution": 0.0032582884960420545,
+            "nested_lambda": {
+              "2x2x2": 2.137153040954761,
+              "3x3x3": 3.341264616304077,
+              "6x6x6": 9.413749569248186
+            }
+          },
+          "lambda_below_40_meV": 4.179666892588535,
+          "selected_energy_meV": 18.921776,
+          "selected_lambda": 2.75155680572411,
+          "lambda_vs_reference_percent": 9.210169329995232,
+          "tc_minus_reference_K": 12.72425872377866,
+          "larger_supercell_shift_percent": 8.469467972210065
+        }
+      }
+    },
+    "v22_large": {
+      "supercell": [
+        3,
+        3,
+        3
+      ],
+      "checkpoint_sha256": "14ba582eaf353ecaf6d6fa83b95f42bbf0eb193d4502da21a8f2e552218e839b",
+      "reciprocity_max_error_A_minus2": 8.906690784917341e-14,
+      "fold_max_error_eV_A": 1.1117212588719636e-12,
+      "converged": {
+        "gap_meV": 52.45540146257771,
+        "signed_gap_error_percent": -14.76831648643654,
+        "local_gap_meV": 45.23330647664543,
+        "ml": {
+          "lambda_epc": 1.6664304004765282,
+          "omega_log_K": 1548.0764050645928,
+          "omega_2_meV": 152.87203003253347,
+          "tc_allen_dynes_K": 219.97717553724178,
+          "tc_mcmillan_K": 193.85516830886274,
+          "dos_per_spin_eV": 0.27682301861554115,
+          "gamma_contribution": 0.0005862432449952944,
+          "nested_lambda": {
+            "2x2x2": 0.9394326907222341,
+            "3x3x3": 1.4875686400794905,
+            "6x6x6": 1.6664304004765285
+          },
+          "direct_k12": {
+            "lambda_epc": 2.1475459883386923,
+            "omega_log_K": 1546.893263684276,
+            "omega_2_meV": 152.59204115495294,
+            "tc_allen_dynes_K": 278.1431432702689,
+            "tc_mcmillan_K": 233.1711320980685,
+            "dos_per_spin_eV": 0.35270295909090166,
+            "gamma_contribution": 0.002384468599522933,
+            "nested_lambda": {
+              "2x2x2": 1.5305100934915832,
+              "3x3x3": 1.8480125065265958,
+              "6x6x6": 2.1475459883386923
+            }
+          },
+          "lambda_below_40_meV": 0.05320709109691685,
+          "lambda_vs_reference_percent": -73.45910341704018,
+          "tc_minus_reference_K": -23.400815481837526
+        },
+        "dfpt": {
+          "lambda_epc": 6.672606858746139,
+          "omega_log_K": 463.50757699097403,
+          "omega_2_meV": 76.39656885859081,
+          "tc_allen_dynes_K": 251.3969770244896,
+          "tc_mcmillan_K": 105.73074638796886,
+          "dos_per_spin_eV": 0.27682301861554115,
+          "gamma_contribution": 0.0007927131264484418,
+          "nested_lambda": {
+            "2x2x2": 1.25503071466012,
+            "3x3x3": 2.682286128623931,
+            "6x6x6": 6.672606858746139
+          },
+          "direct_k12": {
+            "lambda_epc": 9.185780179233824,
+            "omega_log_K": 451.3691373325302,
+            "omega_2_meV": 73.78109471558618,
+            "tc_allen_dynes_K": 315.26658845258544,
+            "tc_mcmillan_K": 108.42769072089743,
+            "dos_per_spin_eV": 0.35270295909090166,
+            "gamma_contribution": 0.0032250275618557044,
+            "nested_lambda": {
+              "2x2x2": 2.087121875550616,
+              "3x3x3": 3.2620378727192527,
+              "6x6x6": 9.185780179233824
+            }
+          },
+          "lambda_below_40_meV": 4.02158218934536,
+          "selected_energy_meV": 18.921776,
+          "selected_lambda": 2.661501980270438,
+          "lambda_vs_reference_percent": 6.27324641106366,
+          "tc_minus_reference_K": 8.018986005410284
+        }
+      },
+      "frozen_trial": {
+        "gap_meV": 68.76782307943117,
+        "signed_gap_error_percent": 11.736773891707774,
+        "local_gap_meV": 61.545728090671254,
+        "ml": {
+          "lambda_epc": 1.7306187901448955,
+          "omega_log_K": 1535.1590310826896,
+          "omega_2_meV": 152.53872045868343,
+          "tc_allen_dynes_K": 226.78657807050143,
+          "tc_mcmillan_K": 198.30812502987186,
+          "dos_per_spin_eV": 0.27682301861554115,
+          "gamma_contribution": 0.0005936581641346571,
+          "nested_lambda": {
+            "2x2x2": 0.9749919788653474,
+            "3x3x3": 1.5383558132058097,
+            "6x6x6": 1.7306187901448955
+          },
+          "direct_k12": {
+            "lambda_epc": 2.2295734279629693,
+            "omega_log_K": 1531.438531430189,
+            "omega_2_meV": 152.16335410885256,
+            "tc_allen_dynes_K": 284.8098655315966,
+            "tc_mcmillan_K": 236.2663129420367,
+            "dos_per_spin_eV": 0.35270295909090166,
+            "gamma_contribution": 0.0024104850180635675,
+            "nested_lambda": {
+              "2x2x2": 1.5814517491492452,
+              "3x3x3": 1.9163098771126317,
+              "6x6x6": 2.2295734279629698
+            }
+          },
+          "lambda_below_40_meV": 0.053033021207462415,
+          "lambda_vs_reference_percent": -72.43678804669666,
+          "tc_minus_reference_K": -16.59141294857787
+        },
+        "dfpt": {
+          "lambda_epc": 7.43776034228536,
+          "omega_log_K": 437.8125810185599,
+          "omega_2_meV": 73.57998859618964,
+          "tc_allen_dynes_K": 262.47015714795725,
+          "tc_mcmillan_K": 101.83632764876106,
+          "dos_per_spin_eV": 0.27682301861554115,
+          "gamma_contribution": 0.0008023422076231658,
+          "nested_lambda": {
+            "2x2x2": 1.2978613591586265,
+            "3x3x3": 2.746434619287337,
+            "6x6x6": 7.43776034228536
+          },
+          "direct_k12": {
+            "lambda_epc": 10.222912221562588,
+            "omega_log_K": 426.44863441233457,
+            "omega_2_meV": 71.0613815845041,
+            "tc_allen_dynes_K": 326.7726067437751,
+            "tc_mcmillan_K": 103.87044973749337,
+            "dos_per_spin_eV": 0.35270295909090166,
+            "gamma_contribution": 0.0032582665797024728,
+            "nested_lambda": {
+              "2x2x2": 2.149938011818805,
+              "3x3x3": 3.351052309437648,
+              "6x6x6": 10.222912221562584
+            }
+          },
+          "lambda_below_40_meV": 4.723084847186005,
+          "selected_energy_meV": 18.921776,
+          "selected_lambda": 3.292414067841781,
+          "lambda_vs_reference_percent": 18.459689643795564,
+          "tc_minus_reference_K": 19.09216612887795
+        }
+      }
+    },
+    "checks": {
+      "gap_below_3_percent": false,
+      "scf_smaller_gap_error": false,
+      "scf_smaller_qe_drho_error": true,
+      "scf_smaller_vasp_drho_error": false
+    }
+  }
+}

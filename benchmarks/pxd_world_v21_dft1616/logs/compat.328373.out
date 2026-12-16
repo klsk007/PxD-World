@@ -1,0 +1,32 @@
+Exact v2.0 reload {'bridge': 235, 'decoder': 5, 'scf_layer': 22, 'epc_head': 12, 'potcar_ref': 1}
+Bitwise identical first 16 epochs and validation split
+{'v20_sha256': '784cf1b56cfe4bd5fed5859a2754565b01e76015ed8f286c8acb3e5a51c8fbb1', 'backbone_sha256': '1c4b9139c1a14094ed724c3addd584ce07afaf0032e1ec77490d2c60ed8b8a2b', 'strict_constructor_and_in_place_reload': True, 'matched_tensors': {'bridge': 235, 'decoder': 5, 'scf_layer': 22, 'epc_head': 12, 'potcar_ref': 1}, 'bitwise_same_validation_and_training_prefix_epochs': 16, 'cache_structures': 1616, 'cache_total_atoms': 24468, 'dtype': 'bfloat16', 'x_even': ['N', 7, 128, 25], 'x_odd': ['N', 7, 128, 24], 'all_finite': True}
+
+Sender: Unischeduler System <<HPC_USER>@login01>
+Subject: Job 328373: </path/to/hpc_home/.jhjobs/1797390005.328373.1.shell> Done
+
+Job </path/to/hpc_home/.jhjobs/1797390005.328373.1.shell> was submitted from host <login01> by user <<HPC_USER>>.
+Job was executed on host(s) <8*node12>, in queue <normal>, as user <<HPC_USER>>.
+</path/to/hpc_home> was used as the home directory.
+</path/to/hpc_home/running/PxD_EPC/pxd_world_v21_dft1616> was used as the working directory.
+Started at 2026-12-16 11:00:05
+Results reported at 2026-12-16 11:00:38
+
+Your job looked like:
+
+------------------------------------------------------------
+# User input
+/path/to/hpc_home/.jhjobs/1797390005.328373.1.shell
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+		CPU time:       9.04 sec.
+		Max Memory:     2.1 GB
+		Max Processes:  3
+
+
+The output (if any) follows:
+

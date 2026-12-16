@@ -1,0 +1,39 @@
+&CONTROL
+ calculation = 'scf'
+ prefix = 'mgb2'
+ outdir = './out'
+ pseudo_dir = '../../pseudo'
+ tstress = .true.
+ disk_io = 'low'
+/
+&SYSTEM
+ ibrav = 0
+ nat = 3
+ ntyp = 2
+ nbnd = 12
+ ecutwfc = 96
+ ecutrho = 384
+ occupations = 'smearing'
+ smearing = 'methfessel-paxton'
+ degauss = 0.02
+ nr1 = 48, nr2 = 48, nr3 = 48
+ nosym = .true.
+ noinv = .true.
+/
+&ELECTRONS
+ conv_thr = 1.0d-12
+ mixing_beta = 0.5
+/
+ATOMIC_SPECIES
+ Mg 24.305 Mg.upf
+ B 10.811 B.upf
+CELL_PARAMETERS (angstrom)
+  1.536840000000 -2.661885000000 0.000000000000
+  1.536840000000 2.661885000000 0.000000000000
+  0.000000000000 0.000000000000 3.534350000000
+ATOMIC_POSITIONS (crystal)
+ Mg 0.000000000000000 0.000000000000000 0.000000000000000
+ B 0.333333333300000 0.666666666700000 0.500000000000000
+ B 0.666666666700000 0.333333333300000 0.500000000000000
+K_POINTS (automatic)
+ 12 12 12  0 0 0

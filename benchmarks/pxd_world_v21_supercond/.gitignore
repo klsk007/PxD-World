@@ -1,0 +1,4 @@
+# The offline verifier and comparison figure use only these exported arrays.
+!g/*.npz
+!phonons/*.npz
+!source_data/*.npz

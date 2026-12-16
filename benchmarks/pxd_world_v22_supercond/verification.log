@@ -1,0 +1,17 @@
+mgb2 v21 converged 0.676683 0.683125
+mgb2 v21 frozen_trial 0.674905 0.681392
+mgb2 v21_large converged 0.675914 0.683406
+mgb2 v21_large frozen_trial 0.671702 0.679149
+mgb2 v22 converged 0.676625 0.683051
+mgb2 v22 frozen_trial 0.674903 0.68139
+mgb2 v22_large converged 0.676004 0.683537
+mgb2 v22_large frozen_trial 0.671701 0.679148
+h3s v21 converged 1.67195 6.695263
+h3s v21 frozen_trial 1.696923 6.85699
+h3s v21_large converged 1.690155 7.107338
+h3s v21_large frozen_trial 1.730614 7.437694
+h3s v22 converged 1.645424 6.557099
+h3s v22 frozen_trial 1.696924 6.857008
+h3s v22_large converged 1.66643 6.672607
+h3s v22_large frozen_trial 1.730619 7.43776
+Verified checkpoint, blind metrics, optical controls and both dense phonon projections.

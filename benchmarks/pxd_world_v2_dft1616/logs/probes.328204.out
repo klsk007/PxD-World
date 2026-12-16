@@ -1,0 +1,49 @@
+Presampled validation and 16 training epochs
+100/1616 grids in 5.7 s
+200/1616 grids in 6.9 s
+300/1616 grids in 8.3 s
+400/1616 grids in 9.9 s
+500/1616 grids in 11.3 s
+600/1616 grids in 12.0 s
+700/1616 grids in 13.5 s
+800/1616 grids in 14.8 s
+900/1616 grids in 15.7 s
+1000/1616 grids in 16.4 s
+1100/1616 grids in 17.0 s
+1200/1616 grids in 18.1 s
+1300/1616 grids in 19.1 s
+1400/1616 grids in 20.6 s
+1500/1616 grids in 21.1 s
+1600/1616 grids in 21.9 s
+1616/1616 grids in 22.0 s
+{"roots": {"/path/to/hpc_home/running/pxd_chgcar1544_v210/cache": 1544, "/path/to/hpc_home/running/Gemini_xbridge/dft_v211/cache_w40": 40, "/path/to/hpc_home/running/Gemini_xbridge/dft_v211/cache_lowdim32": 32}, "n_structures": 1616, "rng_seed": 42, "epochs": 16, "n_uniform": 512, "n_importance": 512, "validation_fraction": 0.02, "validation_cap": 2048, "n_validation": 3308800, "n_elements": 87, "elements": ["Ac", "Ag", "Al", "Ar", "As", "Au", "B", "Ba", "Be", "Bi", "Br", "C", "Ca", "Cd", "Ce", "Cl", "Co", "Cr", "Cs", "Cu", "Dy", "Er", "F", "Fe", "Ga", "Ge", "H", "He", "Hf", "Hg", "Ho", "I", "In", "Ir", "K", "Kr", "La", "Li", "Lu", "Mg", "Mn", "Mo", "N", "Na", "Nb", "Nd", "Ne", "Ni", "Np", "O", "Os", "P", "Pa", "Pb", "Pd", "Pm", "Pr", "Pt", "Pu", "Rb", "Re", "Rh", "Ru", "S", "Sb", "Sc", "Se", "Si", "Sm", "Sn", "Sr", "Ta", "Tb", "Tc", "Te", "Th", "Ti", "Tl", "Tm", "U", "V", "W", "Xe", "Y", "Yb", "Zn", "Zr"], "missing_paw": [], "n_verified_pseudo_files": 89, "n_matches": 1616, "paw_mismatches": [], "blind_id_checks": {"bench500/bench500_scores.csv": {"n_materials": 578, "shared_material_ids": []}, "scf_band100_pert/results_pert100.csv": {"n_materials": 100, "shared_material_ids": []}}, "numpy": "2.2.6", "cache_sha256": "d2534c13525e7ac94f454f740e81e3d44e5a2f5816d2c98fed20a313d7899c28", "sampler_sha256": "3966813bc067500ed10b8b34643ea7b5bffb040d518f98e6611e96124bd58bf9", "pseudo_sha256": "cf60c373161ee93d6b7a13a7058aad15f0295e81c7b936fde03db9be88f31ea1", "wall_seconds": 22.725729547441006}
+{"sampler": "train_attnres_dft1616.CachedDFTSample", "ordered_directory_match": 1616, "checked_ids": ["mp-1002222", "mp-999319", "mp-1001828", "mp-989497", "mp-1023924", "mp-990424"], "training_draws": 96, "validation_draws": 6, "bitwise_equal": true}
+
+Sender: Unischeduler System <<HPC_USER>@login01>
+Subject: Job 328204: </path/to/hpc_home/.jhjobs/1797364952.328204.1.shell> Done
+
+Job </path/to/hpc_home/.jhjobs/1797364952.328204.1.shell> was submitted from host <login01> by user <<HPC_USER>>.
+Job was executed on host(s) <8*node16>, in queue <gpu>, as user <<HPC_USER>>.
+</path/to/hpc_home> was used as the home directory.
+</path/to/hpc_home/running/PxD_EPC/pxd_world_v2_dft1616> was used as the working directory.
+Started at 2026-12-16 04:02:32
+Results reported at 2026-12-16 04:03:19
+
+Your job looked like:
+
+------------------------------------------------------------
+# User input
+/path/to/hpc_home/.jhjobs/1797364952.328204.1.shell
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+		CPU time:       79.52 sec.
+		Max Memory:     1.3 GB
+		Max Processes:  3
+
+
+The output (if any) follows:
+

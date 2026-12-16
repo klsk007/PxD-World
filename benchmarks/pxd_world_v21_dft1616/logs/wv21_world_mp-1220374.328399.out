@@ -1,0 +1,31 @@
+VASP bands/mp-1220374/converged
+VASP bands/mp-1220374/frozen_trial
+
+Sender: Unischeduler System <<HPC_USER>@login01>
+Subject: Job 328399: <bash /path/to/hpc_home/running/PxD_EPC/pxd_world_v21_dft1616/scripts/world_v21_bands.sh worker /path/to/hpc_home/running/PxD_EPC/pxd_world_v21_dft1616 world mp-1220374> Done
+
+Job <bash /path/to/hpc_home/running/PxD_EPC/pxd_world_v21_dft1616/scripts/world_v21_bands.sh worker /path/to/hpc_home/running/PxD_EPC/pxd_world_v21_dft1616 world mp-1220374> was submitted from host <login01> by user <<HPC_USER>>.
+Job was executed on host(s) <8*node14>, in queue <normal>, as user <<HPC_USER>>.
+</path/to/hpc_home> was used as the home directory.
+</path/to/hpc_home/running/PxD_EPC/pxd_world_v21_dft1616> was used as the working directory.
+Started at 2026-12-16 11:42:29
+Results reported at 2026-12-16 11:43:30
+
+Your job looked like:
+
+------------------------------------------------------------
+# User input
+bash /path/to/hpc_home/running/PxD_EPC/pxd_world_v21_dft1616/scripts/world_v21_bands.sh worker /path/to/hpc_home/running/PxD_EPC/pxd_world_v21_dft1616 world mp-1220374
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+		CPU time:       369.92 sec.
+		Max Memory:     2.5 GB
+		Max Processes:  13
+
+
+The output (if any) follows:
+

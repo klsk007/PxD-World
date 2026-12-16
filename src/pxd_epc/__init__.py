@@ -19,6 +19,12 @@ from .graph import (
     minimum_image_displacement,
 )
 from .model import PxDEPCCalculator, PxDEPCConfig, PxDEPCModel
+from .physical_basis import (
+    AnalyticalPhysicalBasisDecoder,
+    AtomicRadialDensity,
+    build_paw_radial_basis_from_potcar,
+    parse_potcar_radial_density,
+)
 from .sadl import (
     SusceptibilitySADLLoss,
     extract_invariant_electronic_features,
@@ -37,6 +43,7 @@ from .variational_scf import (
     SCFFunctional,
     VariationalMultipoleSCF,
     VariationalSCFConfig,
+    VariationalSCFLayer,
     solve_variational_scf,
 )
 from .wannier_epw import (
@@ -72,11 +79,16 @@ __all__ = [
     "ScreenedHartreeLayer",
     "ScreenedFlowBridge",
     "NativeMultipoleDecoder",
+    "AnalyticalPhysicalBasisDecoder",
+    "AtomicRadialDensity",
+    "build_paw_radial_basis_from_potcar",
+    "parse_potcar_radial_density",
     "EPCFunctionalHead",
     "FermiDOSHead",
     "PxDEPCConfig",
     "PxDEPCModel",
     "VariationalSCFConfig",
+    "VariationalSCFLayer",
     "VariationalMultipoleSCF",
     "SCFFunctional",
     "ImplicitPCGSolve",

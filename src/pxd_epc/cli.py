@@ -12,7 +12,7 @@ import numpy as np
 import torch
 
 from .graph import build_crystal_graph
-from .model import EV_A3_TO_GPA, PxDEPCConfig, PxDEPCModel, _wannier_k_grid
+from .model import EV_A3_TO_GPA, PxDEPCConfig, PxDEPCModel, _SCFCheckpointError, _wannier_k_grid
 from .trainer import AsymmetricEPCTrainer, EPCTrainConfig, load_samples_from_manifest
 from .variational_scf import PxDSCFModel, VariationalSCFConfig
 from .vasp_io import compute_sad_from_potcar, write_chgcar
@@ -37,27 +37,20 @@ def _load_checkpoint_auto(
     device: str | torch.device = "cpu",
 ):
     """Dispatch checkpoints safely to PxDSCFModel (when SCF metadata is present) or PxDEPCModel."""
-    state = torch.load(Path(ckpt_path), map_location="cpu", weights_only=True)
-    if not isinstance(state, dict):
-        raise ValueError(f"Checkpoint {ckpt_path} must contain a dictionary.")
-    has_scf = any(k in state for k in ("scf_version", "scf_config", "scf_layer"))
-    if has_scf:
-        return PxDSCFModel.from_checkpoint(
-            ckpt_path,
-            eqv3_checkpoint=eqv3_checkpoint,
-            eden_yaml_path=eden_yaml_path,
-            reinit_dead_screening=reinit_dead_screening,
-            config_overrides=config_overrides,
-            device=device,
-        )
-    return PxDEPCModel.from_checkpoint(
-        ckpt_path,
+    options = dict(
         eqv3_checkpoint=eqv3_checkpoint,
         eden_yaml_path=eden_yaml_path,
         reinit_dead_screening=reinit_dead_screening,
         config_overrides=config_overrides,
         device=device,
     )
+    # Let the model reader own checkpoint I/O. Retry only its explicit SCF
+    # signal, propagating corrupt payloads and config errors unchanged.
+    try:
+        return PxDEPCModel.from_checkpoint(ckpt_path, **options)
+    except _SCFCheckpointError:
+        pass
+    return PxDSCFModel.from_checkpoint(ckpt_path, **options)
 
 
 def train_main(argv: list[str] | None = None):

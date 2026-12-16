@@ -956,10 +956,10 @@ def _fermi_filling_and_ceiling_loss(
 
 def _dft_band_loss(
     hr_pred: torch.Tensor, eigs_sub: torch.Tensor, dft_sub: torch.Tensor, ef: float, *,
-    align_fermi: bool = True, emin: float = -14.0, emax: float = 3.50, taper: float = 0.50,
-    n_atoms: int = 1, filling_weight: float = 6.0, ceiling_weight: float = 4.0,
+    align_fermi: bool = True, emin: float = -14.0, emax: float = 2.25, taper: float = 0.50,
+    n_atoms: int = 1, filling_weight: float = 0.0, ceiling_weight: float = 0.0,
 ) -> torch.Tensor:
-    """Tier 1 compares like-index active bands plus Fermi-filling conservation & ceiling barrier."""
+    """Taper-only loss by default. Training passes its window and both penalty weights explicitly."""
     common = min(eigs_sub.shape[1], dft_sub.shape[1])
     if common < 1:
         raise ValueError("Band loss requires at least one common active band.")

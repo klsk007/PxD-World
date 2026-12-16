@@ -264,7 +264,7 @@ class ProbeMesh:
         self.tree = cKDTree(self.image_pos)
 
     def query_flat_indices(
-        self, flat_indices: np.ndarray
+        self, flat_indices: np.ndarray, *, dtype: type = np.float32
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Return (point_idx, atom_idx, cyclic_vec_yzx) for selected flat voxel indices."""
         flat_indices = np.asarray(flat_indices, dtype=np.int64)
@@ -272,7 +272,7 @@ class ProbeMesh:
             return (
                 np.empty(0, dtype=np.int64),
                 np.empty(0, dtype=np.int64),
-                np.empty((0, 3), dtype=np.float32),
+                np.empty((0, 3), dtype=dtype),
             )
         ijk = np.column_stack(np.unravel_index(flat_indices, self.shape))
         q = ijk @ self.grid
@@ -286,7 +286,7 @@ class ProbeMesh:
         keep = dist_sq <= (self.cutoff * self.cutoff + 1e-12)
         points = points[keep]
         atoms = self.sites[images[keep]]
-        vec_cyclic = cart_vec[keep][:, [1, 2, 0]].astype(np.float32, copy=True)
+        vec_cyclic = cart_vec[keep][:, [1, 2, 0]].astype(dtype, copy=True)
         return points.copy(), atoms.copy(), vec_cyclic
 
 

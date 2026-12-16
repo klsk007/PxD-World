@@ -1,0 +1,33 @@
+Host node23 on Wed Dec 16 11:49:56 CST 2026
+NVIDIA L40, 45259 MiB
+{'material_id': 'mp-1224584', 'arm': 'pert', 'scf_iters': 11, 'residual_rms': 3.116202513319711e-12, 'erho_pct': 0.5783403317730054, 'benchmark_erho_pct': 0.5783403371900374, 'abs_difference_pp': 5.4170320451518705e-09, 'parity_max_abs_e_A3': 7.216449660063518e-16, 'abs_charge_e': 1.0206724354588914e-11}
+{'material_id': 'mp-1224584', 'arm': 'ref', 'scf_iters': 10, 'residual_rms': 8.281247888061329e-12, 'erho_pct': 0.569958480457596, 'benchmark_erho_pct': 0.5699585003009923, 'abs_difference_pp': 1.9843396259489055e-08, 'parity_max_abs_e_A3': 7.91033905045424e-16, 'abs_charge_e': 5.0104828222937876e-11}
+
+Sender: Unischeduler System <<HPC_USER>@login01>
+Subject: Job 328403: <bash /path/to/hpc_home/running/PxD_EPC/pxd_world_v21_dft1616/scripts/run_pxd_world_v21_dft1616.sh check_world_v21_precision.py> Done
+
+Job <bash /path/to/hpc_home/running/PxD_EPC/pxd_world_v21_dft1616/scripts/run_pxd_world_v21_dft1616.sh check_world_v21_precision.py> was submitted from host <login01> by user <<HPC_USER>>.
+Job was executed on host(s) <8*node23>, in queue <gpu>, as user <<HPC_USER>>.
+</path/to/hpc_home> was used as the home directory.
+</path/to/hpc_home/running/PxD_EPC/pxd_world_v21_dft1616> was used as the working directory.
+Started at 2026-12-16 11:49:55
+Results reported at 2026-12-16 11:50:36
+
+Your job looked like:
+
+------------------------------------------------------------
+# User input
+bash /path/to/hpc_home/running/PxD_EPC/pxd_world_v21_dft1616/scripts/run_pxd_world_v21_dft1616.sh check_world_v21_precision.py
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+		CPU time:       18.64 sec.
+		Max Memory:     2.0 GB
+		Max Processes:  2
+
+
+The output (if any) follows:
+

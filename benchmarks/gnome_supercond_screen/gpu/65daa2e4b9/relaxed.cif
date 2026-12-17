@@ -1,0 +1,33 @@
+data_image0
+_chemical_formula_structural       Li2Lu2C4
+_chemical_formula_sum              "Li2 Lu2 C4"
+_cell_length_a       3.475210883319513
+_cell_length_b       3.475209938870376
+_cell_length_c       7.896638117225591
+_cell_angle_alpha    90.00003229836798
+_cell_angle_beta     90.00003343610913
+_cell_angle_gamma    89.9999976169475
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Li  Li1       1.0  3.1614165149080165e-08  0.9999999478565317  0.9999999915163571  1.0000
+  Li  Li2       1.0  0.5000000097024242  0.5000000297560235  0.9999999965137629  1.0000
+  Lu  Lu1       1.0  0.9999991224653111  0.49999876507011737  0.6488848359384297  1.0000
+  Lu  Lu2       1.0  0.5000007847974017  1.2622041916686133e-06  0.35111518221128013  1.0000
+  C   C1        1.0  2.800442073485862e-07  0.5000003284799036  0.18727490426557342  1.0000
+  C   C2        1.0  0.49999979496882313  0.9999996440791805  0.8127251146491903  1.0000
+  C   C3        1.0  9.434335817984741e-07  0.5000011956476571  0.35892734923086655  1.0000
+  C   C4        1.0  0.4999990326518535  0.9999988273188657  0.6410726115218767  1.0000

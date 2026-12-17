@@ -1,0 +1,31 @@
+data_image0
+_chemical_formula_structural       LuNbB4
+_chemical_formula_sum              "Lu1 Nb1 B4"
+_cell_length_a       3.1410223292767854
+_cell_length_b       3.1410228773774866
+_cell_length_c       7.08801055610448
+_cell_angle_alpha    90.00000031666934
+_cell_angle_beta     89.99999944073694
+_cell_angle_gamma    119.99999448395691
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Lu  Lu1       1.0  7.350971887565226e-07  0.9999999607002731  3.152625143146101e-07  1.0000
+  Nb  Nb1       1.0  9.362157587288849e-07  0.9999999989431883  0.5000067652579073  1.0000
+  B   B1        1.0  0.666662720288875  0.33332500606241855  0.26331243148351136  1.0000
+  B   B2        1.0  0.3333374619657337  0.66667502830583  0.26331243814779387  1.0000
+  B   B3        1.0  0.6666627231480946  0.3333250420429807  0.7366845233069257  1.0000
+  B   B4        1.0  0.33333742638615266  0.6666749672762512  0.7366845259549006  1.0000

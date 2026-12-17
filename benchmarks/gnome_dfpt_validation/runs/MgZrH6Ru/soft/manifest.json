@@ -1,0 +1,176 @@
+{
+  "mode": {
+    "dyn1_sha256": "d64da45e905e17c4fe27ddbf0bce9f4fddff96133d4095fa58fa615986f87e35",
+    "modes_1based": [
+      1,
+      2,
+      3
+    ],
+    "frequency_cm1": [
+      -129.083767,
+      -129.083767,
+      -129.083767
+    ],
+    "rotation_axis": [
+      0,
+      0,
+      1
+    ],
+    "rotation_subspace_overlap_squared": 0.9728257252141851,
+    "symmetrization_relative_residual": 5.698834297113813e-07,
+    "coefficients": [
+      -0.974032785447251,
+      0.7147813651633641,
+      -1.5593758139056668
+    ],
+    "direction_xyz": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        -0.9863192815789931,
+        0.0,
+        -0.1648462155631694
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.9863192815789931,
+        0.1648462155631694
+      ],
+      [
+        0.0,
+        -0.9863192815789931,
+        0.1648462155631694
+      ],
+      [
+        0.9863192815789931,
+        0.0,
+        -0.1648462155631694
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "mass_eff_amu": 4.032
+  },
+  "jobs": {
+    "d8p02": {
+      "k": 8,
+      "amplitude_A": 0.02,
+      "spacegroup": "I-4 (82)",
+      "n_ir": 78,
+      "center": "scf",
+      "geometry": "DFT",
+      "input_sha256": "af1ede8a0df6739e76d57829aca6b6b9d669c63251016cf0d31f31ae651ce560"
+    },
+    "d8m02": {
+      "k": 8,
+      "amplitude_A": -0.02,
+      "spacegroup": "I-4 (82)",
+      "n_ir": 78,
+      "center": "scf",
+      "geometry": "DFT",
+      "input_sha256": "6925de0c62bdcbfabd3812d0003ab879822c7868bc0eba7edbe9712df78c52d3"
+    },
+    "d12p02": {
+      "k": 12,
+      "amplitude_A": 0.02,
+      "spacegroup": "I-4 (82)",
+      "n_ir": 242,
+      "center": "nm",
+      "geometry": "DFT",
+      "input_sha256": "2cd99b1a9489edbea2de3cdd694cbacc157f71729a3d90e4adb48dc783404cfa"
+    },
+    "d12m02": {
+      "k": 12,
+      "amplitude_A": -0.02,
+      "spacegroup": "I-4 (82)",
+      "n_ir": 242,
+      "center": "nm",
+      "geometry": "DFT",
+      "input_sha256": "7e8b157480e48bcb6b84be83487b75c12c528afc5b052ed00bf70c9a77113cf9"
+    },
+    "o12zero": {
+      "k": 12,
+      "amplitude_A": 0.0,
+      "spacegroup": "F-43m (216)",
+      "n_ir": 72,
+      "center": "o12zero",
+      "geometry": "OMat24_projected",
+      "input_sha256": "0f88d413d1137a1690fcbfcaac9c7f43748431b1d8a626ca962acd09708521cd"
+    },
+    "o12p02": {
+      "k": 12,
+      "amplitude_A": 0.02,
+      "spacegroup": "I-4 (82)",
+      "n_ir": 242,
+      "center": "o12zero",
+      "geometry": "OMat24_projected",
+      "input_sha256": "5db65191a4efbbff544306551bf5926115ceac6d88b800a637697537b44f1f3d"
+    },
+    "o12m02": {
+      "k": 12,
+      "amplitude_A": -0.02,
+      "spacegroup": "I-4 (82)",
+      "n_ir": 242,
+      "center": "o12zero",
+      "geometry": "OMat24_projected",
+      "input_sha256": "c390e2a178097f19f0cfb8c6e55ef81e6327cade5ecbf9674fd29fd8361b97d1"
+    },
+    "d8p04": {
+      "k": 8,
+      "amplitude_A": 0.04,
+      "spacegroup": "I-4 (82)",
+      "n_ir": 78,
+      "center": "scf",
+      "geometry": "DFT",
+      "input_sha256": "fbb424bc4092e37f7cde071a336e28afca592ca4026f2739b83a69a98aa6f42d"
+    },
+    "d8m04": {
+      "k": 8,
+      "amplitude_A": -0.04,
+      "spacegroup": "I-4 (82)",
+      "n_ir": 78,
+      "center": "scf",
+      "geometry": "DFT",
+      "input_sha256": "c6aefdd01504fb9ef10817c7046739d9e494afc4de0c47701da6b7a1b03a313c"
+    },
+    "d12p04": {
+      "k": 12,
+      "amplitude_A": 0.04,
+      "spacegroup": "I-4 (82)",
+      "n_ir": 242,
+      "center": "nm",
+      "geometry": "DFT",
+      "input_sha256": "c06ea188fabda5c6bfceb42887d6a0a676cd5628f0f30a0b8d51d12443ce3028"
+    },
+    "d12m04": {
+      "k": 12,
+      "amplitude_A": -0.04,
+      "spacegroup": "I-4 (82)",
+      "n_ir": 242,
+      "center": "nm",
+      "geometry": "DFT",
+      "input_sha256": "1ffeb7aed26865b89f3e78f32cba564be7abdc8e5878bc09a498d56803cfb2ad"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+data_image0
+_chemical_formula_structural       HfMgSc2N4
+_chemical_formula_sum              "Hf1 Mg1 Sc2 N4"
+_cell_length_a       5.55036238848793
+_cell_length_b       5.550362467627493
+_cell_length_c       5.550363275591873
+_cell_angle_alpha    132.4410762046957
+_cell_angle_beta     132.44107117129988
+_cell_angle_gamma    69.53329168344074
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Hf  Hf1       1.0  1.5035114627689185e-08  1.7951520887958178e-08  0.9999999921073602  1.0000
+  Mg  Mg1       1.0  0.5000000012635719  0.500000002646003  3.218321538646629e-09  1.0000
+  Sc  Sc1       1.0  0.2500000119390533  0.7500000308418837  0.5000000097868287  1.0000
+  Sc  Sc2       1.0  0.7499999774953638  0.24999997783867556  0.5000000097186431  1.0000
+  N   N1        1.0  0.9999975352489365  0.49999748863637083  0.49999999314597604  1.0000
+  N   N2        1.0  0.23889452856559568  0.23889452397845876  1.014267097157182e-08  1.0000
+  N   N3        1.0  0.5000024668738552  2.50470989342325e-06  0.49999999711583765  1.0000
+  N   N4        1.0  0.7611054672611112  0.7611054526743382  0.9999999854413191  1.0000

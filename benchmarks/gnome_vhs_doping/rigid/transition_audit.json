@@ -1,0 +1,28 @@
+{
+  "0f97a7734c": {
+    "state_count": 923,
+    "transition_count": 851929,
+    "q_count": 216,
+    "every_pair_visited_once": true,
+    "momentum_conservation_verified": true,
+    "max_abs_error_three_kernel_entries": [
+      4.743384504624082e-20,
+      2.168404344971009e-19,
+      2.7755575615628914e-16
+    ],
+    "elapsed_s": 3.7784576999838464
+  },
+  "1681f14701": {
+    "state_count": 987,
+    "transition_count": 974169,
+    "q_count": 216,
+    "every_pair_visited_once": true,
+    "momentum_conservation_verified": true,
+    "max_abs_error_three_kernel_entries": [
+      8.131516293641283e-20,
+      3.2526065174565133e-19,
+      3.3306690738754696e-16
+    ],
+    "elapsed_s": 4.817070099990815
+  }
+}

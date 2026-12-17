@@ -1,0 +1,30 @@
+data_image0
+_chemical_formula_structural       Lu2BC2
+_chemical_formula_sum              "Lu2 B1 C2"
+_cell_length_a       3.5011942593017276
+_cell_length_b       3.5011866067609336
+_cell_length_c       6.000474677148123
+_cell_angle_alpha    106.93049330811743
+_cell_angle_beta     106.93068189117065
+_cell_angle_gamma    90.00815531062013
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Lu  Lu1       1.0  0.6501522302084459  0.650143572987379  0.30039317475579974  1.0000
+  Lu  Lu2       1.0  0.34985882679248564  0.3498434529778922  0.6996062453036915  1.0000
+  B   B1        1.0  0.9999871800032137  1.180895538434213e-05  0.9999998767523791  1.0000
+  C   C1        1.0  0.1367370356826959  0.13674135255086858  0.27365560855355653  1.0000
+  C   C2        1.0  0.8632627244922548  0.8632578094429657  0.7263440899219837  1.0000

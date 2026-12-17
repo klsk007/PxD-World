@@ -1,0 +1,138 @@
+{
+  "MgZrH6Ru": {
+    "parent": "LiZrH6Ru",
+    "parent_id": "0f97a7734c",
+    "parent_traj_sha256": "12e9edce1971a90a66558225d75ab73038f36f49c13892e2e59134dfebaa6073",
+    "nominal_e_per_fu": 1.0,
+    "formula_units": 1,
+    "repeats": [
+      1,
+      1,
+      1
+    ],
+    "site_index_0based": 0,
+    "original": "Li",
+    "substitute": "Mg",
+    "initial_spacegroup_0p01A": "F-43m (216)",
+    "input_sha256": "5f62bdb40472ccd28f174519a2da946a9caa9f46bab00aa12892f6b363fca9be"
+  },
+  "CaZrH6Ru": {
+    "parent": "NaZrH6Ru",
+    "parent_id": "1681f14701",
+    "parent_traj_sha256": "571a5061421ad822c7a19c3001abc177930ad51323593e0b09c5030267403466",
+    "nominal_e_per_fu": 1.0,
+    "formula_units": 1,
+    "repeats": [
+      1,
+      1,
+      1
+    ],
+    "site_index_0based": 0,
+    "original": "Na",
+    "substitute": "Ca",
+    "initial_spacegroup_0p01A": "F-43m (216)",
+    "input_sha256": "a466d69f622ca0960cb27f321bd2795a3a345d05f48c320fb87e564d5f89de81"
+  },
+  "LiNbH6Ru": {
+    "parent": "LiZrH6Ru",
+    "parent_id": "0f97a7734c",
+    "parent_traj_sha256": "12e9edce1971a90a66558225d75ab73038f36f49c13892e2e59134dfebaa6073",
+    "nominal_e_per_fu": 1.0,
+    "formula_units": 1,
+    "repeats": [
+      1,
+      1,
+      1
+    ],
+    "site_index_0based": 1,
+    "original": "Zr",
+    "substitute": "Nb",
+    "initial_spacegroup_0p01A": "F-43m (216)",
+    "input_sha256": "0e6257b750be7424ee032e416a6c4f118f4c3b21b7f883954873c9de504995d9"
+  },
+  "NaNbH6Ru": {
+    "parent": "NaZrH6Ru",
+    "parent_id": "1681f14701",
+    "parent_traj_sha256": "571a5061421ad822c7a19c3001abc177930ad51323593e0b09c5030267403466",
+    "nominal_e_per_fu": 1.0,
+    "formula_units": 1,
+    "repeats": [
+      1,
+      1,
+      1
+    ],
+    "site_index_0based": 1,
+    "original": "Zr",
+    "substitute": "Nb",
+    "initial_spacegroup_0p01A": "F-43m (216)",
+    "input_sha256": "c6ef403870436b664279b8f8d8c57c56e5eb601f9bed6ee273913ee8790969d1"
+  },
+  "LiMgZr2H12Ru2": {
+    "parent": "LiZrH6Ru",
+    "parent_id": "0f97a7734c",
+    "parent_traj_sha256": "12e9edce1971a90a66558225d75ab73038f36f49c13892e2e59134dfebaa6073",
+    "nominal_e_per_fu": 0.5,
+    "formula_units": 2,
+    "repeats": [
+      2,
+      1,
+      1
+    ],
+    "site_index_0based": 0,
+    "original": "Li",
+    "substitute": "Mg",
+    "initial_spacegroup_0p01A": "R3m (160)",
+    "input_sha256": "924c5cf4e1d97bdb25bdb9db0fbffa1573505692373be0c89ddb56c0498697ed"
+  },
+  "Li2ZrNbH12Ru2": {
+    "parent": "LiZrH6Ru",
+    "parent_id": "0f97a7734c",
+    "parent_traj_sha256": "12e9edce1971a90a66558225d75ab73038f36f49c13892e2e59134dfebaa6073",
+    "nominal_e_per_fu": 0.5,
+    "formula_units": 2,
+    "repeats": [
+      2,
+      1,
+      1
+    ],
+    "site_index_0based": 1,
+    "original": "Zr",
+    "substitute": "Nb",
+    "initial_spacegroup_0p01A": "R3m (160)",
+    "input_sha256": "b544b26f3830f4f2793894004359ecadf21b9c398a23d99f4ba444262db0410c"
+  },
+  "NaCaZr2H12Ru2": {
+    "parent": "NaZrH6Ru",
+    "parent_id": "1681f14701",
+    "parent_traj_sha256": "571a5061421ad822c7a19c3001abc177930ad51323593e0b09c5030267403466",
+    "nominal_e_per_fu": 0.5,
+    "formula_units": 2,
+    "repeats": [
+      2,
+      1,
+      1
+    ],
+    "site_index_0based": 0,
+    "original": "Na",
+    "substitute": "Ca",
+    "initial_spacegroup_0p01A": "R3m (160)",
+    "input_sha256": "902ac90990858313c0c217b6e1256979c4b6ce38f000cbd12bb0c69799a43d3c"
+  },
+  "Na2ZrNbH12Ru2": {
+    "parent": "NaZrH6Ru",
+    "parent_id": "1681f14701",
+    "parent_traj_sha256": "571a5061421ad822c7a19c3001abc177930ad51323593e0b09c5030267403466",
+    "nominal_e_per_fu": 0.5,
+    "formula_units": 2,
+    "repeats": [
+      2,
+      1,
+      1
+    ],
+    "site_index_0based": 1,
+    "original": "Zr",
+    "substitute": "Nb",
+    "initial_spacegroup_0p01A": "R3m (160)",
+    "input_sha256": "60005dca0c4d98a3716aa03371f0ae77b0a8612050586a1fe7913e48c9c652b2"
+  }
+}

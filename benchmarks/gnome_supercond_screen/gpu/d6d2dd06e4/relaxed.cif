@@ -1,0 +1,33 @@
+data_image0
+_chemical_formula_structural       H4Pd3Pt
+_chemical_formula_sum              "H4 Pd3 Pt1"
+_cell_length_a       4.142974544052464
+_cell_length_b       4.14297449825747
+_cell_length_c       4.142974534624694
+_cell_angle_alpha    89.99999877277304
+_cell_angle_beta     90.00000038141292
+_cell_angle_gamma    90.0000010256073
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  H   H1        1.0  0.49999999945683077  3.1438012095359972e-09  1.4999406166885811e-09  1.0000
+  H   H2        1.0  0.9999999980916178  0.5000000025689579  2.953944357585011e-09  1.0000
+  H   H3        1.0  1.3096396222278513e-09  0.999999999906428  0.5000000019933535  1.0000
+  H   H4        1.0  0.5000000011503821  0.5000000013783898  0.5000000017198392  1.0000
+  Pd  Pd1       1.0  0.9999999991772679  0.49999999961145  0.49999999905626935  1.0000
+  Pd  Pd2       1.0  0.4999999960703806  0.999999998106045  0.49999999947739726  1.0000
+  Pd  Pd3       1.0  0.5000000036852028  0.4999999967968619  0.9999999943144061  1.0000
+  Pt  Pt1       1.0  1.868841551144873e-10  0.9999999976805319  0.9999999989855087  1.0000

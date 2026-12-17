@@ -1,0 +1,32 @@
+data_image0
+_chemical_formula_structural       Li2H4Pt
+_chemical_formula_sum              "Li2 H4 Pt1"
+_cell_length_a       4.4599112593332855
+_cell_length_b       4.4599113829570785
+_cell_length_c       4.459911731731641
+_cell_angle_alpha    115.01902476793867
+_cell_angle_beta     115.01902227911081
+_cell_angle_gamma    98.86817490241064
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Li  Li1       1.0  0.2500001063131536  0.7499998858491128  0.49999992054892956  1.0000
+  Li  Li2       1.0  0.7499998937953003  0.2500001511441714  0.5000000306616393  1.0000
+  H   H1        1.0  0.24380266840159867  0.7561972550123993  1.1524154325325341e-08  1.0000
+  H   H2        1.0  0.2438025507567796  0.24380257880296427  0.4876052260693958  1.0000
+  H   H3        1.0  0.7561970716469714  0.2438029079695235  6.30651295649434e-08  1.0000
+  H   H4        1.0  0.7561974140238228  0.756197415257996  0.5123947424196115  1.0000
+  Pt  Pt1       1.0  2.9477387799944077e-07  0.9999998133903547  1.7479741490592657e-08  1.0000

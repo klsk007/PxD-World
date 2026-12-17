@@ -1,0 +1,379 @@
+{
+  "id": "LiMgZr2H12Ru2",
+  "pseudo": {
+    "Mg": {
+      "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Mg/Mg_std.upf",
+      "git_blob": "e5cb8378fd905e8639e3767380fdfe616fc841a4",
+      "sha256": "15cdd9380687a47a1f4bc4ab5fe1f0c6d9c50891350fd8534c8f292b3ce0be14",
+      "z_valence": 10.0,
+      "nlcc": false,
+      "n_beta": 4
+    },
+    "Zr": {
+      "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Zr/Zr_std.upf",
+      "git_blob": "fa3560fb65ffb38627d85414a58b862f398a2170",
+      "sha256": "3d046a1f8b0e83f3778eb7b3afc3ad29301ae1fee4bd1d3e20768e2bc7fcc890",
+      "z_valence": 12.0,
+      "nlcc": true,
+      "n_beta": 6
+    },
+    "H": {
+      "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/H/H_std.upf",
+      "git_blob": "0eb31aa247cd9a5f6179471af1934d2bf76956ed",
+      "sha256": "38add5ec2a81b907d7ae0891de1d8353c5d60f4b53b27ed854f05c2a955d7ddf",
+      "z_valence": 1.0,
+      "nlcc": false,
+      "n_beta": 3
+    },
+    "Ru": {
+      "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Ru/Ru_std.upf",
+      "git_blob": "95d0bcc1b6b9c754cc0817db177e3b1cd1e61f13",
+      "sha256": "25cc2bcbe97813f0e1f9f249fb52c12bc80c25351d7141cda6773c66d4cfccef",
+      "z_valence": 16.0,
+      "nlcc": true,
+      "n_beta": 6
+    },
+    "Li": {
+      "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Li/Li_std.upf",
+      "git_blob": "a64c42c1c346bdb8b06b1867f9cda975e48a6f9f",
+      "sha256": "624e3e059780d686fe878f7879686a9452edf2256a7711b1004e730d1d94c6b1",
+      "z_valence": 3.0,
+      "nlcc": false,
+      "n_beta": 4
+    }
+  },
+  "nelec": 81,
+  "nbnd": 55,
+  "fft_grid": [
+    120,
+    60,
+    60
+  ],
+  "formula_units": 2,
+  "k_mesh": [
+    3,
+    6,
+    6
+  ],
+  "ecutwfc_Ry": 96,
+  "ecutrho_Ry": 384,
+  "gaussian_mRy": 20,
+  "structure_sha256": "4dfc1d078b688cb307ba96f6356dedfd6e8d6ce7d0f58312f86ef96abda73268",
+  "initial_polarization": {
+    "Zr": 0.1,
+    "Ru": 0.1
+  },
+  "spin_in_sha256": "b84626f3e00f487b8a323704bcaa5b675022fdf46c0c3a796ef0e5c8c6c24861",
+  "proj_in_sha256": "91888ada312ccd74c6cdbf5b63e253c7a032038b77f7a568f18b646a8c698639",
+  "scf_in_sha256": "4b6f34020f82298689d8cc44b1b1b281ccef58abb3a74a5e134990868b14b76e",
+  "script_sha256": "c8e4ee8a695a0e14c2491ab188157fd2066873a4a6a52769e7401d9239eaae9d"
+}
+   JOB DONE.
+   JOB DONE.
+   JOB DONE.
+{
+  "metallic": true,
+  "classification": "metal",
+  "band_gap_eV": 0.0,
+  "signed_indirect_gap_eV": null,
+  "min_direct_gap_eV": null,
+  "valence_max_eV": null,
+  "conduction_min_eV": null,
+  "odd_nelec": true,
+  "bands_straddling_qe_fermi_one_based": [
+    40,
+    41,
+    42
+  ],
+  "qe_fermi_eV": 11.629856174808165,
+  "N_EF_states_eV_cell": 8.066308457551346,
+  "dos": [
+    {
+      "sigma_mRy": 15,
+      "gaussian_fermi_eV": 11.64005889596927,
+      "dos_per_spin_eV": 4.225507474225536,
+      "dos_both_spins_eV": 8.451014948451071,
+      "dos_both_spins_eV_fu": 4.225507474225536,
+      "orbital_PDOS_states_eV_fu": {
+        "H_s": 0.36500584150014664,
+        "Li_s": 0.018029196667574937,
+        "Mg_p": 5.617972213362522e-05,
+        "Mg_s": 0.06669491965664204,
+        "Ru_d": 0.7634060915863807,
+        "Ru_p": 0.0015327130758350236,
+        "Ru_s": 0.013493012666551348,
+        "Zr_d": 2.717217152589377,
+        "Zr_p": 0.0017294529046148858,
+        "Zr_s": 0.09956883581772441
+      },
+      "H_PDOS_states_eV_fu": 0.36500584150014664,
+      "unprojected_states_eV_fu": 0.17877407803855583
+    },
+    {
+      "sigma_mRy": 20,
+      "gaussian_fermi_eV": 11.629856174809891,
+      "dos_per_spin_eV": 4.033154228775673,
+      "dos_both_spins_eV": 8.066308457551346,
+      "dos_both_spins_eV_fu": 4.033154228775671,
+      "orbital_PDOS_states_eV_fu": {
+        "H_s": 0.34818631957086466,
+        "Li_s": 0.015940103377602304,
+        "Mg_p": 5.479874219815967e-05,
+        "Mg_s": 0.06116120464066128,
+        "Ru_d": 0.7648938137503363,
+        "Ru_p": 0.0014929705941682323,
+        "Ru_s": 0.011982025500821464,
+        "Zr_d": 2.567545711863633,
+        "Zr_p": 0.0016670288175278567,
+        "Zr_s": 0.09043420150034798
+      },
+      "H_PDOS_states_eV_fu": 0.34818631957086466,
+      "unprojected_states_eV_fu": 0.16979605041751
+    },
+    {
+      "sigma_mRy": 25,
+      "gaussian_fermi_eV": 11.614567534423237,
+      "dos_per_spin_eV": 3.8945713871278804,
+      "dos_both_spins_eV": 7.789142774255761,
+      "dos_both_spins_eV_fu": 3.8945713871278778,
+      "orbital_PDOS_states_eV_fu": {
+        "H_s": 0.334841717411758,
+        "Li_s": 0.01423298923892433,
+        "Mg_p": 5.3551172749914074e-05,
+        "Mg_s": 0.05631161091058298,
+        "Ru_d": 0.7691974600216884,
+        "Ru_p": 0.0014573050928428266,
+        "Ru_s": 0.010736171324129504,
+        "Zr_d": 2.460826957939456,
+        "Zr_p": 0.0016173935782822857,
+        "Zr_s": 0.08310210460851511
+      },
+      "H_PDOS_states_eV_fu": 0.334841717411758,
+      "unprojected_states_eV_fu": 0.1621941258289481
+    }
+  ],
+  "gaussian_tail_diagnostic_only": false,
+  "min_top_band_margin_eV": 4.370322657555322,
+  "id": "LiMgZr2H12Ru2",
+  "converged": true,
+  "input": {
+    "id": "LiMgZr2H12Ru2",
+    "pseudo": {
+      "Mg": {
+        "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Mg/Mg_std.upf",
+        "git_blob": "e5cb8378fd905e8639e3767380fdfe616fc841a4",
+        "sha256": "15cdd9380687a47a1f4bc4ab5fe1f0c6d9c50891350fd8534c8f292b3ce0be14",
+        "z_valence": 10.0,
+        "nlcc": false,
+        "n_beta": 4
+      },
+      "Zr": {
+        "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Zr/Zr_std.upf",
+        "git_blob": "fa3560fb65ffb38627d85414a58b862f398a2170",
+        "sha256": "3d046a1f8b0e83f3778eb7b3afc3ad29301ae1fee4bd1d3e20768e2bc7fcc890",
+        "z_valence": 12.0,
+        "nlcc": true,
+        "n_beta": 6
+      },
+      "H": {
+        "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/H/H_std.upf",
+        "git_blob": "0eb31aa247cd9a5f6179471af1934d2bf76956ed",
+        "sha256": "38add5ec2a81b907d7ae0891de1d8353c5d60f4b53b27ed854f05c2a955d7ddf",
+        "z_valence": 1.0,
+        "nlcc": false,
+        "n_beta": 3
+      },
+      "Ru": {
+        "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Ru/Ru_std.upf",
+        "git_blob": "95d0bcc1b6b9c754cc0817db177e3b1cd1e61f13",
+        "sha256": "25cc2bcbe97813f0e1f9f249fb52c12bc80c25351d7141cda6773c66d4cfccef",
+        "z_valence": 16.0,
+        "nlcc": true,
+        "n_beta": 6
+      },
+      "Li": {
+        "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Li/Li_std.upf",
+        "git_blob": "a64c42c1c346bdb8b06b1867f9cda975e48a6f9f",
+        "sha256": "624e3e059780d686fe878f7879686a9452edf2256a7711b1004e730d1d94c6b1",
+        "z_valence": 3.0,
+        "nlcc": false,
+        "n_beta": 4
+      }
+    },
+    "nelec": 81,
+    "nbnd": 55,
+    "fft_grid": [
+      120,
+      60,
+      60
+    ],
+    "formula_units": 2,
+    "k_mesh": [
+      3,
+      6,
+      6
+    ],
+    "ecutwfc_Ry": 96,
+    "ecutrho_Ry": 384,
+    "gaussian_mRy": 20,
+    "structure_sha256": "4dfc1d078b688cb307ba96f6356dedfd6e8d6ce7d0f58312f86ef96abda73268",
+    "initial_polarization": {
+      "Zr": 0.1,
+      "Ru": 0.1
+    },
+    "spin_in_sha256": "b84626f3e00f487b8a323704bcaa5b675022fdf46c0c3a796ef0e5c8c6c24861",
+    "proj_in_sha256": "91888ada312ccd74c6cdbf5b63e253c7a032038b77f7a568f18b646a8c698639",
+    "scf_in_sha256": "4b6f34020f82298689d8cc44b1b1b281ccef58abb3a74a5e134990868b14b76e",
+    "script_sha256": "c8e4ee8a695a0e14c2491ab188157fd2066873a4a6a52769e7401d9239eaae9d"
+  },
+  "equilibrium_scf_runs": 2,
+  "nm_scf_runs": 1,
+  "spin_scf_runs": 1,
+  "fu_per_cell": 2,
+  "N_EF_states_eV_fu": 4.033154228775673,
+  "H_PDOS_EF_states_eV_fu": 0.34818631957086466,
+  "pdos_method": "projwfc.x Lowdin weights on the full NM SCF k mesh, both spins",
+  "displaced_dft_probes": 0,
+  "pressure_GPa": 0.47627442585697716,
+  "stress_compression_positive_GPa": [
+    [
+      0.48601104100954373,
+      -0.017139712736030117,
+      -0.011973213766228171
+    ],
+    [
+      -0.017139712736030117,
+      0.4728925221220652,
+      0.004606834513546195
+    ],
+    [
+      -0.011973213766228171,
+      0.004606834513546195,
+      0.46991971443932257
+    ]
+  ],
+  "fmax_eV_A": 0.021231650589362938,
+  "qe_version": "7.6",
+  "scf_iterations": 15,
+  "scf_error_Ha": 1.25168386262081e-11,
+  "energy_Ha": -377.1874119738812,
+  "pw_wall_s": 65.69201016426086,
+  "wave_norm_max_error": 1.99953109811811e-14,
+  "integrated_electrons": 80.99999999998509,
+  "spin": {
+    "converged": true,
+    "nspin": 2,
+    "classification": "nonmagnetic",
+    "absolute_thresholds_muB_fu": [
+      0.01,
+      0.1
+    ],
+    "initial_polarization": {
+      "Zr": 0.1,
+      "Ru": 0.1
+    },
+    "total_magnetization_muB_cell": 0.005859690903180809,
+    "absolute_magnetization_muB_cell": 0.006195029936403012,
+    "total_magnetization_muB_fu": 0.0029298454515904043,
+    "absolute_magnetization_muB_fu": 0.003097514968201506,
+    "energy_Ha": -377.1874080947456,
+    "delta_E_meV_fu": 0.0527783284270312,
+    "energy_definition": "QE etot including smearing",
+    "scf_iterations": 35,
+    "scf_error_Ha": 3.878398197203252e-11,
+    "pw_wall_s": 246.1919949054718,
+    "xml_sha256": "1c0da8d0082eb4ba3c0884e266f375f1cab903a868ba0ea6fd62a5a2ed2e2857"
+  },
+  "mpi_timings_s": {
+    "nm": 69.6433527469635,
+    "spin": 247.660254240036,
+    "proj": 4.029291152954102
+  },
+  "mpi_wall_s": 321.3328981399536,
+  "hostname": "node09",
+  "job_id": "328677",
+  "start_utc": "2026-12-16T10:08:50.419547+00:00",
+  "end_utc": "2026-12-16T10:14:11.752445+00:00",
+  "band_ranges_within_1eV": [
+    {
+      "band_one_based": 40,
+      "min_rel_eV": -0.8132472800989685,
+      "max_rel_eV": 0.44839911056289594
+    },
+    {
+      "band_one_based": 41,
+      "min_rel_eV": -0.2288071138419543,
+      "max_rel_eV": 0.5537276299678808
+    },
+    {
+      "band_one_based": 42,
+      "min_rel_eV": -0.03967799333845612,
+      "max_rel_eV": 0.7473519054519411
+    },
+    {
+      "band_one_based": 43,
+      "min_rel_eV": 0.14190204509768556,
+      "max_rel_eV": 0.8601125389487034
+    },
+    {
+      "band_one_based": 44,
+      "min_rel_eV": 0.2567298118953101,
+      "max_rel_eV": 1.3733577613955976
+    },
+    {
+      "band_one_based": 45,
+      "min_rel_eV": 0.46270764385744556,
+      "max_rel_eV": 1.7878432673318958
+    },
+    {
+      "band_one_based": 46,
+      "min_rel_eV": 0.5676324114199645,
+      "max_rel_eV": 1.8481139307161367
+    },
+    {
+      "band_one_based": 47,
+      "min_rel_eV": 0.7341203298822947,
+      "max_rel_eV": 2.7287390606296746
+    }
+  ],
+  "sha256": {
+    "data-file-schema.xml": "c179d47497d1f58ec08ea807d5d9648d7c5f65dfb8e228ed44035a677c4ad337",
+    "charge-density.hdf5": "6c52d89f7cf70d4e6ea4bc0a2fbc2e3bf3cba948d9f985886b3eb0ab98f70126",
+    "atomic_proj.xml": "96698f611caaa4ba93f174a6503e16090bcc8c0959d54dbaa10f1b9d54b0941e",
+    "spin.out": "34f706e02f7c79cb7be50cd7618113b7ef9fb254918432d043b87c4e74d43bcc",
+    "proj.out": "ef214b3f5e71621e9e5481ed02e802643bb73201b263127806d76895b4aeb44a",
+    "scf.out": "52d82b535e74344e418a1f82235649d7c4d1a16a89c99e330ac44c606955a23c",
+    "bands.npz": "db66ca0c2e64985f2d8365482f27defa9d2ab6af9302e4fe2c5e646f5d9bdc4d",
+    "input.json": "b1895c3bfb6e207c5c24ee094dbac633cdbe946674aca2dad794b949bb489c9a"
+  },
+  "audit_wall_s": 8.600219896994531
+}
+
+Sender: Unischeduler System <xin.chen@login01>
+Subject: Job 328677: <bash /public/home/xin.chen/running/PxD_EPC/gnome_vhs_doping/qe_run.sh run LiMgZr2H12Ru2 54> Done
+
+Job <bash /public/home/xin.chen/running/PxD_EPC/gnome_vhs_doping/qe_run.sh run LiMgZr2H12Ru2 54> was submitted from host <login01> by user <xin.chen>.
+Job was executed on host(s) <54*node09>, in queue <normal>, as user <xin.chen>.
+</public/home/xin.chen> was used as the home directory.
+</public/home/xin.chen/running/PxD_EPC/gnome_vhs_doping> was used as the working directory.
+Started at 2026-12-16 18:08:48
+Results reported at 2026-12-16 18:14:22
+
+Your job looked like:
+
+------------------------------------------------------------
+# User input
+bash /public/home/xin.chen/running/PxD_EPC/gnome_vhs_doping/qe_run.sh run LiMgZr2H12Ru2 54
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+		CPU time:       0.22 sec.
+		Max Memory:     16 GB
+		Max Processes:  58
+
+
+The output (if any) follows:
+

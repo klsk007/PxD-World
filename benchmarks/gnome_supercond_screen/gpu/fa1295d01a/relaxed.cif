@@ -1,0 +1,31 @@
+data_image0
+_chemical_formula_structural       NaTaH4
+_chemical_formula_sum              "Na1 Ta1 H4"
+_cell_length_a       3.090870940526119
+_cell_length_b       3.090870861286081
+_cell_length_c       5.649135819463403
+_cell_angle_alpha    89.99999953273199
+_cell_angle_beta     90.0000002813883
+_cell_angle_gamma    89.99999917429679
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Na  Na1       1.0  0.49999999738029366  0.49999999341914664  0.4999999533110973  1.0000
+  Ta  Ta1       1.0  1.534509934568242e-08  3.7714281740788635e-08  4.700767981324157e-07  1.0000
+  H   H1        1.0  0.49999999297307246  1.0542736597553646e-08  0.7913882939873728  1.0000
+  H   H2        1.0  6.81499455991698e-09  0.49999996386051765  0.20861145076472495  1.0000
+  H   H3        1.0  0.4999999936754345  1.2776949159364294e-08  0.2086114680641638  1.0000
+  H   H4        1.0  0.9999999906214806  0.4999999827472519  0.791388363875706  1.0000

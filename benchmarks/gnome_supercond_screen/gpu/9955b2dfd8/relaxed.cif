@@ -1,0 +1,34 @@
+data_image0
+_chemical_formula_structural       LaMgReH6
+_chemical_formula_sum              "La1 Mg1 Re1 H6"
+_cell_length_a       5.102023655470872
+_cell_length_b       5.102020775438116
+_cell_length_c       5.102046558576484
+_cell_angle_alpha    60.000130841934414
+_cell_angle_beta     59.99987637500905
+_cell_angle_gamma    59.99992618375896
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  La  La1       1.0  0.7500065110675622  0.7500100916196452  0.7499851852813465  1.0000
+  Mg  Mg1       1.0  0.25000175921088663  0.24999977328674444  0.2499991885414622  1.0000
+  Re  Re1       1.0  0.9999955497516949  0.9999898007528425  1.8343097842820675e-05  1.0000
+  H   H1        1.0  0.7545624032105115  0.7545637273302176  0.24543692688051366  1.0000
+  H   H2        1.0  0.2454344294574458  0.7545650950252122  0.24543399605091257  1.0000
+  H   H3        1.0  0.7545636335734719  0.24543533302944653  0.245435408031898  1.0000
+  H   H4        1.0  0.24543650793288513  0.24543600216100847  0.7545639724731723  1.0000
+  H   H5        1.0  0.7545618496654756  0.24543735766417094  0.7545635351841324  1.0000
+  H   H6        1.0  0.24543735728714683  0.7545628176898493  0.7545634464935791  1.0000

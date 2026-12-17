@@ -1,0 +1,100 @@
+Wed Dec 16 18:15:24 CST 2026 node13 dense_epc.py LiMgZr2H12Ru2
+NVIDIA L40, 44215 MiB
+LiMgZr2H12Ru2 FFT (120, 60, 60) DOS/spin [4.22550747 4.03315423 3.89457139] selected states 911
+model displacement pair 1 / 54
+model displacement pair 2 / 54
+model displacement pair 3 / 54
+model displacement pair 4 / 54
+model displacement pair 5 / 54
+model displacement pair 6 / 54
+model displacement pair 7 / 54
+model displacement pair 8 / 54
+model displacement pair 9 / 54
+model displacement pair 10 / 54
+model displacement pair 11 / 54
+model displacement pair 12 / 54
+model displacement pair 13 / 54
+model displacement pair 14 / 54
+model displacement pair 15 / 54
+model displacement pair 16 / 54
+model displacement pair 17 / 54
+model displacement pair 18 / 54
+model displacement pair 19 / 54
+model displacement pair 20 / 54
+model displacement pair 21 / 54
+model displacement pair 22 / 54
+model displacement pair 23 / 54
+model displacement pair 24 / 54
+model displacement pair 25 / 54
+model displacement pair 26 / 54
+model displacement pair 27 / 54
+model displacement pair 28 / 54
+model displacement pair 29 / 54
+model displacement pair 30 / 54
+model displacement pair 31 / 54
+model displacement pair 32 / 54
+model displacement pair 33 / 54
+model displacement pair 34 / 54
+model displacement pair 35 / 54
+model displacement pair 36 / 54
+model displacement pair 37 / 54
+model displacement pair 38 / 54
+model displacement pair 39 / 54
+model displacement pair 40 / 54
+model displacement pair 41 / 54
+model displacement pair 42 / 54
+model displacement pair 43 / 54
+model displacement pair 44 / 54
+model displacement pair 45 / 54
+model displacement pair 46 / 54
+model displacement pair 47 / 54
+model displacement pair 48 / 54
+model displacement pair 49 / 54
+model displacement pair 50 / 54
+model displacement pair 51 / 54
+model displacement pair 52 / 54
+model displacement pair 53 / 54
+model displacement pair 54 / 54
+Fermi window 911 [4.22550747 4.03315423 3.89457139]
+q 0 [0. 0. 0.] 7560 0.0
+q 12 [0.         0.33333333 0.        ] 7385 1.9756711894774703e-14
+q 24 [0.         0.66666667 0.        ] 7385 1.9756711894774703e-14
+q 36 [0.33333333 0.         0.        ] 7574 1.9756711894774703e-14
+q 48 [0.33333333 0.33333333 0.        ] 7371 1.9756711894774703e-14
+q 60 [0.33333333 0.66666667 0.        ] 7393 1.9756711894774703e-14
+q 72 [0.66666667 0.         0.        ] 7574 1.9756711894774703e-14
+q 84 [0.66666667 0.33333333 0.        ] 7393 1.9756711894774703e-14
+q 96 [0.66666667 0.66666667 0.        ] 7371 1.9756711894774703e-14
+LiMgZr2H12Ru2 15 {'1x2x2': 1.8102801078659048, '1x3x3': 1.8479431824852435, '3x3x3': 1.8833695855985315, '1x6x6': 1.8781983712033643, '3x6x6': 1.8908307139158995} 303.18428282672636 51.43611625381315
+LiMgZr2H12Ru2 20 {'1x2x2': 1.7102301854224247, '1x3x3': 1.7355187728484145, '3x3x3': 1.7620003667703446, '1x6x6': 1.7663820484019521, '3x6x6': 1.774244448446374} 300.1222522594436 47.63448211233359
+LiMgZr2H12Ru2 25 {'1x2x2': 1.6229810640613673, '1x3x3': 1.6444991952488601, '3x3x3': 1.6668113535124016, '1x6x6': 1.6745107455985773, '3x6x6': 1.6807094806084906} 297.4488291288166 44.53495042757656
+{'load': 2.4881459549069405, 'deformation': 255.74753992259502, 'local_vertex': 9.385289311408997, 'wigner_seitz': 15.855121560394764, 'gram_with_KB': 463.90177170187235, 'projection_and_export': 0.6761753782629967, 'total': 748.0540438294411}
+
+Sender: Unischeduler System <xin.chen@login01>
+Subject: Job 328685: <bash /public/home/xin.chen/running/PxD_EPC/gnome_vhs_doping/gpu.sh dense_epc.py LiMgZr2H12Ru2> Done
+
+Job <bash /public/home/xin.chen/running/PxD_EPC/gnome_vhs_doping/gpu.sh dense_epc.py LiMgZr2H12Ru2> was submitted from host <login01> by user <xin.chen>.
+Job was executed on host(s) <8*node13>, in queue <gpu>, as user <xin.chen>.
+</public/home/xin.chen> was used as the home directory.
+</public/home/xin.chen/running/PxD_EPC/gnome_vhs_doping> was used as the working directory.
+Started at 2026-12-16 18:15:23
+Results reported at 2026-12-16 18:28:02
+
+Your job looked like:
+
+------------------------------------------------------------
+# User input
+bash /public/home/xin.chen/running/PxD_EPC/gnome_vhs_doping/gpu.sh dense_epc.py LiMgZr2H12Ru2
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+		CPU time:       733.57 sec.
+		Max Memory:     5.7 GB
+		Max Processes:  2
+
+
+The output (if any) follows:
+

@@ -1,0 +1,402 @@
+{
+  "Ag": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Ag/Ag_std.upf",
+    "git_blob": "5bdee054a8b5dea9f3a8f2ad05e9ba2be5b2c6dc",
+    "sha256": "fb763a0f87fbf272d57e911ccc341133660ac4af8dab7426350d72c7b9bbc680",
+    "z_valence": 19.0,
+    "nlcc": true,
+    "n_beta": 6
+  },
+  "Al": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Al/Al_std.upf",
+    "git_blob": "aee4e3ac1868beb75b7d36c7a400a79df147bf38",
+    "sha256": "b02eaa07c5d98f5eeae1bec4155854a7a94ea3635ca6b42e914f3f7ebd6912fb",
+    "z_valence": 3.0,
+    "nlcc": true,
+    "n_beta": 6
+  },
+  "As": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/As/As_std.upf",
+    "git_blob": "a0296709692addcefb8e7674fdeaff74ff0f2fdd",
+    "sha256": "39d557b0496b28f758c2e3e5c0bafa35c8095b7fd72ec30cb3f912c3f0c0f68f",
+    "z_valence": 15.0,
+    "nlcc": true,
+    "n_beta": 6
+  },
+  "Au": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Au/Au_std.upf",
+    "git_blob": "534275e5bc2fbd415e8ba2698dadc9e889804934",
+    "sha256": "e28a7f0dbf857739321cdc3e4b076da4a83da72fe7ae02a4985b25882dc77bb2",
+    "z_valence": 19.0,
+    "nlcc": true,
+    "n_beta": 7
+  },
+  "B": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/B/B_std.upf",
+    "git_blob": "1dd1e3e8755d744b36baf2da3541c73beb765c43",
+    "sha256": "0684ccd9b6b3fded340d7b690c90745f075018366eb4e6c876736eb56111f799",
+    "z_valence": 3.0,
+    "nlcc": true,
+    "n_beta": 4
+  },
+  "Ba": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Ba/Ba_std.upf",
+    "git_blob": "5871dcc261c9a21d819e7b0c3f5c27f77ce56b2f",
+    "sha256": "17b0a62dbdb2f64d705d50e3442b91039011fce724f841658c67f7f34a03ed30",
+    "z_valence": 10.0,
+    "nlcc": true,
+    "n_beta": 6
+  },
+  "Be": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Be/Be_std.upf",
+    "git_blob": "6b6c42cf5a45a139b15d980af898d93dd3fff6d4",
+    "sha256": "e6e1e6117567d44f370da37c3f0cd322e19e54c71e4ef8c176e0aca83fc2778c",
+    "z_valence": 4.0,
+    "nlcc": false,
+    "n_beta": 4
+  },
+  "Bi": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Bi/Bi_std.upf",
+    "git_blob": "36f4c9b14ef5936a78e04f581f33a8cb0bce8345",
+    "sha256": "d66becbf2f03888cdbb328f6cac7abd5cec5f333d7de6e6a9b39989b94f92374",
+    "z_valence": 15.0,
+    "nlcc": true,
+    "n_beta": 6
+  },
+  "C": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/C/C_std.upf",
+    "git_blob": "61bfb50fbf899cb9df8e657952aeadd5c66f1a96",
+    "sha256": "f828e50a154e3cad756d748c0b6d5320f920bbcd36d07f2cde696fd68f0fc188",
+    "z_valence": 4.0,
+    "nlcc": true,
+    "n_beta": 4
+  },
+  "Ca": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Ca/Ca_std.upf",
+    "git_blob": "f363d2aebc6f8b309c1ad3ed330a1af7bcc05c91",
+    "sha256": "b40a013605d9f9c5fe59d820c8becf16b0f590701f2365e05b96b885539424c3",
+    "z_valence": 10.0,
+    "nlcc": true,
+    "n_beta": 6
+  },
+  "Cd": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Cd/Cd_std.upf",
+    "git_blob": "accc59f476b0a1784f4c94446d57e89c0ecc5249",
+    "sha256": "a846ebe214aef677f539ae79045318fed833009c41080cfaf7c56a72ac441ecc",
+    "z_valence": 20.0,
+    "nlcc": true,
+    "n_beta": 6
+  },
+  "Cu": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Cu/Cu_std.upf",
+    "git_blob": "c67a9a5006e15a52c3373b643728459f5cf4fe0c",
+    "sha256": "0b53f2257151069b2e092336ff39463cd0bb38394bf22ab995a6e432bdbf9919",
+    "z_valence": 19.0,
+    "nlcc": true,
+    "n_beta": 6
+  },
+  "Ga": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Ga/Ga_std.upf",
+    "git_blob": "065abc8a0840038d9eceebfd4dfca0b3073fea8f",
+    "sha256": "e890f0d10ab5554c3c6440f8a617507740e625ca5a28f266d6fec4260a9d0723",
+    "z_valence": 13.0,
+    "nlcc": true,
+    "n_beta": 6
+  },
+  "Ge": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Ge/Ge_std.upf",
+    "git_blob": "34444809fc832d59facc2877401c0d08e290f3f7",
+    "sha256": "111d01f680802ef14c03b72987e32a91e9ff8b4741bce2a17613b4e0845afd72",
+    "z_valence": 14.0,
+    "nlcc": true,
+    "n_beta": 6
+  },
+  "H": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/H/H_std.upf",
+    "git_blob": "0eb31aa247cd9a5f6179471af1934d2bf76956ed",
+    "sha256": "38add5ec2a81b907d7ae0891de1d8353c5d60f4b53b27ed854f05c2a955d7ddf",
+    "z_valence": 1.0,
+    "nlcc": false,
+    "n_beta": 3
+  },
+  "Hf": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Hf/Hf_std.upf",
+    "git_blob": "7b581db32aafbb759164df0526abda1edd710265",
+    "sha256": "d07d52110056548980792a7eb8b696f7c5a1c0945a126dfd1ddb90ea98186003",
+    "z_valence": 12.0,
+    "nlcc": true,
+    "n_beta": 8
+  },
+  "In": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/In/In_std.upf",
+    "git_blob": "f3985f1ab62b47c399f8c2f2a2c253f72f591f9e",
+    "sha256": "de14d1ba51dba2ff7db0ef8c933749ad0520b4318996e1f3880710c54aa41fc6",
+    "z_valence": 13.0,
+    "nlcc": true,
+    "n_beta": 6
+  },
+  "Ir": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Ir/Ir_std.upf",
+    "git_blob": "ec90ae0fdae8653c4beb22e3e679978d03362e02",
+    "sha256": "e5e9add90e5161d08db217a0e3b54bd5e830ba8174386b3b70a38899b4bd8bc0",
+    "z_valence": 17.0,
+    "nlcc": true,
+    "n_beta": 8
+  },
+  "K": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/K/K_std.upf",
+    "git_blob": "bea1fa53b10072e1d5a8ebdcb1fec567216577e8",
+    "sha256": "d8c19bc3930fe9002d73b1a7a56f320b73cfa0b34c7443a5ba6b49cf32038aa5",
+    "z_valence": 9.0,
+    "nlcc": true,
+    "n_beta": 6
+  },
+  "La": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/La/La_std.upf",
+    "git_blob": "7f9440a93e8526d1435fb2d94dc78cba0668c0f6",
+    "sha256": "7a5b05be056c96292827043b6c564de17805566e789d043250c57bba1cd10c57",
+    "z_valence": 11.0,
+    "nlcc": true,
+    "n_beta": 8
+  },
+  "Li": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Li/Li_std.upf",
+    "git_blob": "a64c42c1c346bdb8b06b1867f9cda975e48a6f9f",
+    "sha256": "624e3e059780d686fe878f7879686a9452edf2256a7711b1004e730d1d94c6b1",
+    "z_valence": 3.0,
+    "nlcc": false,
+    "n_beta": 4
+  },
+  "Lu": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Lu/Lu_std.upf",
+    "git_blob": "33e495ecd7ef41428879a44ede14d898198a046c",
+    "sha256": "be1121fc0f955f04349f45bc950c8dde12b21b225652f62415db48e441815e5b",
+    "z_valence": 25.0,
+    "nlcc": true,
+    "n_beta": 8
+  },
+  "Mg": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Mg/Mg_std.upf",
+    "git_blob": "e5cb8378fd905e8639e3767380fdfe616fc841a4",
+    "sha256": "15cdd9380687a47a1f4bc4ab5fe1f0c6d9c50891350fd8534c8f292b3ce0be14",
+    "z_valence": 10.0,
+    "nlcc": false,
+    "n_beta": 4
+  },
+  "Mo": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Mo/Mo_std.upf",
+    "git_blob": "a245fe983727d78b9d630f40ebb8566135f8184c",
+    "sha256": "7a392dee2cc7088d02184ddefa73b709f11e266fdde348a08eeaf8ea2870e448",
+    "z_valence": 14.0,
+    "nlcc": true,
+    "n_beta": 6
+  },
+  "N": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/N/N_std.upf",
+    "git_blob": "586f7794384e47c07cb75e0dcca9f172bdc09033",
+    "sha256": "287a8723d1e8959fdab0c143bb4673be4fa0f82dfc4bff6497417d2e1a6c6079",
+    "z_valence": 5.0,
+    "nlcc": true,
+    "n_beta": 4
+  },
+  "Na": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Na/Na_std.upf",
+    "git_blob": "bddf659639480941ee84a2b29bc8ad458e37e29e",
+    "sha256": "9451b6a1be0db8045279837afd86635a030ebbd1499275565df434053fbfbbb5",
+    "z_valence": 9.0,
+    "nlcc": false,
+    "n_beta": 4
+  },
+  "Nb": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Nb/Nb_std.upf",
+    "git_blob": "4f0e985434eb9c51bf9d3faa81aaaf97d828c39f",
+    "sha256": "3fa51732ec4a6374f3581dd0d8a8f57a7ccb7b66304f983251e6122a2c21bd00",
+    "z_valence": 13.0,
+    "nlcc": true,
+    "n_beta": 6
+  },
+  "Os": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Os/Os_std.upf",
+    "git_blob": "ea31f2236948f3e08f0016df342c3161c0d38826",
+    "sha256": "41047476d89b068ae2a4d6e0e9f596b8848353c829a936e3d88e52e7ba247c9e",
+    "z_valence": 16.0,
+    "nlcc": true,
+    "n_beta": 8
+  },
+  "P": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/P/P_std.upf",
+    "git_blob": "9a51bc12c2d133cdc91d68f807933ae7d090097e",
+    "sha256": "3b46321966e4e991647ab91662fbe9971276908440488075fbd1c07248355151",
+    "z_valence": 5.0,
+    "nlcc": true,
+    "n_beta": 6
+  },
+  "Pb": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Pb/Pb_std.upf",
+    "git_blob": "c8e437e6a9100cada6da764a50462c6dc2cbc863",
+    "sha256": "84bde21a5ebcd3047e42cd48a4a24b8c8985197ec772d0ab348c51125027d03a",
+    "z_valence": 14.0,
+    "nlcc": true,
+    "n_beta": 6
+  },
+  "Pd": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Pd/Pd_std.upf",
+    "git_blob": "04f9d5a44a56c66e5c57a894984392362e5b4e85",
+    "sha256": "3b2cac5272fcab98ade99eff6cc6153e4c450ca1632ac96202a7e182bf592d67",
+    "z_valence": 18.0,
+    "nlcc": true,
+    "n_beta": 6
+  },
+  "Pt": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Pt/Pt_std.upf",
+    "git_blob": "aa85fcf9c1dbd1bd84be78d7480cd74ce8690715",
+    "sha256": "d720e74ecee92d6f9d701eb0505324bef77d0b67d115f32eadb9a0639162ce46",
+    "z_valence": 18.0,
+    "nlcc": true,
+    "n_beta": 8
+  },
+  "Re": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Re/Re_std.upf",
+    "git_blob": "3233774bccb039c60eafb2233324452226a8b5ff",
+    "sha256": "3498e1627922400adc6fabb9f136dd2099a02a54a3c5b7e63053dbe8efe8d7d8",
+    "z_valence": 15.0,
+    "nlcc": true,
+    "n_beta": 8
+  },
+  "Rh": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Rh/Rh_std.upf",
+    "git_blob": "bfbbb47248921c7154a97c0f8451665edeeaa221",
+    "sha256": "2c5ac1aeca2d407236885fd9a777221beeb1869cc30b1efb327105cb6b640696",
+    "z_valence": 17.0,
+    "nlcc": true,
+    "n_beta": 6
+  },
+  "Ru": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Ru/Ru_std.upf",
+    "git_blob": "95d0bcc1b6b9c754cc0817db177e3b1cd1e61f13",
+    "sha256": "25cc2bcbe97813f0e1f9f249fb52c12bc80c25351d7141cda6773c66d4cfccef",
+    "z_valence": 16.0,
+    "nlcc": true,
+    "n_beta": 6
+  },
+  "S": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/S/S_std.upf",
+    "git_blob": "61871f8fcd3986d38a85699aa20b015f42b24e56",
+    "sha256": "7dcddbca51ad05414445cc784264d39f139300f47897ae96740f49d6ba96daa7",
+    "z_valence": 6.0,
+    "nlcc": true,
+    "n_beta": 6
+  },
+  "Sc": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Sc/Sc_std.upf",
+    "git_blob": "e6776d4bd59533d208e346b19fc41192faebe799",
+    "sha256": "ec0fa80e6ac23bc50a8ee2fc1531e450afdae5155214d646151193c7d9eebe66",
+    "z_valence": 11.0,
+    "nlcc": true,
+    "n_beta": 6
+  },
+  "Se": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Se/Se_std.upf",
+    "git_blob": "e1f54bc618d6170d8eb07d8051ca492160ff1043",
+    "sha256": "1f5d0f8b99028dee90766aab811ce5d8bb2c2b2ad38ec60436d1c2888ef5109c",
+    "z_valence": 16.0,
+    "nlcc": true,
+    "n_beta": 6
+  },
+  "Si": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Si/Si_std.upf",
+    "git_blob": "dd53d1c812eb16ae6693df6e18fd284bbb9aab13",
+    "sha256": "39822757f53f36e3bf3bfb779356152a8d3f21199c7db9dd5a931e5d18c45282",
+    "z_valence": 4.0,
+    "nlcc": true,
+    "n_beta": 6
+  },
+  "Sn": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Sn/Sn_std.upf",
+    "git_blob": "0bcdb5344f9163957ac19ce5cb8eb498a77562e8",
+    "sha256": "906d1ea74f62e3b3454e9aaccc70d6a295c1fc73bf6fa90a9627c34b1a40c29c",
+    "z_valence": 14.0,
+    "nlcc": true,
+    "n_beta": 6
+  },
+  "Sr": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Sr/Sr_std.upf",
+    "git_blob": "c50404ab488190cb681ca80670a67e730d306040",
+    "sha256": "1c3bc7a8bcda41b8d18dd308015102e6c96aedf3c90af7cfad2ef2d3087b70ef",
+    "z_valence": 10.0,
+    "nlcc": true,
+    "n_beta": 6
+  },
+  "Ta": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Ta/Ta_std.upf",
+    "git_blob": "99733506923d4adcf8e7c2eb67a10d2a3bfb0cd0",
+    "sha256": "501ad7414b574482365276672ae4ab7324c203b7e314435398f4b0ecde3fbc94",
+    "z_valence": 13.0,
+    "nlcc": true,
+    "n_beta": 8
+  },
+  "Tc": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Tc/Tc_std.upf",
+    "git_blob": "609b1c19e395989092f35dc8caaa6d7f6696810a",
+    "sha256": "a4d9dafd84d4ecf4872bb95da006357fd8d103016ba263fa522cd0994fd51e3d",
+    "z_valence": 15.0,
+    "nlcc": true,
+    "n_beta": 6
+  },
+  "Te": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Te/Te_std.upf",
+    "git_blob": "a161ee29e565d21c0ef2c6e474189c8db183846f",
+    "sha256": "25619aa442ecbc91d34143cc07c0f54a7235492a992ef744a7357f690d09c7a5",
+    "z_valence": 16.0,
+    "nlcc": true,
+    "n_beta": 6
+  },
+  "Ti": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Ti/Ti_std.upf",
+    "git_blob": "f0747ef700f4bab6fc1086c5ad818b67b9fe6946",
+    "sha256": "c33e68554a687043cdd03f175f0c482b4ba30c41b93cb5f75ee46da96fcc4506",
+    "z_valence": 12.0,
+    "nlcc": true,
+    "n_beta": 6
+  },
+  "V": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/V/V_std.upf",
+    "git_blob": "35870892777ce9213e0154980bfa0fc10c6c40be",
+    "sha256": "e1ee37c0003003ae9520ac934ed8d90a488b4b01e5a862c658ecfc1e47e402a2",
+    "z_valence": 13.0,
+    "nlcc": true,
+    "n_beta": 6
+  },
+  "W": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/W/W_std.upf",
+    "git_blob": "e7f19bffdb9623c4bd2a9b0470e73de8e55b9705",
+    "sha256": "5d0f2e6b719a56a204b5e1cd366cbbe71c307664bcfe759a29ea40fce89312de",
+    "z_valence": 14.0,
+    "nlcc": true,
+    "n_beta": 8
+  },
+  "Y": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Y/Y_std.upf",
+    "git_blob": "04c0734bb5f1092cca279bf6a99784da21af37a6",
+    "sha256": "f4891994689f69dbe041d3b75acbe1a9773b348434fe6b01007d0df9f1dbd898",
+    "z_valence": 11.0,
+    "nlcc": true,
+    "n_beta": 6
+  },
+  "Zn": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Zn/Zn_std.upf",
+    "git_blob": "a2161d526c715803fa1befe7480c6278a7219f32",
+    "sha256": "baaf5117e5ef03b8ab97977e1e9dee10f2e241c635f027f6bd12a2e41d2b2678",
+    "z_valence": 20.0,
+    "nlcc": true,
+    "n_beta": 6
+  },
+  "Zr": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Zr/Zr_std.upf",
+    "git_blob": "fa3560fb65ffb38627d85414a58b862f398a2170",
+    "sha256": "3d046a1f8b0e83f3778eb7b3afc3ad29301ae1fee4bd1d3e20768e2bc7fcc890",
+    "z_valence": 12.0,
+    "nlcc": true,
+    "n_beta": 6
+  }
+}

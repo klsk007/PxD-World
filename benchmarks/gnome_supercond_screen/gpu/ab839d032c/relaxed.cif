@@ -1,0 +1,29 @@
+data_image0
+_chemical_formula_structural       LaTcN2
+_chemical_formula_sum              "La1 Tc1 N2"
+_cell_length_a       3.978115656154887
+_cell_length_b       3.978115634200834
+_cell_length_c       3.5594198105633232
+_cell_angle_alpha    89.99999996711227
+_cell_angle_beta     90.00000010868128
+_cell_angle_gamma    89.99999992380819
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  La  La1       1.0  0.5000000034816431  0.4999999987947334  0.5000000007199747  1.0000
+  Tc  Tc1       1.0  2.2416497131916017e-09  0.9999999773118309  0.9999999915804628  1.0000
+  N   N1        1.0  0.9999999906219108  0.500000004990061  4.882734656928999e-09  1.0000
+  N   N2        1.0  0.5000000005144914  1.9114563513455956e-08  5.652845530071176e-09  1.0000

@@ -1,0 +1,34 @@
+data_image0
+_chemical_formula_structural       LiHfReH6
+_chemical_formula_sum              "Li1 Hf1 Re1 H6"
+_cell_length_a       4.662561606858541
+_cell_length_b       4.6625653614196825
+_cell_length_c       4.662511554343569
+_cell_angle_alpha    59.9999903277514
+_cell_angle_beta     60.00023462635716
+_cell_angle_gamma    59.99991377868782
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Li  Li1       1.0  0.7499967510533428  0.7500004814661252  0.7500027722056071  1.0000
+  Hf  Hf1       1.0  0.2500006012227343  0.2500031717724225  0.2500015881109425  1.0000
+  Re  Re1       1.0  2.26101989692184e-05  0.9999785395423928  0.9999854684132351  1.0000
+  H   H1        1.0  0.7349023959007798  0.7349059052882437  0.26509831407823564  1.0000
+  H   H2        1.0  0.7348957829598532  0.26510444932502364  0.2651032682162157  1.0000
+  H   H3        1.0  0.26509526141960105  0.7349042755611889  0.26509734212127045  1.0000
+  H   H4        1.0  0.26509129921597663  0.7349054135594291  0.7349107261658093  1.0000
+  H   H5        1.0  0.7348937991148015  0.2651032921588238  0.7349009153806756  1.0000
+  H   H6        1.0  0.26509549771366886  0.26509647129989594  0.7349056008590165  1.0000

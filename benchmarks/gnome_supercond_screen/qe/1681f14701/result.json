@@ -1,0 +1,135 @@
+{
+  "metallic": true,
+  "classification": "metal",
+  "band_gap_eV": 0.0,
+  "signed_indirect_gap_eV": null,
+  "min_direct_gap_eV": null,
+  "valence_max_eV": null,
+  "conduction_min_eV": null,
+  "odd_nelec": true,
+  "bands_straddling_qe_fermi_one_based": [
+    22,
+    23
+  ],
+  "qe_fermi_eV": 10.780696375678405,
+  "N_EF_states_eV_cell": 3.810432876714139,
+  "dos": [
+    {
+      "sigma_mRy": 15,
+      "gaussian_fermi_eV": 10.800497435341677,
+      "dos_per_spin_eV": 2.0051293125510434,
+      "dos_both_spins_eV": 4.010258625102087
+    },
+    {
+      "sigma_mRy": 20,
+      "gaussian_fermi_eV": 10.780696375679033,
+      "dos_per_spin_eV": 1.9052164383570696,
+      "dos_both_spins_eV": 3.810432876714139
+    },
+    {
+      "sigma_mRy": 25,
+      "gaussian_fermi_eV": 10.755546197340431,
+      "dos_per_spin_eV": 1.8084537647562664,
+      "dos_both_spins_eV": 3.616907529512533
+    }
+  ],
+  "gaussian_tail_diagnostic_only": false,
+  "min_top_band_margin_eV": 6.424596509647268,
+  "id": "1681f14701",
+  "converged": true,
+  "input": {
+    "id": "1681f14701",
+    "pseudo": {
+      "Na": {
+        "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Na/Na_std.upf",
+        "git_blob": "bddf659639480941ee84a2b29bc8ad458e37e29e",
+        "sha256": "9451b6a1be0db8045279837afd86635a030ebbd1499275565df434053fbfbbb5",
+        "z_valence": 9.0,
+        "nlcc": false,
+        "n_beta": 4
+      },
+      "Zr": {
+        "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Zr/Zr_std.upf",
+        "git_blob": "fa3560fb65ffb38627d85414a58b862f398a2170",
+        "sha256": "3d046a1f8b0e83f3778eb7b3afc3ad29301ae1fee4bd1d3e20768e2bc7fcc890",
+        "z_valence": 12.0,
+        "nlcc": true,
+        "n_beta": 6
+      },
+      "H": {
+        "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/H/H_std.upf",
+        "git_blob": "0eb31aa247cd9a5f6179471af1934d2bf76956ed",
+        "sha256": "38add5ec2a81b907d7ae0891de1d8353c5d60f4b53b27ed854f05c2a955d7ddf",
+        "z_valence": 1.0,
+        "nlcc": false,
+        "n_beta": 3
+      },
+      "Ru": {
+        "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Ru/Ru_std.upf",
+        "git_blob": "95d0bcc1b6b9c754cc0817db177e3b1cd1e61f13",
+        "sha256": "25cc2bcbe97813f0e1f9f249fb52c12bc80c25351d7141cda6773c66d4cfccef",
+        "z_valence": 16.0,
+        "nlcc": true,
+        "n_beta": 6
+      }
+    },
+    "nelec": 43,
+    "nbnd": 34,
+    "fft_grid": [
+      60,
+      60,
+      60
+    ],
+    "k_mesh": [
+      6,
+      6,
+      6
+    ],
+    "ecutwfc_Ry": 96,
+    "ecutrho_Ry": 384,
+    "gaussian_mRy": 20,
+    "structure_sha256": "571a5061421ad822c7a19c3001abc177930ad51323593e0b09c5030267403466",
+    "scf_in_sha256": "8a2f0bd0c17e00b7ab3ce17f8e730c79fe4990c9993cb5ee6549bcf6a8fd9c80",
+    "script_sha256": "cf4113ea11c8c022a86918c00cbc85709ac482804cda7e9f48a943413f31663c"
+  },
+  "equilibrium_scf_runs": 1,
+  "displaced_dft_probes": 0,
+  "pressure_GPa": 0.18050705353033583,
+  "stress_compression_positive_GPa": [
+    [
+      0.1805027574341406,
+      -4.670201814107563e-06,
+      -9.432904082951041e-06
+    ],
+    [
+      -4.670201814107563e-06,
+      0.1805162679898191,
+      -1.194959648394604e-05
+    ],
+    [
+      -9.432904082951041e-06,
+      -1.194959648394604e-05,
+      0.18050213516704786
+    ]
+  ],
+  "fmax_eV_A": 0.0004785705947800752,
+  "qe_version": "7.6",
+  "scf_iterations": 12,
+  "scf_error_Ha": 1.188842186839502e-11,
+  "energy_Ha": -201.0016320559871,
+  "pw_wall_s": 86.75859379768372,
+  "wave_norm_max_error": 8.566555518916247e-15,
+  "integrated_electrons": 42.99999999999685,
+  "mpi_wall_s": 90.52683401107788,
+  "hostname": "node24",
+  "job_id": "328650",
+  "start_utc": "2026-12-16T09:10:29.532152+00:00",
+  "end_utc": "2026-12-16T09:12:00.058986+00:00",
+  "sha256": {
+    "data-file-schema.xml": "e43f2e790fdfe88fabb16bfa457f18db4f207856cbe22d7d17517a3f17c0aa94",
+    "charge-density.hdf5": "f46f137ca4e13d8c51b215d397d80c76373870c4006938a4ede75cbc10a1da2f",
+    "scf.out": "2b3f4ae3b629bc19c68b7208f37dc515a8f760300983a6cadce4e81fb2c2cd68",
+    "bands.npz": "39858ace4a10f5da268b1254ec9d3193e5eca9ba6e21bb8f0fa32bf7b39a06ea"
+  },
+  "audit_wall_s": 8.439565036445856
+}

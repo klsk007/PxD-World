@@ -1,0 +1,34 @@
+data_image0
+_chemical_formula_structural       NaLuH6Ru
+_chemical_formula_sum              "Na1 Lu1 H6 Ru1"
+_cell_length_a       4.887956306221427
+_cell_length_b       4.88795273345919
+_cell_length_c       4.88795060960429
+_cell_angle_alpha    59.99996290457926
+_cell_angle_beta     59.99998657261418
+_cell_angle_gamma    60.000005472188
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Na  Na1       1.0  0.7499987695687204  0.7499970957654067  0.7499992393659124  1.0000
+  Lu  Lu1       1.0  0.25000067204404297  0.2500015061223762  0.24999993404999624  1.0000
+  H   H1        1.0  0.7537598623745607  0.7537598936371764  0.24623986613857746  1.0000
+  H   H2        1.0  0.24623798751728862  0.7537604185711987  0.24623878971161636  1.0000
+  H   H3        1.0  0.7537609786470043  0.24623744846427847  0.2462383150831793  1.0000
+  H   H4        1.0  0.753759776567721  0.24623946733894955  0.7537605610274263  1.0000
+  H   H5        1.0  0.2462378096537638  0.24623779406987767  0.753761565483078  1.0000
+  H   H6        1.0  0.2462398406498223  0.7537593558623199  0.7537602750463888  1.0000
+  Ru  Ru1       1.0  3.3124816281407353e-06  6.019366943838809e-06  0.9999994558279796  1.0000

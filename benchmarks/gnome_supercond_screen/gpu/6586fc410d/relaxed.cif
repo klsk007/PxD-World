@@ -1,0 +1,31 @@
+data_image0
+_chemical_formula_structural       LaB2Ir2N
+_chemical_formula_sum              "La1 B2 Ir2 N1"
+_cell_length_a       3.9123217358249427
+_cell_length_b       3.9123219156433056
+_cell_length_c       5.782075860207259
+_cell_angle_alpha    109.77420837115734
+_cell_angle_beta     109.7742155099236
+_cell_angle_gamma    90.00000065145325
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  La  La1       1.0  0.5000000128083275  0.4999999915371836  0.9999999857088373  1.0000
+  B   B1        1.0  0.14567290953436438  0.14567299909781053  0.29134621277757705  1.0000
+  B   B2        1.0  0.8543271041934468  0.8543270320059599  0.7086538390982702  1.0000
+  Ir  Ir1       1.0  0.7500000236650747  0.2500000938519023  0.5000000102841158  1.0000
+  Ir  Ir2       1.0  0.24999999505957665  0.7499999348080364  0.5000000420667277  1.0000
+  N   N1        1.0  0.9999999498555923  0.9999999469144428  0.999999904586476  1.0000

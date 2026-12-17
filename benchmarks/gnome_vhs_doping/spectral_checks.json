@@ -1,0 +1,1182 @@
+{
+  "LiZrH6Ru": {
+    "spectra_sha256": "6506d3158fef6375347f339d07952e8278f33a25870e5c111c4c8b2316d6f400",
+    "moments": [
+      {
+        "sigma_mRy": 15,
+        "direct": {
+          "lambda_epc": 1.2677557222385372,
+          "omega_log_K": 345.83243456445757,
+          "tc_allen_dynes_K": 36.94700878412465
+        },
+        "subsets": {
+          "2x2x2": {
+            "lambda_epc": 1.2734140522723159,
+            "omega_log_K": 393.66549608141975,
+            "tc_allen_dynes_K": 42.30733546136747
+          },
+          "3x3x3": {
+            "lambda_epc": 1.257008988592103,
+            "omega_log_K": 367.412453089474,
+            "tc_allen_dynes_K": 38.81271388381528
+          },
+          "6x6x6": {
+            "lambda_epc": 1.2677557222385372,
+            "omega_log_K": 345.83243456445757,
+            "tc_allen_dynes_K": 36.94700878412465
+          }
+        },
+        "lambda_by_energy": [
+          {
+            "lower_meV": 0,
+            "upper_meV": 5,
+            "lambda_epc": 0.008268308783807932,
+            "fraction": 0.006522004703877954
+          },
+          {
+            "lower_meV": 5,
+            "upper_meV": 10,
+            "lambda_epc": 0.07952454987269607,
+            "fraction": 0.06272860652703326
+          },
+          {
+            "lower_meV": 10,
+            "upper_meV": 30,
+            "lambda_epc": 0.6433224867725289,
+            "fraction": 0.5074498781489098
+          },
+          {
+            "lower_meV": 30,
+            "upper_meV": 60,
+            "lambda_epc": 0.19758677351228862,
+            "fraction": 0.15585555643432644
+          },
+          {
+            "lower_meV": 60,
+            "upper_meV": 100,
+            "lambda_epc": 0.26581175708881666,
+            "fraction": 0.2096711159934345
+          },
+          {
+            "lower_meV": 100,
+            "upper_meV": null,
+            "lambda_epc": 0.07324184620839896,
+            "fraction": 0.05777283819241795
+          }
+        ],
+        "exclude_below_5meV": {
+          "lambda_epc": 1.2594874134547291,
+          "omega_log_K": 350.06142982961876,
+          "tc_allen_dynes_K": 37.07552072003624
+        },
+        "exclude_below_10meV": {
+          "lambda_epc": 1.179962863582033,
+          "omega_log_K": 382.848312090887,
+          "tc_allen_dynes_K": 37.07700683733439
+        }
+      },
+      {
+        "sigma_mRy": 20,
+        "direct": {
+          "lambda_epc": 1.1415756930557628,
+          "omega_log_K": 343.275538274669,
+          "tc_allen_dynes_K": 31.70170941238533
+        },
+        "subsets": {
+          "2x2x2": {
+            "lambda_epc": 1.1357461974987384,
+            "omega_log_K": 388.33845734576647,
+            "tc_allen_dynes_K": 35.599810869331954
+          },
+          "3x3x3": {
+            "lambda_epc": 1.1350696572446224,
+            "omega_log_K": 361.0253195418076,
+            "tc_allen_dynes_K": 33.066855076931176
+          },
+          "6x6x6": {
+            "lambda_epc": 1.141575693055763,
+            "omega_log_K": 343.275538274669,
+            "tc_allen_dynes_K": 31.70170941238533
+          }
+        },
+        "lambda_by_energy": [
+          {
+            "lower_meV": 0,
+            "upper_meV": 5,
+            "lambda_epc": 0.0070088366616171864,
+            "fraction": 0.006139616237672314
+          },
+          {
+            "lower_meV": 5,
+            "upper_meV": 10,
+            "lambda_epc": 0.07036778187318424,
+            "fraction": 0.061640925171439306
+          },
+          {
+            "lower_meV": 10,
+            "upper_meV": 30,
+            "lambda_epc": 0.5895226164063982,
+            "fraction": 0.5164113251468834
+          },
+          {
+            "lower_meV": 30,
+            "upper_meV": 60,
+            "lambda_epc": 0.17062172981485413,
+            "fraction": 0.14946160018363297
+          },
+          {
+            "lower_meV": 60,
+            "upper_meV": 100,
+            "lambda_epc": 0.23689336649008172,
+            "fraction": 0.20751437502665024
+          },
+          {
+            "lower_meV": 100,
+            "upper_meV": null,
+            "lambda_epc": 0.06716136180962734,
+            "fraction": 0.058832158233721864
+          }
+        ],
+        "exclude_below_5meV": {
+          "lambda_epc": 1.1345668563941456,
+          "omega_log_K": 347.2073108209377,
+          "tc_allen_dynes_K": 31.778644584934824
+        },
+        "exclude_below_10meV": {
+          "lambda_epc": 1.0641990745209613,
+          "omega_log_K": 378.8252296898801,
+          "tc_allen_dynes_K": 31.47990687821487
+        }
+      },
+      {
+        "sigma_mRy": 25,
+        "direct": {
+          "lambda_epc": 1.0608406901727927,
+          "omega_log_K": 340.9393948850456,
+          "tc_allen_dynes_K": 28.188631869350726
+        },
+        "subsets": {
+          "2x2x2": {
+            "lambda_epc": 1.0399106034604124,
+            "omega_log_K": 382.8376655292514,
+            "tc_allen_dynes_K": 30.67704057136108
+          },
+          "3x3x3": {
+            "lambda_epc": 1.0521861139852011,
+            "omega_log_K": 356.0591359566981,
+            "tc_allen_dynes_K": 29.065485384658523
+          },
+          "6x6x6": {
+            "lambda_epc": 1.0608406901727927,
+            "omega_log_K": 340.9393948850456,
+            "tc_allen_dynes_K": 28.188631869350726
+          }
+        },
+        "lambda_by_energy": [
+          {
+            "lower_meV": 0,
+            "upper_meV": 5,
+            "lambda_epc": 0.006190817569846156,
+            "fraction": 0.0058357655651743315
+          },
+          {
+            "lower_meV": 5,
+            "upper_meV": 10,
+            "lambda_epc": 0.06457696111136317,
+            "fraction": 0.060873382506514424
+          },
+          {
+            "lower_meV": 10,
+            "upper_meV": 30,
+            "lambda_epc": 0.5560633136654668,
+            "fraction": 0.5241723086384381
+          },
+          {
+            "lower_meV": 30,
+            "upper_meV": 60,
+            "lambda_epc": 0.15299474789333586,
+            "fraction": 0.14422028614722127
+          },
+          {
+            "lower_meV": 60,
+            "upper_meV": 100,
+            "lambda_epc": 0.21773913476296528,
+            "fraction": 0.20525149231172432
+          },
+          {
+            "lower_meV": 100,
+            "upper_meV": null,
+            "lambda_epc": 0.0632757151698154,
+            "fraction": 0.059646764830927505
+          }
+        ],
+        "exclude_below_5meV": {
+          "lambda_epc": 1.0546498726029465,
+          "omega_log_K": 344.6343543054437,
+          "tc_allen_dynes_K": 28.234804963859528
+        },
+        "exclude_below_10meV": {
+          "lambda_epc": 0.9900729114915834,
+          "omega_log_K": 375.35326570953873,
+          "tc_allen_dynes_K": 27.757741414522783
+        }
+      }
+    ]
+  },
+  "NaZrH6Ru": {
+    "spectra_sha256": "5e47db258c7f2e0308098c4fe8fac9640c7732448d9f84b35821fc390c0ba0a4",
+    "moments": [
+      {
+        "sigma_mRy": 15,
+        "direct": {
+          "lambda_epc": 1.2517551191597798,
+          "omega_log_K": 263.1733596231323,
+          "tc_allen_dynes_K": 27.628146667895066
+        },
+        "subsets": {
+          "2x2x2": {
+            "lambda_epc": 1.2235991453801764,
+            "omega_log_K": 302.73609878617464,
+            "tc_allen_dynes_K": 30.83311887927878
+          },
+          "3x3x3": {
+            "lambda_epc": 1.2558867113263217,
+            "omega_log_K": 273.849553806887,
+            "tc_allen_dynes_K": 28.88247627659927
+          },
+          "6x6x6": {
+            "lambda_epc": 1.2517551191597798,
+            "omega_log_K": 263.1733596231323,
+            "tc_allen_dynes_K": 27.628146667895066
+          }
+        },
+        "lambda_by_energy": [
+          {
+            "lower_meV": 0,
+            "upper_meV": 5,
+            "lambda_epc": 0.013858117718474387,
+            "fraction": 0.011070949506303137
+          },
+          {
+            "lower_meV": 5,
+            "upper_meV": 10,
+            "lambda_epc": 0.13396691724125506,
+            "fraction": 0.1070232629295562
+          },
+          {
+            "lower_meV": 10,
+            "upper_meV": 30,
+            "lambda_epc": 0.6901895357037646,
+            "fraction": 0.55137744207273
+          },
+          {
+            "lower_meV": 30,
+            "upper_meV": 60,
+            "lambda_epc": 0.2037590654653233,
+            "fraction": 0.16277869556634467
+          },
+          {
+            "lower_meV": 60,
+            "upper_meV": 100,
+            "lambda_epc": 0.13997734176009047,
+            "fraction": 0.11182486064370799
+          },
+          {
+            "lower_meV": 100,
+            "upper_meV": null,
+            "lambda_epc": 0.07000414127087184,
+            "fraction": 0.05592478928135799
+          }
+        ],
+        "exclude_below_5meV": {
+          "lambda_epc": 1.2378970014413053,
+          "omega_log_K": 267.8188356473872,
+          "tc_allen_dynes_K": 27.700058232505278
+        },
+        "exclude_below_10meV": {
+          "lambda_epc": 1.1039300842000503,
+          "omega_log_K": 303.5596678094961,
+          "tc_allen_dynes_K": 26.677167139137037
+        }
+      },
+      {
+        "sigma_mRy": 20,
+        "direct": {
+          "lambda_epc": 1.1686527039744252,
+          "omega_log_K": 263.98521363466403,
+          "tc_allen_dynes_K": 25.203375403886298
+        },
+        "subsets": {
+          "2x2x2": {
+            "lambda_epc": 1.142425548427382,
+            "omega_log_K": 296.58058429700986,
+            "tc_allen_dynes_K": 27.417896400118266
+          },
+          "3x3x3": {
+            "lambda_epc": 1.1647358253995104,
+            "omega_log_K": 274.1378220264992,
+            "tc_allen_dynes_K": 26.05270337071159
+          },
+          "6x6x6": {
+            "lambda_epc": 1.1686527039744252,
+            "omega_log_K": 263.98521363466403,
+            "tc_allen_dynes_K": 25.203375403886298
+          }
+        },
+        "lambda_by_energy": [
+          {
+            "lower_meV": 0,
+            "upper_meV": 5,
+            "lambda_epc": 0.01189505279014847,
+            "fraction": 0.01017843260850298
+          },
+          {
+            "lower_meV": 5,
+            "upper_meV": 10,
+            "lambda_epc": 0.12416498567081968,
+            "fraction": 0.10624626567717839
+          },
+          {
+            "lower_meV": 10,
+            "upper_meV": 30,
+            "lambda_epc": 0.6471498948293671,
+            "fraction": 0.5537572391083342
+          },
+          {
+            "lower_meV": 30,
+            "upper_meV": 60,
+            "lambda_epc": 0.18625168500396308,
+            "fraction": 0.15937299795785953
+          },
+          {
+            "lower_meV": 60,
+            "upper_meV": 100,
+            "lambda_epc": 0.13365769777660624,
+            "fraction": 0.11436904849666202
+          },
+          {
+            "lower_meV": 100,
+            "upper_meV": null,
+            "lambda_epc": 0.06553338790352056,
+            "fraction": 0.056076016151462814
+          }
+        ],
+        "exclude_below_5meV": {
+          "lambda_epc": 1.1567576511842768,
+          "omega_log_K": 268.27114184726156,
+          "tc_allen_dynes_K": 25.242502857035436
+        },
+        "exclude_below_10meV": {
+          "lambda_epc": 1.032592665513457,
+          "omega_log_K": 303.6198026596793,
+          "tc_allen_dynes_K": 24.052873694168916
+        }
+      },
+      {
+        "sigma_mRy": 25,
+        "direct": {
+          "lambda_epc": 1.0915632441704055,
+          "omega_log_K": 264.27963079087255,
+          "tc_allen_dynes_K": 22.822427390081632
+        },
+        "subsets": {
+          "2x2x2": {
+            "lambda_epc": 1.056979113029999,
+            "omega_log_K": 293.3716123329885,
+            "tc_allen_dynes_K": 24.11681717383037
+          },
+          "3x3x3": {
+            "lambda_epc": 1.0812926638454607,
+            "omega_log_K": 273.871064916814,
+            "tc_allen_dynes_K": 23.315976632952452
+          },
+          "6x6x6": {
+            "lambda_epc": 1.0915632441704055,
+            "omega_log_K": 264.27963079087255,
+            "tc_allen_dynes_K": 22.822427390081632
+          }
+        },
+        "lambda_by_energy": [
+          {
+            "lower_meV": 0,
+            "upper_meV": 5,
+            "lambda_epc": 0.010445271359482514,
+            "fraction": 0.009569094063277096
+          },
+          {
+            "lower_meV": 5,
+            "upper_meV": 10,
+            "lambda_epc": 0.11476661498031711,
+            "fraction": 0.1051396843868084
+          },
+          {
+            "lower_meV": 10,
+            "upper_meV": 30,
+            "lambda_epc": 0.6077340009022884,
+            "fraction": 0.5567556475980188
+          },
+          {
+            "lower_meV": 30,
+            "upper_meV": 60,
+            "lambda_epc": 0.17099099660874817,
+            "fraction": 0.1566478145191691
+          },
+          {
+            "lower_meV": 60,
+            "upper_meV": 100,
+            "lambda_epc": 0.12664641472629865,
+            "fraction": 0.1160229747590582
+          },
+          {
+            "lower_meV": 100,
+            "upper_meV": null,
+            "lambda_epc": 0.06097994559327063,
+            "fraction": 0.0558647846736684
+          }
+        ],
+        "exclude_below_5meV": {
+          "lambda_epc": 1.0811179728109228,
+          "omega_log_K": 268.3119901152437,
+          "tc_allen_dynes_K": 22.8349164277672
+        },
+        "exclude_below_10meV": {
+          "lambda_epc": 0.9663513578306058,
+          "omega_log_K": 303.11053331381737,
+          "tc_allen_dynes_K": 21.508496161081993
+        }
+      }
+    ]
+  },
+  "LiMgZr2H12Ru2": {
+    "spectra_sha256": "fed9c1adaa22b40c0edc3666681c7439ef01cc431342ebccfd143c83d7593b12",
+    "moments": [
+      {
+        "sigma_mRy": 15,
+        "direct": {
+          "lambda_epc": 1.8908307139158993,
+          "omega_log_K": 303.18428282672664,
+          "tc_allen_dynes_K": 51.43611625381319
+        },
+        "subsets": {
+          "1x2x2": {
+            "lambda_epc": 1.8102801078659048,
+            "omega_log_K": 334.88683979863436,
+            "tc_allen_dynes_K": 54.27880587921786
+          },
+          "1x3x3": {
+            "lambda_epc": 1.8479431824852435,
+            "omega_log_K": 317.20443275758214,
+            "tc_allen_dynes_K": 52.54694488695586
+          },
+          "3x3x3": {
+            "lambda_epc": 1.8833695855985315,
+            "omega_log_K": 309.4323093675633,
+            "tc_allen_dynes_K": 52.28160634857011
+          },
+          "1x6x6": {
+            "lambda_epc": 1.8781983712033643,
+            "omega_log_K": 305.6379512756381,
+            "tc_allen_dynes_K": 51.494366904716294
+          },
+          "3x6x6": {
+            "lambda_epc": 1.890830713915899,
+            "omega_log_K": 303.1842828267268,
+            "tc_allen_dynes_K": 51.4361162538132
+          }
+        },
+        "lambda_by_energy": [
+          {
+            "lower_meV": 0,
+            "upper_meV": 5,
+            "lambda_epc": 0.024410044101869165,
+            "fraction": 0.012909693037149849
+          },
+          {
+            "lower_meV": 5,
+            "upper_meV": 10,
+            "lambda_epc": 0.20073275596748552,
+            "fraction": 0.10616114625712271
+          },
+          {
+            "lower_meV": 10,
+            "upper_meV": 30,
+            "lambda_epc": 0.8542219638366153,
+            "fraction": 0.4517707257185
+          },
+          {
+            "lower_meV": 30,
+            "upper_meV": 60,
+            "lambda_epc": 0.39105422225910225,
+            "fraction": 0.20681609378410787
+          },
+          {
+            "lower_meV": 60,
+            "upper_meV": 100,
+            "lambda_epc": 0.31555113549880426,
+            "fraction": 0.1668849216254266
+          },
+          {
+            "lower_meV": 100,
+            "upper_meV": null,
+            "lambda_epc": 0.1048605922520228,
+            "fraction": 0.055457419577692985
+          }
+        ],
+        "exclude_below_5meV": {
+          "lambda_epc": 1.8664206698140302,
+          "omega_log_K": 310.41351867791496,
+          "tc_allen_dynes_K": 51.95846871577744
+        },
+        "exclude_below_10meV": {
+          "lambda_epc": 1.6656879138465446,
+          "omega_log_K": 357.2024865151309,
+          "tc_allen_dynes_K": 52.93931763369646
+        }
+      },
+      {
+        "sigma_mRy": 20,
+        "direct": {
+          "lambda_epc": 1.7742444484463737,
+          "omega_log_K": 300.1222522594437,
+          "tc_allen_dynes_K": 47.63448211233362
+        },
+        "subsets": {
+          "1x2x2": {
+            "lambda_epc": 1.7102301854224247,
+            "omega_log_K": 333.18560529958603,
+            "tc_allen_dynes_K": 50.835430892621154
+          },
+          "1x3x3": {
+            "lambda_epc": 1.7355187728484145,
+            "omega_log_K": 314.6640313346362,
+            "tc_allen_dynes_K": 48.78124049280607
+          },
+          "3x3x3": {
+            "lambda_epc": 1.7620003667703446,
+            "omega_log_K": 306.2991463920813,
+            "tc_allen_dynes_K": 48.25955776207795
+          },
+          "1x6x6": {
+            "lambda_epc": 1.7663820484019521,
+            "omega_log_K": 302.7788457526841,
+            "tc_allen_dynes_K": 47.83028594186078
+          },
+          "3x6x6": {
+            "lambda_epc": 1.7742444484463737,
+            "omega_log_K": 300.1222522594437,
+            "tc_allen_dynes_K": 47.63448211233362
+          }
+        },
+        "lambda_by_energy": [
+          {
+            "lower_meV": 0,
+            "upper_meV": 5,
+            "lambda_epc": 0.023543854674322122,
+            "fraction": 0.013269791935907377
+          },
+          {
+            "lower_meV": 5,
+            "upper_meV": 10,
+            "lambda_epc": 0.18715049068893091,
+            "fraction": 0.1054817958443157
+          },
+          {
+            "lower_meV": 10,
+            "upper_meV": 30,
+            "lambda_epc": 0.8196948591720992,
+            "fraction": 0.4619965754379951
+          },
+          {
+            "lower_meV": 30,
+            "upper_meV": 60,
+            "lambda_epc": 0.3499632580111225,
+            "fraction": 0.19724635932639925
+          },
+          {
+            "lower_meV": 60,
+            "upper_meV": 100,
+            "lambda_epc": 0.29344462632507984,
+            "fraction": 0.1653913171784396
+          },
+          {
+            "lower_meV": 100,
+            "upper_meV": null,
+            "lambda_epc": 0.10044735957481926,
+            "fraction": 0.05661416027694296
+          }
+        ],
+        "exclude_below_5meV": {
+          "lambda_epc": 1.7507005937720517,
+          "omega_log_K": 307.44339950973296,
+          "tc_allen_dynes_K": 48.10854924381826
+        },
+        "exclude_below_10meV": {
+          "lambda_epc": 1.5635501030831207,
+          "omega_log_K": 353.02638179213443,
+          "tc_allen_dynes_K": 48.76065088193014
+        }
+      },
+      {
+        "sigma_mRy": 25,
+        "direct": {
+          "lambda_epc": 1.680709480608491,
+          "omega_log_K": 297.4488291288171,
+          "tc_allen_dynes_K": 44.53495042757664
+        },
+        "subsets": {
+          "1x2x2": {
+            "lambda_epc": 1.6229810640613673,
+            "omega_log_K": 330.8748672734827,
+            "tc_allen_dynes_K": 47.669037120788076
+          },
+          "1x3x3": {
+            "lambda_epc": 1.6444991952488601,
+            "omega_log_K": 312.0252826004364,
+            "tc_allen_dynes_K": 45.61728720187332
+          },
+          "3x3x3": {
+            "lambda_epc": 1.6668113535124016,
+            "omega_log_K": 303.46192845886264,
+            "tc_allen_dynes_K": 45.02682389591488
+          },
+          "1x6x6": {
+            "lambda_epc": 1.6745107455985773,
+            "omega_log_K": 300.11434623195396,
+            "tc_allen_dynes_K": 44.753766275251856
+          },
+          "3x6x6": {
+            "lambda_epc": 1.680709480608491,
+            "omega_log_K": 297.4488291288171,
+            "tc_allen_dynes_K": 44.53495042757664
+          }
+        },
+        "lambda_by_energy": [
+          {
+            "lower_meV": 0,
+            "upper_meV": 5,
+            "lambda_epc": 0.022758009000505085,
+            "fraction": 0.013540715550831356
+          },
+          {
+            "lower_meV": 5,
+            "upper_meV": 10,
+            "lambda_epc": 0.17654319712441957,
+            "fraction": 0.10504087658296729
+          },
+          {
+            "lower_meV": 10,
+            "upper_meV": 30,
+            "lambda_epc": 0.7914565310341717,
+            "fraction": 0.4709062096488142
+          },
+          {
+            "lower_meV": 30,
+            "upper_meV": 60,
+            "lambda_epc": 0.31762818880183885,
+            "fraction": 0.18898458803650195
+          },
+          {
+            "lower_meV": 60,
+            "upper_meV": 100,
+            "lambda_epc": 0.27565177247963907,
+            "fraction": 0.1640091733045029
+          },
+          {
+            "lower_meV": 100,
+            "upper_meV": null,
+            "lambda_epc": 0.09667178216791672,
+            "fraction": 0.05751843687638227
+          }
+        ],
+        "exclude_below_5meV": {
+          "lambda_epc": 1.6579514716079857,
+          "omega_log_K": 304.82228807302107,
+          "tc_allen_dynes_K": 44.96502586166791
+        },
+        "exclude_below_10meV": {
+          "lambda_epc": 1.4814082744835662,
+          "omega_log_K": 349.44588226092316,
+          "tc_allen_dynes_K": 45.34704307943762
+        }
+      }
+    ]
+  },
+  "MgZrH6Ru": {
+    "spectra_sha256": "956efecf04c05b342269bc7c7bf13055c17720bffbc8b563822dc79d0127a15a",
+    "moments": [
+      {
+        "sigma_mRy": 15,
+        "direct": {
+          "lambda_epc": 2.1940582038040457,
+          "omega_log_K": 243.5820261429538,
+          "tc_allen_dynes_K": 47.98205220316652
+        },
+        "subsets": {
+          "2x2x2": {
+            "lambda_epc": 2.2264677536350597,
+            "omega_log_K": 259.6350800742055,
+            "tc_allen_dynes_K": 51.89234285038977
+          },
+          "3x3x3": {
+            "lambda_epc": 2.3543063015035584,
+            "omega_log_K": 247.15691595139785,
+            "tc_allen_dynes_K": 52.165115466659344
+          },
+          "6x6x6": {
+            "lambda_epc": 2.1940582038040457,
+            "omega_log_K": 243.5820261429538,
+            "tc_allen_dynes_K": 47.98205220316652
+          }
+        },
+        "lambda_by_energy": [
+          {
+            "lower_meV": 0,
+            "upper_meV": 5,
+            "lambda_epc": 0.05427450252666563,
+            "fraction": 0.02473703862211349
+          },
+          {
+            "lower_meV": 5,
+            "upper_meV": 10,
+            "lambda_epc": 0.592204143445174,
+            "fraction": 0.26991268618964337
+          },
+          {
+            "lower_meV": 10,
+            "upper_meV": 30,
+            "lambda_epc": 0.687775402393164,
+            "fraction": 0.3134718127352788
+          },
+          {
+            "lower_meV": 30,
+            "upper_meV": 60,
+            "lambda_epc": 0.4718267239030008,
+            "fraction": 0.21504749649984228
+          },
+          {
+            "lower_meV": 60,
+            "upper_meV": 100,
+            "lambda_epc": 0.3130997683016885,
+            "fraction": 0.14270349244101085
+          },
+          {
+            "lower_meV": 100,
+            "upper_meV": null,
+            "lambda_epc": 0.07487766323435292,
+            "fraction": 0.034127473512111234
+          }
+        ],
+        "exclude_below_5meV": {
+          "lambda_epc": 2.1397837012773806,
+          "omega_log_K": 254.16018697359019,
+          "tc_allen_dynes_K": 48.85217644275748
+        },
+        "exclude_below_10meV": {
+          "lambda_epc": 1.5475795578322065,
+          "omega_log_K": 379.9650802641987,
+          "tc_allen_dynes_K": 51.78895382540752
+        }
+      },
+      {
+        "sigma_mRy": 20,
+        "direct": {
+          "lambda_epc": 2.2648615532995837,
+          "omega_log_K": 241.31197580757552,
+          "tc_allen_dynes_K": 49.03971705192542
+        },
+        "subsets": {
+          "2x2x2": {
+            "lambda_epc": 2.2422143589593446,
+            "omega_log_K": 262.57229549587925,
+            "tc_allen_dynes_K": 52.85230271577827
+          },
+          "3x3x3": {
+            "lambda_epc": 2.2952715021516856,
+            "omega_log_K": 247.43322221819986,
+            "tc_allen_dynes_K": 50.9506558819121
+          },
+          "6x6x6": {
+            "lambda_epc": 2.2648615532995837,
+            "omega_log_K": 241.31197580757552,
+            "tc_allen_dynes_K": 49.03971705192542
+          }
+        },
+        "lambda_by_energy": [
+          {
+            "lower_meV": 0,
+            "upper_meV": 5,
+            "lambda_epc": 0.06222005629269341,
+            "fraction": 0.02747190273155883
+          },
+          {
+            "lower_meV": 5,
+            "upper_meV": 10,
+            "lambda_epc": 0.6000437047671447,
+            "fraction": 0.26493615201024795
+          },
+          {
+            "lower_meV": 10,
+            "upper_meV": 30,
+            "lambda_epc": 0.7272515459823763,
+            "fraction": 0.3211019874141417
+          },
+          {
+            "lower_meV": 30,
+            "upper_meV": 60,
+            "lambda_epc": 0.48106267854421336,
+            "fraction": 0.21240268653215155
+          },
+          {
+            "lower_meV": 60,
+            "upper_meV": 100,
+            "lambda_epc": 0.31617638016555505,
+            "fraction": 0.13960075383191994
+          },
+          {
+            "lower_meV": 100,
+            "upper_meV": null,
+            "lambda_epc": 0.07810718754760093,
+            "fraction": 0.03448651747998008
+          }
+        ],
+        "exclude_below_5meV": {
+          "lambda_epc": 2.2026414970068906,
+          "omega_log_K": 252.9841309454144,
+          "tc_allen_dynes_K": 50.03692037559597
+        },
+        "exclude_below_10meV": {
+          "lambda_epc": 1.6025977922397456,
+          "omega_log_K": 374.69347712197856,
+          "tc_allen_dynes_K": 53.132529448994156
+        }
+      },
+      {
+        "sigma_mRy": 25,
+        "direct": {
+          "lambda_epc": 2.293612358908613,
+          "omega_log_K": 238.8003027526033,
+          "tc_allen_dynes_K": 49.12633635776754
+        },
+        "subsets": {
+          "2x2x2": {
+            "lambda_epc": 2.2460893368713473,
+            "omega_log_K": 262.92786500963456,
+            "tc_allen_dynes_K": 53.01399623584974
+          },
+          "3x3x3": {
+            "lambda_epc": 2.2790679497265494,
+            "omega_log_K": 246.6423215667409,
+            "tc_allen_dynes_K": 50.436339743467045
+          },
+          "6x6x6": {
+            "lambda_epc": 2.293612358908613,
+            "omega_log_K": 238.8003027526033,
+            "tc_allen_dynes_K": 49.12633635776754
+          }
+        },
+        "lambda_by_energy": [
+          {
+            "lower_meV": 0,
+            "upper_meV": 5,
+            "lambda_epc": 0.06737558768324389,
+            "fraction": 0.029375315938436838
+          },
+          {
+            "lower_meV": 5,
+            "upper_meV": 10,
+            "lambda_epc": 0.6040630994125518,
+            "fraction": 0.2633675638633146
+          },
+          {
+            "lower_meV": 10,
+            "upper_meV": 30,
+            "lambda_epc": 0.7526831878996079,
+            "fraction": 0.3281649512290572
+          },
+          {
+            "lower_meV": 30,
+            "upper_meV": 60,
+            "lambda_epc": 0.47217833572307094,
+            "fraction": 0.20586666874595633
+          },
+          {
+            "lower_meV": 60,
+            "upper_meV": 100,
+            "lambda_epc": 0.31607368589903434,
+            "fraction": 0.13780606154800895
+          },
+          {
+            "lower_meV": 100,
+            "upper_meV": null,
+            "lambda_epc": 0.0812384622911045,
+            "fraction": 0.03541943867522619
+          }
+        ],
+        "exclude_below_5meV": {
+          "lambda_epc": 2.2262367712253694,
+          "omega_log_K": 251.1416810529744,
+          "tc_allen_dynes_K": 50.193519946829646
+        },
+        "exclude_below_10meV": {
+          "lambda_epc": 1.6221736718128177,
+          "omega_log_K": 370.34357270124207,
+          "tc_allen_dynes_K": 53.2442549988763
+        }
+      }
+    ]
+  },
+  "NaCaZr2H12Ru2": {
+    "spectra_sha256": "f07f53c002867b9dbaba2a3e26637b3c6907ea4b4ef16e0787e925a2400a33be",
+    "moments": [
+      {
+        "sigma_mRy": 15,
+        "direct": {
+          "lambda_epc": 1.2901850160455206,
+          "omega_log_K": 191.10876139954303,
+          "tc_allen_dynes_K": 20.860759328551886
+        },
+        "subsets": {
+          "1x2x2": {
+            "lambda_epc": 1.5860900655963945,
+            "omega_log_K": 180.60786156387763,
+            "tc_allen_dynes_K": 25.293141043116222
+          },
+          "1x3x3": {
+            "lambda_epc": 1.317945876257067,
+            "omega_log_K": 195.47672888660315,
+            "tc_allen_dynes_K": 21.940414111895127
+          },
+          "3x3x3": {
+            "lambda_epc": 1.4360943555239005,
+            "omega_log_K": 156.16248591744213,
+            "tc_allen_dynes_K": 19.437755481078167
+          },
+          "1x6x6": {
+            "lambda_epc": 1.2757411201744748,
+            "omega_log_K": 203.6117517484074,
+            "tc_allen_dynes_K": 21.91288208267067
+          },
+          "3x6x6": {
+            "lambda_epc": 1.2901850160455206,
+            "omega_log_K": 191.1087613995431,
+            "tc_allen_dynes_K": 20.860759328551893
+          }
+        },
+        "lambda_by_energy": [
+          {
+            "lower_meV": 0,
+            "upper_meV": 5,
+            "lambda_epc": 0.07778487182043343,
+            "fraction": 0.0602897033007311
+          },
+          {
+            "lower_meV": 5,
+            "upper_meV": 10,
+            "lambda_epc": 0.25466767602028617,
+            "fraction": 0.19738849300920802
+          },
+          {
+            "lower_meV": 10,
+            "upper_meV": 30,
+            "lambda_epc": 0.6894578401598488,
+            "fraction": 0.5343867984710211
+          },
+          {
+            "lower_meV": 30,
+            "upper_meV": 60,
+            "lambda_epc": 0.10049698533275023,
+            "fraction": 0.07789346805528585
+          },
+          {
+            "lower_meV": 60,
+            "upper_meV": 100,
+            "lambda_epc": 0.11733669458320023,
+            "fraction": 0.09094563424929772
+          },
+          {
+            "lower_meV": 100,
+            "upper_meV": null,
+            "lambda_epc": 0.05044094812900183,
+            "fraction": 0.039095902914456235
+          }
+        ],
+        "exclude_below_5meV": {
+          "lambda_epc": 1.2124001442250871,
+          "omega_log_K": 213.97678354257062,
+          "tc_allen_dynes_K": 21.50737144678391
+        },
+        "exclude_below_10meV": {
+          "lambda_epc": 0.957732468204801,
+          "omega_log_K": 267.36936936722816,
+          "tc_allen_dynes_K": 18.68241330297032
+        }
+      },
+      {
+        "sigma_mRy": 20,
+        "direct": {
+          "lambda_epc": 1.276085587393219,
+          "omega_log_K": 192.1450640080873,
+          "tc_allen_dynes_K": 20.674061832459508
+        },
+        "subsets": {
+          "1x2x2": {
+            "lambda_epc": 1.4543725033340218,
+            "omega_log_K": 182.6448731911318,
+            "tc_allen_dynes_K": 23.137864466263174
+          },
+          "1x3x3": {
+            "lambda_epc": 1.2833282288062582,
+            "omega_log_K": 198.47630370712588,
+            "tc_allen_dynes_K": 21.522551039340495
+          },
+          "3x3x3": {
+            "lambda_epc": 1.4049323833809246,
+            "omega_log_K": 158.79914478824813,
+            "tc_allen_dynes_K": 19.252450176739163
+          },
+          "1x6x6": {
+            "lambda_epc": 1.2544750654219678,
+            "omega_log_K": 204.58612815365814,
+            "tc_allen_dynes_K": 21.531654232019743
+          },
+          "3x6x6": {
+            "lambda_epc": 1.276085587393219,
+            "omega_log_K": 192.1450640080874,
+            "tc_allen_dynes_K": 20.67406183245951
+          }
+        },
+        "lambda_by_energy": [
+          {
+            "lower_meV": 0,
+            "upper_meV": 5,
+            "lambda_epc": 0.07605449275197051,
+            "fraction": 0.059599836800393796
+          },
+          {
+            "lower_meV": 5,
+            "upper_meV": 10,
+            "lambda_epc": 0.2542373925335704,
+            "fraction": 0.19923224197910205
+          },
+          {
+            "lower_meV": 10,
+            "upper_meV": 30,
+            "lambda_epc": 0.6762561565729668,
+            "fraction": 0.5299457679436842
+          },
+          {
+            "lower_meV": 30,
+            "upper_meV": 60,
+            "lambda_epc": 0.10095603671821438,
+            "fraction": 0.07911384449098499
+          },
+          {
+            "lower_meV": 60,
+            "upper_meV": 100,
+            "lambda_epc": 0.11852892222386047,
+            "fraction": 0.09288477465370541
+          },
+          {
+            "lower_meV": 100,
+            "upper_meV": null,
+            "lambda_epc": 0.05005258659263648,
+            "fraction": 0.03922353413212952
+          }
+        ],
+        "exclude_below_5meV": {
+          "lambda_epc": 1.2000310946412487,
+          "omega_log_K": 214.7360761461628,
+          "tc_allen_dynes_K": 21.27941012790343
+        },
+        "exclude_below_10meV": {
+          "lambda_epc": 0.9457937021076781,
+          "omega_log_K": 269.2704100049689,
+          "tc_allen_dynes_K": 18.40741935611533
+        }
+      },
+      {
+        "sigma_mRy": 25,
+        "direct": {
+          "lambda_epc": 1.2546695114956101,
+          "omega_log_K": 192.37417886824645,
+          "tc_allen_dynes_K": 20.238171051224107
+        },
+        "subsets": {
+          "1x2x2": {
+            "lambda_epc": 1.37434230249921,
+            "omega_log_K": 183.94822707437382,
+            "tc_allen_dynes_K": 21.75327362122096
+          },
+          "1x3x3": {
+            "lambda_epc": 1.25005092696546,
+            "omega_log_K": 200.098549537166,
+            "tc_allen_dynes_K": 20.95562015498574
+          },
+          "3x3x3": {
+            "lambda_epc": 1.3771492287066303,
+            "omega_log_K": 159.23208964190465,
+            "tc_allen_dynes_K": 18.83664916649711
+          },
+          "1x6x6": {
+            "lambda_epc": 1.227338686396064,
+            "omega_log_K": 205.22796545643098,
+            "tc_allen_dynes_K": 20.97034448488882
+          },
+          "3x6x6": {
+            "lambda_epc": 1.2546695114956101,
+            "omega_log_K": 192.37417886824645,
+            "tc_allen_dynes_K": 20.238171051224107
+          }
+        },
+        "lambda_by_energy": [
+          {
+            "lower_meV": 0,
+            "upper_meV": 5,
+            "lambda_epc": 0.07580572886805124,
+            "fraction": 0.06041888176408156
+          },
+          {
+            "lower_meV": 5,
+            "upper_meV": 10,
+            "lambda_epc": 0.25173713688621363,
+            "fraction": 0.20064019614705877
+          },
+          {
+            "lower_meV": 10,
+            "upper_meV": 30,
+            "lambda_epc": 0.6592766260490053,
+            "fraction": 0.5254583936315822
+          },
+          {
+            "lower_meV": 30,
+            "upper_meV": 60,
+            "lambda_epc": 0.09980419137453758,
+            "fraction": 0.07954619958491498
+          },
+          {
+            "lower_meV": 60,
+            "upper_meV": 100,
+            "lambda_epc": 0.11876358431256565,
+            "fraction": 0.09465726490077477
+          },
+          {
+            "lower_meV": 100,
+            "upper_meV": null,
+            "lambda_epc": 0.04928224400523701,
+            "fraction": 0.039279063971587896
+          }
+        ],
+        "exclude_below_5meV": {
+          "lambda_epc": 1.178863782627559,
+          "omega_log_K": 215.3012845628918,
+          "tc_allen_dynes_K": 20.80942656696925
+        },
+        "exclude_below_10meV": {
+          "lambda_epc": 0.9271266457413455,
+          "omega_log_K": 270.8582218584198,
+          "tc_allen_dynes_K": 17.871114021634327
+        }
+      }
+    ]
+  }
+}

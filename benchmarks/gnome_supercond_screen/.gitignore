@@ -1,0 +1,10 @@
+raw/
+*.tar
+*.tgz
+*.tar.sha256
+*.tgz.sha256
+preview.png
+qe/*/out/eq.save/*.hdf5
+qe/*/out/eq.save/*.upf
+*.transfer
+!**/*.npz

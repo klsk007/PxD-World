@@ -1,0 +1,34 @@
+data_image0
+_chemical_formula_structural       CaInTcH6
+_chemical_formula_sum              "Ca1 In1 Tc1 H6"
+_cell_length_a       4.981057204654782
+_cell_length_b       4.981057464871303
+_cell_length_c       4.981057644025149
+_cell_angle_alpha    59.99998664740837
+_cell_angle_beta     60.00001369450659
+_cell_angle_gamma    59.99999503458828
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Ca  Ca1       1.0  0.7500009315613204  0.7499997723536873  0.7499995153735424  1.0000
+  In  In1       1.0  0.24999995501791916  0.24999999533101194  0.24999999557091918  1.0000
+  Tc  Tc1       1.0  0.9999981908053678  1.912996040016821e-07  3.571221905162362e-07  1.0000
+  H   H1        1.0  0.7522747939216629  0.7522747245693515  0.24772522264520694  1.0000
+  H   H2        1.0  0.24772581107220037  0.7522741947938374  0.24772576446238823  1.0000
+  H   H3        1.0  0.7522747745836432  0.24772528704743138  0.24772519741416704  1.0000
+  H   H4        1.0  0.2477255689313299  0.247725653348175  0.7522743974297718  1.0000
+  H   H5        1.0  0.7522747792289224  0.24772532382389006  0.7522747196053272  1.0000
+  H   H6        1.0  0.24772519973721868  0.7522748539832793  0.7522748264771817  1.0000

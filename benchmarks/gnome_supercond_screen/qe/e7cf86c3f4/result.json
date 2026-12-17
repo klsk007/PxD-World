@@ -1,0 +1,126 @@
+{
+  "metallic": true,
+  "classification": "metal",
+  "band_gap_eV": 0.0,
+  "signed_indirect_gap_eV": null,
+  "min_direct_gap_eV": null,
+  "valence_max_eV": null,
+  "conduction_min_eV": null,
+  "odd_nelec": true,
+  "bands_straddling_qe_fermi_one_based": [
+    22
+  ],
+  "qe_fermi_eV": 12.084091239979871,
+  "N_EF_states_eV_cell": 3.4953495049656698,
+  "dos": [
+    {
+      "sigma_mRy": 15,
+      "gaussian_fermi_eV": 12.111827272496804,
+      "dos_per_spin_eV": 1.9025156517744881,
+      "dos_both_spins_eV": 3.8050313035489762
+    },
+    {
+      "sigma_mRy": 20,
+      "gaussian_fermi_eV": 12.08409123995861,
+      "dos_per_spin_eV": 1.7476747524828349,
+      "dos_both_spins_eV": 3.4953495049656698
+    },
+    {
+      "sigma_mRy": 25,
+      "gaussian_fermi_eV": 12.05437710141731,
+      "dos_per_spin_eV": 1.6379677088050661,
+      "dos_both_spins_eV": 3.2759354176101323
+    }
+  ],
+  "gaussian_tail_diagnostic_only": false,
+  "min_top_band_margin_eV": 5.050178998338527,
+  "id": "e7cf86c3f4",
+  "converged": true,
+  "input": {
+    "id": "e7cf86c3f4",
+    "pseudo": {
+      "Sc": {
+        "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Sc/Sc_std.upf",
+        "git_blob": "e6776d4bd59533d208e346b19fc41192faebe799",
+        "sha256": "ec0fa80e6ac23bc50a8ee2fc1531e450afdae5155214d646151193c7d9eebe66",
+        "z_valence": 11.0,
+        "nlcc": true,
+        "n_beta": 6
+      },
+      "Re": {
+        "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Re/Re_std.upf",
+        "git_blob": "3233774bccb039c60eafb2233324452226a8b5ff",
+        "sha256": "3498e1627922400adc6fabb9f136dd2099a02a54a3c5b7e63053dbe8efe8d7d8",
+        "z_valence": 15.0,
+        "nlcc": true,
+        "n_beta": 8
+      },
+      "H": {
+        "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/H/H_std.upf",
+        "git_blob": "0eb31aa247cd9a5f6179471af1934d2bf76956ed",
+        "sha256": "38add5ec2a81b907d7ae0891de1d8353c5d60f4b53b27ed854f05c2a955d7ddf",
+        "z_valence": 1.0,
+        "nlcc": false,
+        "n_beta": 3
+      }
+    },
+    "nelec": 43,
+    "nbnd": 34,
+    "fft_grid": [
+      60,
+      60,
+      60
+    ],
+    "k_mesh": [
+      6,
+      6,
+      6
+    ],
+    "ecutwfc_Ry": 96,
+    "ecutrho_Ry": 384,
+    "gaussian_mRy": 20,
+    "structure_sha256": "2d532163ae4c858cfc4a3cde3d0148987bc4ee62226a2bcce32fa9ce7dfe1603",
+    "scf_in_sha256": "cc88d19560a2cc142ddaec5fb95a61ae47e9d83b78f88d0202ff177bb65e9f87",
+    "script_sha256": "cf4113ea11c8c022a86918c00cbc85709ac482804cda7e9f48a943413f31663c"
+  },
+  "equilibrium_scf_runs": 1,
+  "displaced_dft_probes": 0,
+  "pressure_GPa": -0.6761270004343946,
+  "stress_compression_positive_GPa": [
+    [
+      -0.6760287931105319,
+      -0.00014215024504291165,
+      -4.639150523336135e-05
+    ],
+    [
+      -0.00014215024504291165,
+      -0.6760302516178923,
+      -4.0876810936762605e-05
+    ],
+    [
+      -4.639150523336135e-05,
+      -4.0876810936762605e-05,
+      -0.6763219565747598
+    ]
+  ],
+  "fmax_eV_A": 0.004892595475701414,
+  "qe_version": "7.6",
+  "scf_iterations": 15,
+  "scf_error_Ha": 4.887597390223466e-12,
+  "energy_Ha": -187.2361288334571,
+  "pw_wall_s": 37.56630492210388,
+  "wave_norm_max_error": 7.920063173948283e-15,
+  "integrated_electrons": 43.00000000007187,
+  "mpi_wall_s": 40.77422904968262,
+  "hostname": "node30",
+  "job_id": "328648",
+  "start_utc": "2026-12-16T09:10:28.779631+00:00",
+  "end_utc": "2026-12-16T09:11:09.553860+00:00",
+  "sha256": {
+    "data-file-schema.xml": "7e9e9b081253181e230ce4fbc7bfe98bcc4d5091be3e7d6b8cea46485311ca84",
+    "charge-density.hdf5": "ee7b727378388465127cd33a740cf42ffaaaab1dd87c59248f3c92a48dd6a812",
+    "scf.out": "3fffa97663462aef9b90182ad4d33ed819132b26ca7bc59aed0bc96b695768de",
+    "bands.npz": "0295559a6e0762c8bffbd09316d6471b7b762d7ed2476ef906f36aec80582f29"
+  },
+  "audit_wall_s": 6.594991452991962
+}

@@ -1,0 +1,150 @@
+{
+  "id": "f19c8bcd10",
+  "status": "complete",
+  "started_utc": "2026-12-16T09:12:23.544411+00:00",
+  "host": "node14",
+  "device": "NVIDIA L40",
+  "peak_allocated_bytes": 4323595776,
+  "checkpoint_sha256": "14ba582eaf353ecaf6d6fa83b95f42bbf0eb193d4502da21a8f2e552218e839b",
+  "decoder_parameters": 0,
+  "model_evaluations": 60,
+  "step_A": 0.01,
+  "equilibrium_dft_runs": 1,
+  "displaced_dft_probes": 0,
+  "wannier90_runs": 0,
+  "dfpt_runs": 0,
+  "nk": 216,
+  "nb": 40,
+  "kmesh": [
+    6,
+    6,
+    6
+  ],
+  "qmesh": [
+    6,
+    6,
+    6
+  ],
+  "supercell": [
+    2,
+    2,
+    2
+  ],
+  "mu_star": 0.1,
+  "sigma_mRy": [
+    15,
+    20,
+    25
+  ],
+  "pw_fermi_eV": 10.826896302792397,
+  "fft_grid": [
+    64,
+    64,
+    64
+  ],
+  "ecutrho_Ry": 384.0,
+  "fermi_window_sigma": 5,
+  "highest_band_in_window": false,
+  "states_in_window": 483,
+  "transition_filter_eV_minus2": 1e-14,
+  "wave_norm_max_error": 5.3435750402854604e-15,
+  "max_charge_error_e_A": 7.075363614305765e-17,
+  "omitted_nontranslations": 0,
+  "min_nontranslational_meV": 3.005465083400501,
+  "fold_max_error_eV_A": 1.345573319021175e-13,
+  "reciprocity_max_error_A_minus2": 2.0011943249866612e-15,
+  "upf_sha256": {
+    "Ca": "b40a013605d9f9c5fe59d820c8becf16b0f590701f2365e05b96b885539424c3",
+    "H": "38add5ec2a81b907d7ae0891de1d8353c5d60f4b53b27ed854f05c2a955d7ddf",
+    "Li": "624e3e059780d686fe878f7879686a9452edf2256a7711b1004e730d1d94c6b1",
+    "Pt": "d720e74ecee92d6f9d701eb0505324bef77d0b67d115f32eadb9a0639162ce46"
+  },
+  "qe_xml_sha256": "41bde515da7cacaa637a2c6252138b582d72229385758f6055035c593b9fa8d3",
+  "modes_sha256": "8c44d9de990e15b7b62bb9d3ec0153ba2505db81e3b33c405cb328aa944c7dbc",
+  "script_sha256": "f11c116bfa46804263f3497fa4ccd21d425b0c949feed41d275f9dfbf383dc67",
+  "engine_sha256": "c8093f81afc3682bc8176afbea7c76512f0c6bfac1c9fb7ab2e1e8905e56a00b",
+  "integration_sha256": "f9d307b9a757d14c9dde2594ce97b22c0ec0554c61b62e063686050d09edb112",
+  "density_sha256": "d9c115730e425bdc88be782c2c2ef3ed7c3c6ea8ee299a5ab70bb5241e9d77ae",
+  "cartesian_sha256": "ad0e5571f19126db4840f56b1a29032c289d5e64b14e3ceacb6082a4bcaa510f",
+  "spectra_sha256": "f0df16a829a4d95b0535ed5e282c5cc7329be3437a20132de6b57a0b9e14b716",
+  "results": [
+    {
+      "sigma_eV": 0.20408539684485,
+      "dos_per_spin_eV": 0.6186475980875991,
+      "lambda_epc": 0.33786014429940925,
+      "omega_log_meV": 50.88916625513235,
+      "omega_log_K": 590.5442519982582,
+      "omega_2_meV": 83.62232816485604,
+      "f1": 1.010357913519181,
+      "f2": 1.003074989001087,
+      "tc_mcmillan_K": 0.8059622153983019,
+      "tc_allen_dynes_K": 0.8168142975482466,
+      "gamma_contribution": 0.0004389644901048115,
+      "nested_lambda": {
+        "2x2x2": 0.23539310438977024,
+        "3x3x3": 0.5188105290632845,
+        "6x6x6": 0.33786014429940925
+      },
+      "sigma_mRy": 15,
+      "gaussian_fermi_eV": 10.807888827551846,
+      "lambda_below_5meV": 0.0015154232193093915,
+      "lambda_below_10meV": 0.019814323241673322,
+      "max_single_q_contribution": 0.0031068850007956676
+    },
+    {
+      "sigma_eV": 0.2721138624598,
+      "dos_per_spin_eV": 0.5913434729303823,
+      "lambda_epc": 0.32781822924377135,
+      "omega_log_meV": 51.82520663657327,
+      "omega_log_K": 601.406549567192,
+      "omega_2_meV": 86.0855570444199,
+      "f1": 1.0099040524060248,
+      "f2": 1.0029127466254555,
+      "tc_mcmillan_K": 0.6451013374106264,
+      "tc_allen_dynes_K": 0.6533880814874581,
+      "gamma_contribution": 0.0012664711729066217,
+      "nested_lambda": {
+        "2x2x2": 0.251012247703275,
+        "3x3x3": 0.44923509792630867,
+        "6x6x6": 0.32781822924377135
+      },
+      "sigma_mRy": 20,
+      "gaussian_fermi_eV": 10.826896302731848,
+      "lambda_below_5meV": 0.001881047380749239,
+      "lambda_below_10meV": 0.01870500660222086,
+      "max_single_q_contribution": 0.0026360410535547015
+    },
+    {
+      "sigma_eV": 0.34014232807475003,
+      "dos_per_spin_eV": 0.5831352676367078,
+      "lambda_epc": 0.32686692556826363,
+      "omega_log_meV": 53.073204634432166,
+      "omega_log_K": 615.8889649490038,
+      "omega_2_meV": 88.62873208718571,
+      "f1": 1.0098613917808739,
+      "f2": 1.002903827376162,
+      "tc_mcmillan_K": 0.6449978904675634,
+      "tc_allen_dynes_K": 0.6532498999125256,
+      "gamma_contribution": 0.0019689455256325502,
+      "nested_lambda": {
+        "2x2x2": 0.2833431648857453,
+        "3x3x3": 0.421706344316711,
+        "6x6x6": 0.32686692556826363
+      },
+      "sigma_mRy": 25,
+      "gaussian_fermi_eV": 10.84299407197498,
+      "lambda_below_5meV": 0.002182163626465266,
+      "lambda_below_10meV": 0.01829580884646835,
+      "max_single_q_contribution": 0.002564766127028902
+    }
+  ],
+  "timings_s": {
+    "load": 2.920515812933445,
+    "deformation": 450.8775881230831,
+    "local_vertex": 8.593543499708176,
+    "wigner_seitz": 8.389953553676605,
+    "gram_with_KB": 183.8353266865015,
+    "projection_and_export": 0.3922257497906685,
+    "total": 655.0091534256935
+  }
+}

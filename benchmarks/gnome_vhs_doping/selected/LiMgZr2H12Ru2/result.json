@@ -1,0 +1,16 @@
+{
+  "id": "LiMgZr2H12Ru2",
+  "converged": true,
+  "repeats": [
+    2,
+    2,
+    2
+  ],
+  "dynamically_stable": true,
+  "larger_ifc_sha256": "3984b1ed50a88a31370a4351755455bfb6b89cf5de8e530d805ef3cef07cff5e",
+  "script_sha256": "4d2cfe085cec740bd8da3e1801855e13080e481fa84a0add83533e2e8086b9ec",
+  "files_sha256": {
+    "dense_modes.npz": "48d8f4bec4a63ea1552d385b24aa8a73e6179c104d35c2a53f568e9c5429fa45",
+    "relaxed.traj": "4dfc1d078b688cb307ba96f6356dedfd6e8d6ce7d0f58312f86ef96abda73268"
+  }
+}

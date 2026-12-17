@@ -1,0 +1,32 @@
+Wed Dec 16 10:30:11 UTC 2026
+934a065c762abc6251b4a4aaaa7d6430862f1047717915bb5da0f384c28be97d  qe_save.sha256
+Wed Dec 16 10:30:26 UTC 2026
+
+Sender: Unischeduler System <xin.chen@login01>
+Subject: Job 328689: <bash /public/home/xin.chen/running/PxD_EPC/gnome_vhs_doping/archive_qe.sh run> Done
+
+Job <bash /public/home/xin.chen/running/PxD_EPC/gnome_vhs_doping/archive_qe.sh run> was submitted from host <login01> by user <xin.chen>.
+Job was executed on host(s) <2*node24>, in queue <normal>, as user <xin.chen>.
+</public/home/xin.chen> was used as the home directory.
+</public/home/xin.chen/running/PxD_EPC/gnome_vhs_doping> was used as the working directory.
+Started at 2026-12-16 18:30:10
+Results reported at 2026-12-16 18:30:26
+
+Your job looked like:
+
+------------------------------------------------------------
+# User input
+bash /public/home/xin.chen/running/PxD_EPC/gnome_vhs_doping/archive_qe.sh run
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+		CPU time:       2.96 sec.
+		Max Memory:     26 MB
+		Max Processes:  3
+
+
+The output (if any) follows:
+

@@ -1,0 +1,4 @@
+&input
+ fildyn='dyn', flfrc='phonon.fc', zasr='crystal',
+ la2F=.true., el_ph_nsigma=10,
+/

@@ -1,0 +1,33 @@
+data_image0
+_chemical_formula_structural       Hf2MgZrN4
+_chemical_formula_sum              "Hf2 Mg1 Zr1 N4"
+_cell_length_a       4.505770153001232
+_cell_length_b       4.505770093519338
+_cell_length_c       5.5440440053747295
+_cell_angle_alpha    113.97282502298202
+_cell_angle_beta     113.97282964370625
+_cell_angle_gamma    90.00449674894918
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Hf  Hf1       1.0  0.12499971048516967  0.3750003135459021  0.25000002294059304  1.0000
+  Hf  Hf2       1.0  0.8749833783648159  0.6250167179555336  0.7499999230328687  1.0000
+  Mg  Mg1       1.0  0.6250000523345642  0.8750000052340747  0.25000007521756196  1.0000
+  Zr  Zr1       1.0  0.37502970427702603  0.12497038394188709  0.7500002585194542  1.0000
+  N   N1        1.0  0.12171083765342233  0.8717117680977688  0.2434237193343887  1.0000
+  N   N2        1.0  0.8727683309712659  0.1227795197358114  0.7455740883494957  1.0000
+  N   N3        1.0  0.6282883985196868  0.3782893218915253  0.25657660285978945  1.0000
+  N   N4        1.0  0.37722058884628007  0.6272319699598103  0.7544263112792737  1.0000

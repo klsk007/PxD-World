@@ -1,0 +1,32 @@
+Wed Dec 16 18:12:05 CST 2026 node24 longer_ifc.py NaCaZr2H12Ru2
+NVIDIA L40, 45259 MiB
+{'id': 'NaCaZr2H12Ru2', 'host': 'node24', 'device': 'NVIDIA L40', 'start_utc': '2026-12-16T10:12:12.771880+00:00', 'repetitions': (2, 2, 2), 'step_A': 0.01, 'supercell_lengths_A': [19.537827220945424, 9.660071247061671, 9.66011881547187], 'dft_calls': 0, 'displacements': 108, 'commensurate_max_error_meV': 1.8123280653981055e-12, 'commensurate_min_meV': 2.2719148573007684, 'min_nontranslation_meV': 1.5600848846795201, 'count_below_limit': 0, 'dynamically_stable': True, 'converged': True, 'timings_s': {'init': 17.82648952305317, 'phonons': 83.08686104789376, 'total': 101.17845173925161}, 'script_sha256': 'abff1c12b47d49d1293cf1ef3db1bc7572ee125a50d061259f0def97421196ec', 'screen_sha256': '706b18beb19b84a0616bfacf70fa642586c42bba0d813fac021d86271420edd2', 'checkpoint_sha256': '14ba582eaf353ecaf6d6fa83b95f42bbf0eb193d4502da21a8f2e552218e839b', 'backbone_sha256': '1c4b9139c1a14094ed724c3addd584ce07afaf0032e1ec77490d2c60ed8b8a2b', 'structure_sha256': '24e923b93da5204c8bac6f6c51d0e3f5a126f2001a76b499afaea058030fc6e5', 'files_sha256': {'stability.npz': '02ec2b030fa051175e336b30f67e2249683151bc1cf09ff451e10bc158c71c12', 'modes.npz': 'df6fdf23581953b3c7f3e3eb12d7e0ee02c9c5bad4652fc7c0f330d1f9875a55'}}
+
+Sender: Unischeduler System <xin.chen@login01>
+Subject: Job 328682: <bash /public/home/xin.chen/running/PxD_EPC/gnome_vhs_doping/gpu.sh longer_ifc.py NaCaZr2H12Ru2> Done
+
+Job <bash /public/home/xin.chen/running/PxD_EPC/gnome_vhs_doping/gpu.sh longer_ifc.py NaCaZr2H12Ru2> was submitted from host <login01> by user <xin.chen>.
+Job was executed on host(s) <8*node24>, in queue <gpu>, as user <xin.chen>.
+</public/home/xin.chen> was used as the home directory.
+</public/home/xin.chen/running/PxD_EPC/gnome_vhs_doping> was used as the working directory.
+Started at 2026-12-16 18:12:05
+Results reported at 2026-12-16 18:13:56
+
+Your job looked like:
+
+------------------------------------------------------------
+# User input
+bash /public/home/xin.chen/running/PxD_EPC/gnome_vhs_doping/gpu.sh longer_ifc.py NaCaZr2H12Ru2
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+		CPU time:       90.69 sec.
+		Max Memory:     1.9 GB
+		Max Processes:  2
+
+
+The output (if any) follows:
+

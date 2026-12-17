@@ -1,0 +1,42 @@
+{
+  "qe/CaZrH6Ru/out": {
+    "checked_files": 226,
+    "bytes": 1108670593,
+    "local_path": "raw_cache/qe/CaZrH6Ru/out"
+  },
+  "qe/Li2ZrNbH12Ru2/out": {
+    "checked_files": 119,
+    "bytes": 1368648377,
+    "local_path": "raw_cache/qe/Li2ZrNbH12Ru2/out"
+  },
+  "qe/LiMgZr2H12Ru2/out": {
+    "checked_files": 119,
+    "bytes": 1545462820,
+    "local_path": "raw_cache/qe/LiMgZr2H12Ru2/out"
+  },
+  "qe/LiNbH6Ru/out": {
+    "checked_files": 226,
+    "bytes": 810111255,
+    "local_path": "raw_cache/qe/LiNbH6Ru/out"
+  },
+  "qe/MgZrH6Ru/out": {
+    "checked_files": 226,
+    "bytes": 987856036,
+    "local_path": "raw_cache/qe/MgZrH6Ru/out"
+  },
+  "qe/NaCaZr2H12Ru2/out": {
+    "checked_files": 119,
+    "bytes": 1828163226,
+    "local_path": "raw_cache/qe/NaCaZr2H12Ru2/out"
+  },
+  "rigid/0f97a7734c/potential.npy": {
+    "checked_files": 1,
+    "bytes": 373248128,
+    "local_path": "raw_cache/rigid/0f97a7734c/potential.npy"
+  },
+  "rigid/1681f14701/potential.npy": {
+    "checked_files": 1,
+    "bytes": 373248128,
+    "local_path": "raw_cache/rigid/1681f14701/potential.npy"
+  }
+}

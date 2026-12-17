@@ -1,0 +1,83 @@
+Wed Dec 16 18:07:19 CST 2026 node08 rigid.py 1681f14701
+NVIDIA L40, 26038 MiB
+model displacement pair 1 / 27
+model displacement pair 2 / 27
+model displacement pair 3 / 27
+model displacement pair 4 / 27
+model displacement pair 5 / 27
+model displacement pair 6 / 27
+model displacement pair 7 / 27
+model displacement pair 8 / 27
+model displacement pair 9 / 27
+model displacement pair 10 / 27
+model displacement pair 11 / 27
+model displacement pair 12 / 27
+model displacement pair 13 / 27
+model displacement pair 14 / 27
+model displacement pair 15 / 27
+model displacement pair 16 / 27
+model displacement pair 17 / 27
+model displacement pair 18 / 27
+model displacement pair 19 / 27
+model displacement pair 20 / 27
+model displacement pair 21 / 27
+model displacement pair 22 / 27
+model displacement pair 23 / 27
+model displacement pair 24 / 27
+model displacement pair 25 / 27
+model displacement pair 26 / 27
+model displacement pair 27 / 27
+Potential ready {'load': 1.9789187237620354, 'deformation': 283.550718434155, 'local_vertex': 7.862617768347263}
+Number of selected states 987 shifts [0.20178687 0.20918683 0.21946571]
+q 0 [0. 0. 0.] 4677 0.0
+q 12 [0.         0.33333333 0.        ] 4539 1.5085301594887042e-13
+q 24 [0.         0.66666667 0.        ] 4539 2.9705562411639354e-13
+q 36 [0.16666667 0.         0.        ] 4620 2.9705562411639354e-13
+q 48 [0.16666667 0.33333333 0.        ] 4542 2.9705562411639354e-13
+q 60 [0.16666667 0.66666667 0.        ] 4502 2.9705562411639354e-13
+q 72 [0.33333333 0.         0.        ] 4539 2.9705562411639354e-13
+q 84 [0.33333333 0.33333333 0.        ] 4519 2.9705562411639354e-13
+q 96 [0.33333333 0.66666667 0.        ] 4480 2.9705562411639354e-13
+q 108 [0.5 0.  0. ] 4494 2.9705562411639354e-13
+q 120 [0.5        0.33333333 0.        ] 4484 2.9705562411639354e-13
+q 132 [0.5        0.66666667 0.        ] 4484 4.308097269521803e-13
+q 144 [0.66666667 0.         0.        ] 4539 4.308097269521803e-13
+q 156 [0.66666667 0.33333333 0.        ] 4480 4.308097269521803e-13
+q 168 [0.66666667 0.66666667 0.        ] 4519 4.308097269521803e-13
+q 180 [0.83333333 0.         0.        ] 4620 4.308097269521803e-13
+q 192 [0.83333333 0.33333333 0.        ] 4502 4.308097269521803e-13
+q 204 [0.83333333 0.66666667 0.        ] 4542 4.308097269521803e-13
+validation {'parent_gram_abs_max_A_minus2': 0.00015397296403934458, 'parent_gram_relative_norm': 8.482239721469557e-05, 'parent_tc_abs_max_K': 9.839168357572703e-05, 'parent_lambda_abs_max': 3.30373634671588e-06, 'charge_residual_abs_max_e': np.float64(2.4229507289419416e-12), 'reciprocity_max_error_A_minus2': 2.2648550266112605e-14, 'projected_vs_pair_tc_abs_max_K': np.float64(9.947598300641403e-14)}
+optimum {'sigma_mRy': 15, 'sigma_eV': np.float64(0.20408539684485), 'delta_ne': 1.0, 'gaussian_fermi_eV': np.float64(11.00228430486338), 'shift_eV': np.float64(0.20178686952170288), 'dos_per_spin_eV': np.float64(2.952507317024253), 'dos_total_eV': np.float64(5.905014634048506), 'lambda_epc': np.float64(1.5959095940155792), 'omega_log_meV': np.float64(24.708181236718403), 'omega_log_K': np.float64(286.7265369120424), 'omega_2_meV': np.float64(54.61772229902932), 'f1': np.float64(1.0976043960573483), 'f2': np.float64(1.0676851318750182), 'tc_mcmillan_K': np.float64(34.592100263573265), 'tc_allen_dynes_K': np.float64(40.53834027586275)} target {'sigma_mRy': 15, 'delta_ne': 2.9412710773505637, 'delta_ne_relative_to_pw_fermi': 2.790125861207571}
+optimum {'sigma_mRy': 20, 'sigma_eV': np.float64(0.2721138624598), 'delta_ne': 1.0, 'gaussian_fermi_eV': np.float64(10.989883205274689), 'shift_eV': np.float64(0.20918682959565515), 'dos_per_spin_eV': np.float64(2.861634480069321), 'dos_total_eV': np.float64(5.723268960138642), 'lambda_epc': np.float64(1.552343104410115), 'omega_log_meV': np.float64(24.247990139013694), 'omega_log_K': np.float64(281.38624097935207), 'omega_2_meV': np.float64(54.120126937443715), 'f1': np.float64(1.09396552605992), 'f2': np.float64(1.0641864793171547), 'tc_mcmillan_K': np.float64(33.11540659650936), 'tc_allen_dynes_K': np.float64(38.55240405004462)} target {'sigma_mRy': 20, 'delta_ne': 2.7865267938603253, 'delta_ne_relative_to_pw_fermi': 2.786526793855913}
+optimum {'sigma_mRy': 25, 'sigma_eV': np.float64(0.34014232807475003), 'delta_ne': 1.0, 'gaussian_fermi_eV': np.float64(10.975011905890469), 'shift_eV': np.float64(0.21946570855003777), 'dos_per_spin_eV': np.float64(2.7281610007262858), 'dos_total_eV': np.float64(5.4563220014525715), 'lambda_epc': np.float64(1.4834879175249116), 'omega_log_meV': np.float64(23.95597481089343), 'omega_log_K': np.float64(277.9975438124101), 'omega_2_meV': np.float64(53.885163250200044), 'f1': np.float64(1.0882697128138554), 'f2': np.float64(1.058839552998695), 'tc_mcmillan_K': np.float64(31.357152896877135), 'tc_allen_dynes_K': np.float64(36.13294186432981)} target {'sigma_mRy': 25, 'delta_ne': 2.60436608181017, 'delta_ne_relative_to_pw_fermi': 2.767321144674135}
+1681f14701 finished {'load': 1.9789187237620354, 'deformation': 283.550718434155, 'local_vertex': 7.862617768347263, 'wigner_seitz': 7.647027783095837, 'vertices_grams_and_pair_moments': 344.0228706896305, 'projection_validation_and_optimization': 1.700189158320427, 'total_this_invocation': 647.0412742868066}
+
+Sender: Unischeduler System <xin.chen@login01>
+Subject: Job 328675: <bash /public/home/xin.chen/running/PxD_EPC/gnome_vhs_doping/gpu.sh rigid.py 1681f14701> Done
+
+Job <bash /public/home/xin.chen/running/PxD_EPC/gnome_vhs_doping/gpu.sh rigid.py 1681f14701> was submitted from host <login01> by user <xin.chen>.
+Job was executed on host(s) <8*node08>, in queue <gpu>, as user <xin.chen>.
+</public/home/xin.chen> was used as the home directory.
+</public/home/xin.chen/running/PxD_EPC/gnome_vhs_doping> was used as the working directory.
+Started at 2026-12-16 18:07:19
+Results reported at 2026-12-16 18:18:16
+
+Your job looked like:
+
+------------------------------------------------------------
+# User input
+bash /public/home/xin.chen/running/PxD_EPC/gnome_vhs_doping/gpu.sh rigid.py 1681f14701
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+		CPU time:       634.97 sec.
+		Max Memory:     3.7 GB
+		Max Processes:  2
+
+
+The output (if any) follows:
+

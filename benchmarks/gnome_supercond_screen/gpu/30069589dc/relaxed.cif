@@ -1,0 +1,34 @@
+data_image0
+_chemical_formula_structural       TaNb2B6
+_chemical_formula_sum              "Ta1 Nb2 B6"
+_cell_length_a       3.1068170608070607
+_cell_length_b       3.1068172149426605
+_cell_length_c       10.011965561375922
+_cell_angle_alpha    89.99999933042524
+_cell_angle_beta     90.0000003665327
+_cell_angle_gamma    120.00000497591023
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Ta  Ta1       1.0  0.9999998681873685  1.499459150384967e-07  0.9999999465973951  1.0000
+  Nb  Nb1       1.0  0.9999998713984544  1.2909043830244619e-08  0.667214333215998  1.0000
+  Nb  Nb2       1.0  0.9999998906026598  2.0524004626618355e-08  0.3327856694614091  1.0000
+  B   B1        1.0  0.6666652594839877  0.3333348318490999  0.8352694048477133  1.0000
+  B   B2        1.0  0.6666649641900713  0.3333350818413381  0.49999993745081045  1.0000
+  B   B3        1.0  0.6666652545341106  0.3333349303920591  0.16473069269697388  1.0000
+  B   B4        1.0  0.33333494319819346  0.6666650679077344  0.8352693873318704  1.0000
+  B   B5        1.0  0.33333515453912643  0.6666649503540021  0.49999993432554096  1.0000
+  B   B6        1.0  0.3333347889968657  0.6666649532822864  0.16473069821179784  1.0000

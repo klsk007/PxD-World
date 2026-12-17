@@ -1,0 +1,315 @@
+/public/home/xin.chen/apps/mlip-gpu-env/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py:2264: UnsupportedFieldAttributeWarning: The 'repr' attribute with value False was provided to the `Field()` function, which has no effect in the context it was used. 'repr' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+  warnings.warn(
+/public/home/xin.chen/apps/mlip-gpu-env/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py:2264: UnsupportedFieldAttributeWarning: The 'frozen' attribute with value True was provided to the `Field()` function, which has no effect in the context it was used. 'frozen' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+  warnings.warn(
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797412072.645952  580402 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1797412072.921755  580402 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F AVX512_VNNI AVX512_BF16 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797412077.146477  580402 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+/public/home/xin.chen/running/eqv3_nep_v1/src_repo/src/fairchem/core/models/scn/spherical_harmonics.py:23: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  _Jd = torch.load(os.path.join(os.path.dirname(__file__), "Jd.pt"))
+/public/home/xin.chen/running/eqv3_nep_v1/src_repo/src/fairchem/core/models/equiformer_v2/wigner.py:10: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  _Jd = torch.load(os.path.join(os.path.dirname(__file__), "Jd.pt"))
+/public/home/xin.chen/running/eqv3_nep_v1/src_repo/src/fairchem/core/models/escn/so3.py:23: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  _Jd = torch.load(os.path.join(os.path.dirname(__file__), "Jd.pt"))
+/public/home/xin.chen/running/eqv3_nep_v1/src_repo/src/fairchem/experimental/models/equiformer_v3/wigner.py:8: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  _Jd = torch.load(os.path.join(os.path.dirname(__file__), "Jd.pt"))
+/public/home/xin.chen/running/eqv3_nep_v1/src_repo/src/fairchem/experimental/models/equiformer_v3/layer_norm.py:53: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  @torch.cuda.amp.autocast(enabled=False)
+/public/home/xin.chen/running/eqv3_nep_v1/src_repo/src/fairchem/experimental/models/equiformer_v3/layer_norm.py:147: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  @torch.cuda.amp.autocast(enabled=False)
+/public/home/xin.chen/running/eqv3_nep_v1/src_repo/src/fairchem/experimental/models/equiformer_v3/layer_norm.py:246: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  @torch.cuda.amp.autocast(enabled=False)
+/public/home/xin.chen/running/eqv3_nep_v1/src_repo/src/fairchem/core/common/relaxation/ase_utils.py:200: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  checkpoint = torch.load(checkpoint_path, map_location=torch.device("cpu"))
+INFO:root:local rank base: 0
+INFO:root:amp: false
+cmd:
+  checkpoint_dir: /public/home/xin.chen/running/PxD_EPC/gnome_supercond_screen/checkpoints/2026-12-16-17-08-16
+  commit: core:None,experimental:None
+  identifier: ''
+  logs_dir: /public/home/xin.chen/running/PxD_EPC/gnome_supercond_screen/logs/wandb/2026-12-16-17-08-16
+  print_every: 100
+  results_dir: /public/home/xin.chen/running/PxD_EPC/gnome_supercond_screen/results/2026-12-16-17-08-16
+  seed: null
+  timestamp_id: 2026-12-16-17-08-16
+  version: ''
+dataset:
+  a2g_args:
+    r_edges: false
+    r_energy: true
+    r_forces: true
+    r_pbc: true
+    r_stress: true
+  format: ase_db
+  transforms:
+    element_references:
+      energy:
+        file: /mnt/data2/projects/yilunliao/fairchem_omat24_08-04-2025/experimental/configs/omat24/omat24/preprocessing/omat24_energy_element_references.npz
+    normalizer:
+      energy:
+        mean: 0.0
+        rmsd: 4.980640411376953
+      forces:
+        mean: 0.0
+        rmsd: 4.980640411376953
+      stress:
+        mean: 0.0
+        rmsd: 4.980640411376953
+evaluation_metrics:
+  metrics:
+    energy:
+    - mae
+    - per_atom_mae
+    forces:
+    - mae
+    - cosine_similarity
+    stress:
+    - mae
+  primary_metric: forces_mae
+gp_gpus: null
+gpus: 1
+logger: wandb
+loss_functions:
+- energy:
+    coefficient: 20
+    fn: per_atom_mae
+- forces:
+    coefficient: 20
+    fn: l2mae
+- stress:
+    coefficient: 5
+    fn: mae
+model:
+  alpha_drop: 0.0
+  attn_activation: sep-merge_gates2_swiglu
+  attn_alpha_channels: 64
+  attn_grid_resolution_list:
+  - 14
+  - 8
+  attn_hidden_channels: 32
+  attn_mask_rate: 0.0
+  attn_value_channels: 16
+  attn_weights_drop: 0.0
+  avg_num_nodes: 1
+  direct_prediction: false
+  drop_path_rate: 0.0
+  edge_channels: 128
+  enforce_max_neighbors_strictly: true
+  ffn_activation: sep-merge_gates2_swiglu
+  ffn_drop: 0.0
+  ffn_grid_resolution_list:
+  - 14
+  - 14
+  ffn_hidden_channels: 512
+  gradient_checkpointing_block_list:
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  lmax: 4
+  max_neighbors: 300
+  max_num_elements: 128
+  max_radius: 6.0
+  mmax: 2
+  name: equiformer_v3
+  norm_type: merge_layer_norm
+  num_channels: 128
+  num_heads: 8
+  num_layers: 7
+  num_radial_basis: 64
+  otf_graph: true
+  proj_drop: 0.0
+  regress_forces: true
+  regress_stress: true
+  softcap: null
+  use_add_merge: false
+  use_atom_edge_embedding: true
+  use_attn_renorm: true
+  use_envelope: true
+  use_gate_force_head: false
+  use_grid_mlp: true
+  use_head_reg: false
+  use_pbc: true
+  use_pbc_single: true
+  use_rad_l_parametrization: true
+  value_drop: 0.0
+optim:
+  batch_size: 16
+  clip_grad_norm: 100
+  denoising_pos_coefficient: 1
+  denoising_pos_params:
+    corrupt_ratio: 0.5
+    fixed_noise_std: true
+    max_force_norm: 2.5
+    min_num_atoms: null
+    num_steps: 50
+    prob: 0.5
+    std: 0.025
+    std_high: 0.5
+    std_low: 0.01
+    strict_max_ratio: 0.75
+  ema_decay: 0.999
+  eval_batch_size: 16
+  eval_every: 2500
+  grad_accumulation_steps: 1
+  load_balancing: atoms
+  load_pretrained_weights: /mnt/data2/projects/yilunliao/fairchem_omat24_08-04-2025/models/omat24/equiformer_v3/checkpoints/2025-12-24-05-24-16-1220-3_direct_N@7_L@4_epochs@4-bs@512-beta2@0.98-eps@1e-6_dens-w@1-r@0.5-0.75-max-f@2.5_no-amp/checkpoint_no-energy_head.pt
+  lr_initial: 0.0001
+  max_epochs: 2
+  num_workers: 0
+  optimizer: AdamW
+  optimizer_params:
+    betas:
+    - 0.9
+    - 0.98
+    eps: 1.0e-06
+    weight_decay: 0.001
+  scheduler: LambdaLR
+  scheduler_params:
+    epochs: 393848
+    lambda_type: cosine
+    lr: 0.0001
+    lr_min_factor: 0.01
+    warmup_epochs: 19692
+    warmup_factor: 0.0
+  use_compile: false
+  use_denoising_pos: false
+outputs:
+  energy:
+    level: system
+    property: energy
+  forces:
+    eval_on_free_atoms: true
+    level: atom
+    property: forces
+    train_on_free_atoms: true
+  stress:
+    level: system
+    property: stress
+relax_dataset: {}
+slurm: {}
+task: {}
+test_dataset: {}
+trainer: ocp
+val_dataset: {}
+
+INFO:root:Loading model: equiformer_v3
+INFO:root:EquiformerV3_OC(
+  (sphere_embedding): Embedding(128, 128)
+  (distance_expansion): GaussianSmearing()
+  (envelope_func): PolynomialEnvelope(cutoff=6.0, exponent=5)
+  (so3_rotation): SO3Rotation(lmax=4, mmax=2)
+  (edge_degree_embedding): EdgeDegreeEmbedding(
+    rescale_factor=23.395238876342773
+    (so3_rotation): SO3Rotation(lmax=4, mmax=2)
+    (source_embedding): Embedding(128, 128)
+    (target_embedding): Embedding(128, 128)
+    (rad_func): RadialFunction(
+      (net): Sequential(
+        (0): Linear(in_features=320, out_features=128, bias=True)
+        (1): LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+        (2): SiLU()
+        (3): Linear(in_features=128, out_features=128, bias=True)
+        (4): LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+        (5): SiLU()
+        (6): Linear(in_features=128, out_features=640, bias=True)
+      )
+    )
+  )
+  (blocks): ModuleList(
+    (0-6): 7 x TransBlockV3(
+      (norm_1): EquivariantMergeLayerNorm(lmax=4, num_channels=128, eps=1e-05, std_balance_degrees=True, centering=True)
+      (ga): EquivariantGraphAttention(
+        (so3_rotation): SO3Rotation(lmax=4, mmax=2)
+        (source_embedding): Embedding(128, 128)
+        (target_embedding): Embedding(128, 128)
+        (rad_func): RadialFunction(
+          (net): Sequential(
+            (0): Linear(in_features=320, out_features=128, bias=True)
+            (1): LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+            (2): SiLU()
+            (3): Linear(in_features=128, out_features=128, bias=True)
+            (4): LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+            (5): SiLU()
+            (6): Linear(in_features=128, out_features=1280, bias=True)
+          )
+        )
+        (so2_linear_1): SO2Linear(
+          (fc_m0): Linear(in_features=1280, out_features=928, bias=True)
+          (so2_m_linear): ModuleList(
+            (0): SO2MLinear(
+              (fc): Linear(in_features=1024, out_features=512, bias=False)
+            )
+            (1): SO2MLinear(
+              (fc): Linear(in_features=768, out_features=384, bias=False)
+            )
+          )
+        )
+        (alpha_norm): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (alpha_act): SmoothLeakyReLU(negative_slope=0.2)
+        (alpha_dropout): Identity()
+        (attn_softmax): GraphSoftmax(
+          eps=1e-16
+          (dropout): Identity()
+          (softcap): Identity()
+        )
+        (attn_weights_dropout): Identity()
+        (act): SeparableGateS2Activation_SwiGLU_Merge(
+          lmax=4, mmax=2, use_m_primary=True
+          (gate_act): Sigmoid()
+          (so3_grid): SO3Grid(lmax=4, mmax=2, lat_resolution=14, long_resolution=8, use_m_primary=True)
+          (scalar_act): SwiGLU(backend=torch)
+          (grid_drop): Identity()
+        )
+        (so2_linear_2): SO2Linear(
+          (fc_m0): Linear(in_features=160, out_features=640, bias=True)
+          (so2_m_linear): ModuleList(
+            (0): SO2MLinear(
+              (fc): Linear(in_features=128, out_features=1024, bias=False)
+            )
+            (1): SO2MLinear(
+              (fc): Linear(in_features=96, out_features=768, bias=False)
+            )
+          )
+        )
+        (proj): SO3Linear(in_features=128, out_features=128, lmax=4, bias=True)
+      )
+      (drop_path): GraphDropPath(drop_prob=0.0)
+      (norm_2): EquivariantMergeLayerNorm(lmax=4, num_channels=128, eps=1e-05, std_balance_degrees=True, centering=True)
+      (ffn): FeedForwardNetwork(
+        (so3_linear_1): SO3Linear(in_features=128, out_features=512, lmax=4, bias=True)
+        (scalar_mlp): Sequential(
+          (0): LinearSwiGLU(
+            (linear): Linear(in_features=128, out_features=1024, bias=True)
+            (act): SwiGLU(backend=torch)
+          )
+          (1): Identity()
+        )
+        (so3_grid): SO3Grid(lmax=4, mmax=4, lat_resolution=14, long_resolution=14, use_m_primary=False)
+        (grid_mlp): GatedSwiGLUGridMLP(
+          (gating_linear): Linear(in_features=128, out_features=512, bias=True)
+          (gate_act): Sigmoid()
+          (grid_linear_1): Linear(in_features=512, out_features=1024, bias=False)
+          (grid_drop): Identity()
+          (grid_linear_2): Linear(in_features=512, out_features=512, bias=False)
+        )
+        (so3_linear_2): SO3Linear(in_features=512, out_features=128, lmax=4, bias=True)
+      )
+    )
+  )
+  (norm): EquivariantMergeLayerNorm(lmax=4, num_channels=128, eps=1e-05, std_balance_degrees=True, centering=True)
+  (energy_block): ScalarFeedForwardNetwork(
+    (linear_1): Linear(in_features=128, out_features=512, bias=True)
+    (act): SiLU()
+    (dropout): Identity()
+    (linear_2): Linear(in_features=512, out_features=1, bias=True)
+  )
+)
+INFO:root:Loaded EquiformerV3_OC with 30333409 parameters.
+INFO:root:Loading checkpoint in inference-only mode, not loading keys associated with trainer state!

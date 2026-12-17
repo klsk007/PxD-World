@@ -1,0 +1,34 @@
+data_image0
+_chemical_formula_structural       ScCuH6Ru
+_chemical_formula_sum              "Sc1 Cu1 H6 Ru1"
+_cell_length_a       4.61243951002686
+_cell_length_b       4.612439275810877
+_cell_length_c       4.612439496988091
+_cell_angle_alpha    59.99999430547647
+_cell_angle_beta     59.99999878312923
+_cell_angle_gamma    59.99999623065637
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Sc  Sc1       1.0  0.25000011338577965  0.24999996899278076  0.2499999420077727  1.0000
+  Cu  Cu1       1.0  0.7499999158463863  0.750000128208372  0.7500000616313136  1.0000
+  H   H1        1.0  0.741310660983367  0.7413105651169531  0.2586894257649041  1.0000
+  H   H2        1.0  0.2586896552430332  0.74131037241113  0.25868959069318226  1.0000
+  H   H3        1.0  0.7413104360484789  0.25868950502078747  0.25868958770732803  1.0000
+  H   H4        1.0  0.2586898183514677  0.25868974045509335  0.7413102247111794  1.0000
+  H   H5        1.0  0.7413110240755508  0.2586890854674738  0.7413109118002653  1.0000
+  H   H6        1.0  0.2586895466288989  0.7413104783058478  0.7413104699367052  1.0000
+  Ru  Ru1       1.0  0.9999988317847801  1.6018894955122753e-07  0.999999780902845  1.0000

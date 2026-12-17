@@ -1,0 +1,41 @@
+Wed Dec 16 17:04:43 CST 2026 node23 balance.py 1 4
+NVIDIA L40, 45259 MiB
+{'script_sha256': '97f22287ad28abbb86da5cf8e72b86bbad6435368aac41c26879e188a25ac086', 'checkpoint_sha256': '14ba582eaf353ecaf6d6fa83b95f42bbf0eb193d4502da21a8f2e552218e839b', 'backbone_sha256': '1c4b9139c1a14094ed724c3addd584ce07afaf0032e1ec77490d2c60ed8b8a2b', 'decoder_parameters': 0, 'dft_calls': 0, 'seed': 42, 'device': 'NVIDIA L40', 'hostname': 'node23', 'job_id': None, 'initialization_s': 16.75685205310583}
+start fa1295d01a
+done fa1295d01a stable 52.47829121239641 19.105224639177322
+promoted fa1295d01a
+start df13e70d8a
+done df13e70d8a stable 34.606009256864844 19.46091803908348
+start c7aab95106
+done c7aab95106 stable 2.687755909004419 19.954932779073715
+start b23b7a8618
+done b23b7a8618 stable 59.370709596488645 10.693487621843815
+
+Sender: Unischeduler System <xin.chen@login01>
+Subject: Job 328636: <bash /public/home/xin.chen/running/PxD_EPC/gnome_supercond_screen/gpu.sh balance.py 1 4> Done
+
+Job <bash /public/home/xin.chen/running/PxD_EPC/gnome_supercond_screen/gpu.sh balance.py 1 4> was submitted from host <login01> by user <xin.chen>.
+Job was executed on host(s) <8*node23>, in queue <gpu>, as user <xin.chen>.
+</public/home/xin.chen> was used as the home directory.
+</public/home/xin.chen/running/PxD_EPC/gnome_supercond_screen> was used as the working directory.
+Started at 2026-12-16 17:04:43
+Results reported at 2026-12-16 17:06:23
+
+Your job looked like:
+
+------------------------------------------------------------
+# User input
+bash /public/home/xin.chen/running/PxD_EPC/gnome_supercond_screen/gpu.sh balance.py 1 4
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+		CPU time:       76.66 sec.
+		Max Memory:     2.5 GB
+		Max Processes:  3
+
+
+The output (if any) follows:
+

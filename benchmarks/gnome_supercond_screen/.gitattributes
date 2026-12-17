@@ -1,0 +1,11 @@
+*.py text eol=lf
+*.sh text eol=lf
+*.cif -text
+*.traj -text
+*.upf -text
+*.json -text
+*.out -text
+*.in -text
+*.csv -text
+*.log -text
+*.sha256 text eol=lf

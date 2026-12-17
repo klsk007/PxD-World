@@ -1,0 +1,319 @@
+{
+  "script_sha256": "c3b73413f21bacafa42ab0a3336377c7660e57991968b6ab93a809365fa573ac",
+  "threshold_meV": -0.5,
+  "method": "Same IFC, origin-averaged shortest images, translations excluded at Gamma",
+  "candidates": {
+    "MgZrH6Ru": {
+      "id": "MgZrH6Ru",
+      "files_sha256": {
+        "modes.npz": "cd823ef8dfbb835201c274437f4910f15594afafdd8d3633c74fa559726b0ead",
+        "stability.npz": "b1db2bf9345e7689ca77ad76d130bc7ecb3dd07aad46a7cd8d713c96c4cd881f",
+        "result.json": "590e39ce76f9e2beda25f67eb407a6c8de6c91b14375d18f1639def58e74aa45"
+      },
+      "commensurate_max_error_meV": 3.5438318946034997e-13,
+      "stability_max_error_meV": 9.86322135076989e-13,
+      "signs_verified": true,
+      "meshes": {
+        "6x6x6": {
+          "min_nontranslation_meV": 3.1563411462257056,
+          "min_q": [
+            0.8333333333333334,
+            0.0,
+            0.8333333333333334
+          ],
+          "min_branch_1based": 1,
+          "count_negative": 0,
+          "count_below_limit": 0,
+          "dynamically_stable": true
+        },
+        "12x12x12": {
+          "min_nontranslation_meV": 1.467521550083141,
+          "min_q": [
+            0.9166666666666666,
+            0.0,
+            0.9166666666666666
+          ],
+          "min_branch_1based": 1,
+          "count_negative": 0,
+          "count_below_limit": 0,
+          "dynamically_stable": true
+        }
+      },
+      "classification_changed": false,
+      "elapsed_s": 0.226113099954091
+    },
+    "CaZrH6Ru": {
+      "id": "CaZrH6Ru",
+      "files_sha256": {
+        "modes.npz": "714b0bb0589f77ea71bfe776d05e032f48ca90daa6638d96149004088a1c7ece",
+        "stability.npz": "8a5c89159733eca9059e992d72e7097600d8d8b64eb45df62726a40562a3bb35",
+        "result.json": "12d29b591b05a6966cd86db33f6142afb68efa4d710fd97193d4e364e2b61aea"
+      },
+      "commensurate_max_error_meV": 4.014566457044566e-13,
+      "stability_max_error_meV": 1.2247980407664727e-12,
+      "signs_verified": true,
+      "meshes": {
+        "6x6x6": {
+          "min_nontranslation_meV": 4.246923565022021,
+          "min_q": [
+            0.16666666666666666,
+            0.16666666666666666,
+            0.0
+          ],
+          "min_branch_1based": 1,
+          "count_negative": 0,
+          "count_below_limit": 0,
+          "dynamically_stable": true
+        },
+        "12x12x12": {
+          "min_nontranslation_meV": 2.0998263375063395,
+          "min_q": [
+            0.0,
+            0.08333333333333333,
+            0.08333333333333333
+          ],
+          "min_branch_1based": 1,
+          "count_negative": 0,
+          "count_below_limit": 0,
+          "dynamically_stable": true
+        }
+      },
+      "classification_changed": false,
+      "elapsed_s": 0.2257005000137724
+    },
+    "LiNbH6Ru": {
+      "id": "LiNbH6Ru",
+      "files_sha256": {
+        "modes.npz": "1b60d1c095b10f0c4ea6bdddfd314339a294f3bcbc1d14f5bac12cf20b1cadaf",
+        "stability.npz": "01949b4c31c30159cb9a5cd4e6f261802080bb6ff5ccbb7d5ac82998dd9013b6",
+        "result.json": "035ff23319dfbc176fbc605ff537c7082b758752c73b6f15f61ca8789b77f752"
+      },
+      "commensurate_max_error_meV": 4.192202140984591e-13,
+      "stability_max_error_meV": 1.092903545441004e-12,
+      "signs_verified": true,
+      "meshes": {
+        "6x6x6": {
+          "min_nontranslation_meV": 1.1097554205751703,
+          "min_q": [
+            0.16666666666666666,
+            0.16666666666666666,
+            0.0
+          ],
+          "min_branch_1based": 1,
+          "count_negative": 0,
+          "count_below_limit": 0,
+          "dynamically_stable": true
+        },
+        "12x12x12": {
+          "min_nontranslation_meV": -1.4589808988470854,
+          "min_q": [
+            0.9166666666666666,
+            0.9166666666666666,
+            0.0
+          ],
+          "min_branch_1based": 1,
+          "count_negative": 8,
+          "count_below_limit": 6,
+          "dynamically_stable": false
+        }
+      },
+      "classification_changed": true,
+      "elapsed_s": 0.21994450001511723
+    },
+    "NaNbH6Ru": {
+      "id": "NaNbH6Ru",
+      "files_sha256": {
+        "modes.npz": "ce17a065641a42b253ee8f37299e075f5c88055d6cf6e41680d60ce96413c405",
+        "stability.npz": "b52e2434235c9c42546bcf14aa367deea30aa4b7da2a134875ddb1634f157017",
+        "result.json": "a7101b47d289ff27181f25355fe357fbfe3831266e54dcee60b00fc3e61e3726"
+      },
+      "commensurate_max_error_meV": 1.035171948160496e-12,
+      "stability_max_error_meV": 9.741651929573436e-12,
+      "signs_verified": true,
+      "meshes": {
+        "6x6x6": {
+          "min_nontranslation_meV": -26.264423555727642,
+          "min_q": [
+            0.0,
+            0.8333333333333334,
+            0.8333333333333334
+          ],
+          "min_branch_1based": 1,
+          "count_negative": 588,
+          "count_below_limit": 588,
+          "dynamically_stable": false
+        },
+        "12x12x12": {
+          "min_nontranslation_meV": -26.348695606348617,
+          "min_q": [
+            0.0,
+            0.08333333333333333,
+            0.08333333333333333
+          ],
+          "min_branch_1based": 1,
+          "count_negative": 4672,
+          "count_below_limit": 4670,
+          "dynamically_stable": false
+        }
+      },
+      "classification_changed": false,
+      "elapsed_s": 0.20754470000974834
+    },
+    "LiMgZr2H12Ru2": {
+      "id": "LiMgZr2H12Ru2",
+      "files_sha256": {
+        "modes.npz": "547382d44d77433def50c02b393b602c06ecf0dd4fe267c90c302c751aab5a8f",
+        "stability.npz": "5147d0ac189965daf46cbf359223f1607f8033cae6c37a57c2cd457dbea18b8f",
+        "result.json": "278a148d18ed3ddbfb0f6ea28384a02a653d5c889d86f0ccf1c91b4249135556"
+      },
+      "commensurate_max_error_meV": 2.291500322826323e-13,
+      "stability_max_error_meV": 1.3096190798478347e-12,
+      "signs_verified": true,
+      "meshes": {
+        "6x6x6": {
+          "min_nontranslation_meV": 1.6855057835983347,
+          "min_q": [
+            0.16666666666666666,
+            0.0,
+            0.0
+          ],
+          "min_branch_1based": 1,
+          "count_negative": 0,
+          "count_below_limit": 0,
+          "dynamically_stable": true
+        },
+        "12x12x12": {
+          "min_nontranslation_meV": -0.4316575491985028,
+          "min_q": [
+            0.08333333333333333,
+            0.0,
+            0.0
+          ],
+          "min_branch_1based": 1,
+          "count_negative": 2,
+          "count_below_limit": 0,
+          "dynamically_stable": true
+        }
+      },
+      "classification_changed": false,
+      "elapsed_s": 0.7835623999708332
+    },
+    "Li2ZrNbH12Ru2": {
+      "id": "Li2ZrNbH12Ru2",
+      "files_sha256": {
+        "modes.npz": "a01cbb19a15e8f4cf1d6b11b998fbdd577b6154dcf49681e286b068a12a5bf11",
+        "stability.npz": "a9873b683f00b71549fe8c656f759719291fba8ad12130fa314b7466a21e176c",
+        "result.json": "d1a3ef1a3e0614a7fa1fd2ac99bff8cfccb151fb9e079e12407a82dd8ea18652"
+      },
+      "commensurate_max_error_meV": 3.410605131648481e-13,
+      "stability_max_error_meV": 1.5587531265737198e-12,
+      "signs_verified": true,
+      "meshes": {
+        "6x6x6": {
+          "min_nontranslation_meV": 1.9471043998316206,
+          "min_q": [
+            0.16666666666666666,
+            0.0,
+            0.0
+          ],
+          "min_branch_1based": 1,
+          "count_negative": 0,
+          "count_below_limit": 0,
+          "dynamically_stable": true
+        },
+        "12x12x12": {
+          "min_nontranslation_meV": 0.9213888831805478,
+          "min_q": [
+            0.08333333333333333,
+            0.0,
+            0.0
+          ],
+          "min_branch_1based": 1,
+          "count_negative": 0,
+          "count_below_limit": 0,
+          "dynamically_stable": true
+        }
+      },
+      "classification_changed": false,
+      "elapsed_s": 0.8115965000470169
+    },
+    "NaCaZr2H12Ru2": {
+      "id": "NaCaZr2H12Ru2",
+      "files_sha256": {
+        "modes.npz": "0d06982aada5a076ac6a284f5652e42466db08f9bc9b0c8d33115c8c6ce0bfc4",
+        "stability.npz": "a22a290e083872969a1981cbf26f09ba26024a0c8e088790d11a1f7f7d3fe50b",
+        "result.json": "6f712627fb466f34304e660ae393875a8c75bc3db61813bd7c6cc55a45481564"
+      },
+      "commensurate_max_error_meV": 9.610090501155355e-13,
+      "stability_max_error_meV": 8.695266728864226e-13,
+      "signs_verified": true,
+      "meshes": {
+        "6x6x6": {
+          "min_nontranslation_meV": -3.5407174659262126,
+          "min_q": [
+            0.5,
+            0.0,
+            0.0
+          ],
+          "min_branch_1based": 1,
+          "count_negative": 10,
+          "count_below_limit": 10,
+          "dynamically_stable": false
+        },
+        "12x12x12": {
+          "min_nontranslation_meV": -3.5407174659262126,
+          "min_q": [
+            0.5,
+            0.0,
+            0.0
+          ],
+          "min_branch_1based": 1,
+          "count_negative": 66,
+          "count_below_limit": 66,
+          "dynamically_stable": false
+        }
+      },
+      "classification_changed": false,
+      "elapsed_s": 0.8088529999949969
+    },
+    "Na2ZrNbH12Ru2": {
+      "id": "Na2ZrNbH12Ru2",
+      "files_sha256": {
+        "modes.npz": "034c991af7e0d838af4228e516a024b75c3ac18f80dff082114f905c467ca43c",
+        "stability.npz": "a95afc589783025ae401f094fd8c01219e4bb3ac0d2570975c21ea1880270906",
+        "result.json": "1e3da7282f381966f69a8456f1bd33e5b4a1282a855ffdb436f7305af3cc0c28"
+      },
+      "commensurate_max_error_meV": 8.393286066166183e-13,
+      "stability_max_error_meV": 3.9757086511826856e-12,
+      "signs_verified": true,
+      "meshes": {
+        "6x6x6": {
+          "min_nontranslation_meV": -5.5477922482320885,
+          "min_q": [
+            0.5,
+            0.0,
+            0.5
+          ],
+          "min_branch_1based": 1,
+          "count_negative": 36,
+          "count_below_limit": 36,
+          "dynamically_stable": false
+        },
+        "12x12x12": {
+          "min_nontranslation_meV": -5.5477922482320885,
+          "min_q": [
+            0.5,
+            0.0,
+            0.5
+          ],
+          "min_branch_1based": 1,
+          "count_negative": 400,
+          "count_below_limit": 398,
+          "dynamically_stable": false
+        }
+      },
+      "classification_changed": false,
+      "elapsed_s": 0.8039508999790996
+    }
+  }
+}

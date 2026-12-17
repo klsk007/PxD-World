@@ -1,0 +1,6 @@
+&input
+ flfrc='phonon.fc', asr='crystal',
+ la2F=.true., el_ph_nsigma=10,
+ dos=.true., flfrq='dos.freq', flvec=' ', fldos='phonon.dos',
+ nk1=12, nk2=12, nk3=12, ndos=4001, degauss=0.0,
+/

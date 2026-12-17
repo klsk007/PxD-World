@@ -1,0 +1,12 @@
+{
+  "client": "Windows curl.exe",
+  "transfer_seconds_from_curl": {
+    "stable_materials_summary.csv": 9.423631,
+    "by_id.zip": 28.569042
+  },
+  "authentication": "Local Schannel could not verify the certificate. Downloaded public data with local certificate verification disabled, then checked byte length and MD5 against each independent HTTPS HEAD result on hpclogin with normal TLS verification.",
+  "verified_gcs_generation": {
+    "stable_materials_summary.csv": "1733766213874196",
+    "by_id.zip": "1733766207733573"
+  }
+}

@@ -1,0 +1,41 @@
+&CONTROL
+ calculation='vc-relax', prefix='audit', outdir='./out_raw',
+ pseudo_dir='/public/home/xin.chen/running/PxD_EPC/gnome_supercond_screen/pseudo',
+ tprnfor=.true., tstress=.true., disk_io='low',
+ forc_conv_thr=1.0d-4, etot_conv_thr=1.0d-6, nstep=100,
+/
+&SYSTEM
+ ibrav=0, nosym=.true., nat=9, ntyp=4, nbnd=34,
+ ecutwfc=96.0, ecutrho=384.0,
+ occupations='smearing', smearing='gauss', degauss=0.02000, nspin=1,
+/
+&ELECTRONS
+ conv_thr=1.0d-10, electron_maxstep=200, mixing_beta=0.40,
+/
+&IONS
+ ion_dynamics='bfgs',
+/
+&CELL
+ cell_dynamics='bfgs', press=0.0, press_conv_thr=0.2, cell_dofree='all',
+/
+ATOMIC_SPECIES
+Na 22.98976928 Na.upf
+Zr 91.22400000 Zr.upf
+H 1.00800000 H.upf
+Ru 101.07000000 Ru.upf
+CELL_PARAMETERS angstrom
+4.78802129978712 0.00000000000000 0.00000000000000
+2.39401159426488 4.14654763687764 0.00000000000000
+2.39401107575616 1.38218254479021 3.90940195217369
+ATOMIC_POSITIONS crystal
+Na 0.75000007455815 0.74999985123726 0.75000015815297
+Zr 0.24999999998738 0.25000009361025 0.24999983211789
+H 0.74565024638447 0.74565024695608 0.25434980791008
+H 0.25434990937484 0.74565011030997 0.25434993798674
+H 0.74565002076540 0.25435000718410 0.25435000088030
+H 0.25435006851505 0.25435011217989 0.74564996318656
+H 0.74564992763637 0.25435013238612 0.74564994266103
+H 0.25435008618166 0.74564998210906 0.74565000453135
+Ru 0.99999966318314 0.99999946546017 0.00000034663982
+K_POINTS automatic
+8 8 8 0 0 0

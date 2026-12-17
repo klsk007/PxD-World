@@ -1,0 +1,34 @@
+data_image0
+_chemical_formula_structural       NaLaH6Os
+_chemical_formula_sum              "Na1 La1 H6 Os1"
+_cell_length_a       5.194726186652256
+_cell_length_b       5.194725794310804
+_cell_length_c       5.1947254624928165
+_cell_angle_alpha    59.99999461131478
+_cell_angle_beta     59.999994024018044
+_cell_angle_gamma    59.999996449852596
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Na  Na1       1.0  0.7500004996309508  0.7500004693586358  0.7500005297594278  1.0000
+  La  La1       1.0  0.2500012350386768  0.2500011066787962  0.25000100215130083  1.0000
+  H   H1        1.0  0.7652811307402816  0.23471930446361072  0.23471932979366922  1.0000
+  H   H2        1.0  0.23471926869538995  0.7652811483899097  0.23471935886169365  1.0000
+  H   H3        1.0  0.7652830505329806  0.7652830222088113  0.23471766198900776  1.0000
+  H   H4        1.0  0.23471931733149642  0.2347193812657574  0.7652811964107115  1.0000
+  H   H5        1.0  0.7652828435651269  0.2347178722248344  0.7652829258926889  1.0000
+  H   H6        1.0  0.2347175960614359  0.7652830731231036  0.7652830290959509  1.0000
+  Os  Os1       1.0  0.999998057853206  0.999997622757913  0.999997966879013  1.0000

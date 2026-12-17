@@ -1,0 +1,205 @@
+{
+  "id": "2cfcca8bd6",
+  "pseudo": {
+    "Nb": {
+      "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Nb/Nb_std.upf",
+      "git_blob": "4f0e985434eb9c51bf9d3faa81aaaf97d828c39f",
+      "sha256": "3fa51732ec4a6374f3581dd0d8a8f57a7ccb7b66304f983251e6122a2c21bd00",
+      "z_valence": 13.0,
+      "nlcc": true,
+      "n_beta": 6
+    },
+    "Mo": {
+      "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Mo/Mo_std.upf",
+      "git_blob": "a245fe983727d78b9d630f40ebb8566135f8184c",
+      "sha256": "7a392dee2cc7088d02184ddefa73b709f11e266fdde348a08eeaf8ea2870e448",
+      "z_valence": 14.0,
+      "nlcc": true,
+      "n_beta": 6
+    },
+    "H": {
+      "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/H/H_std.upf",
+      "git_blob": "0eb31aa247cd9a5f6179471af1934d2bf76956ed",
+      "sha256": "38add5ec2a81b907d7ae0891de1d8353c5d60f4b53b27ed854f05c2a955d7ddf",
+      "z_valence": 1.0,
+      "nlcc": false,
+      "n_beta": 3
+    }
+  },
+  "nelec": 31,
+  "nbnd": 28,
+  "fft_grid": [
+    40,
+    40,
+    54
+  ],
+  "k_mesh": [
+    6,
+    6,
+    6
+  ],
+  "ecutwfc_Ry": 96,
+  "ecutrho_Ry": 384,
+  "gaussian_mRy": 20,
+  "structure_sha256": "cd5c5b660ca43271b168a47e805b394ebf71289ba3fffcdcfd9c71a3ea53f605",
+  "scf_in_sha256": "fdcd30d100e19755b7655d129ab4e2064839bac2f51f95a164d4f6bc528af829",
+  "script_sha256": "cf4113ea11c8c022a86918c00cbc85709ac482804cda7e9f48a943413f31663c"
+}
+   JOB DONE.
+{
+  "metallic": true,
+  "classification": "metal",
+  "band_gap_eV": 0.0,
+  "signed_indirect_gap_eV": null,
+  "min_direct_gap_eV": null,
+  "valence_max_eV": null,
+  "conduction_min_eV": null,
+  "odd_nelec": true,
+  "bands_straddling_qe_fermi_one_based": [
+    15,
+    16,
+    17
+  ],
+  "qe_fermi_eV": 15.950068144981561,
+  "N_EF_states_eV_cell": 1.7105898101777923,
+  "dos": [
+    {
+      "sigma_mRy": 15,
+      "gaussian_fermi_eV": 15.941090994246618,
+      "dos_per_spin_eV": 0.790294511665206,
+      "dos_both_spins_eV": 1.580589023330412
+    },
+    {
+      "sigma_mRy": 20,
+      "gaussian_fermi_eV": 15.950068144971182,
+      "dos_per_spin_eV": 0.8552949050888962,
+      "dos_both_spins_eV": 1.7105898101777923
+    },
+    {
+      "sigma_mRy": 25,
+      "gaussian_fermi_eV": 15.955454704111663,
+      "dos_per_spin_eV": 0.9232856724999949,
+      "dos_both_spins_eV": 1.8465713449999899
+    }
+  ],
+  "gaussian_tail_diagnostic_only": false,
+  "min_top_band_margin_eV": 9.937190302218724,
+  "id": "2cfcca8bd6",
+  "converged": true,
+  "input": {
+    "id": "2cfcca8bd6",
+    "pseudo": {
+      "Nb": {
+        "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Nb/Nb_std.upf",
+        "git_blob": "4f0e985434eb9c51bf9d3faa81aaaf97d828c39f",
+        "sha256": "3fa51732ec4a6374f3581dd0d8a8f57a7ccb7b66304f983251e6122a2c21bd00",
+        "z_valence": 13.0,
+        "nlcc": true,
+        "n_beta": 6
+      },
+      "Mo": {
+        "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Mo/Mo_std.upf",
+        "git_blob": "a245fe983727d78b9d630f40ebb8566135f8184c",
+        "sha256": "7a392dee2cc7088d02184ddefa73b709f11e266fdde348a08eeaf8ea2870e448",
+        "z_valence": 14.0,
+        "nlcc": true,
+        "n_beta": 6
+      },
+      "H": {
+        "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/H/H_std.upf",
+        "git_blob": "0eb31aa247cd9a5f6179471af1934d2bf76956ed",
+        "sha256": "38add5ec2a81b907d7ae0891de1d8353c5d60f4b53b27ed854f05c2a955d7ddf",
+        "z_valence": 1.0,
+        "nlcc": false,
+        "n_beta": 3
+      }
+    },
+    "nelec": 31,
+    "nbnd": 28,
+    "fft_grid": [
+      40,
+      40,
+      54
+    ],
+    "k_mesh": [
+      6,
+      6,
+      6
+    ],
+    "ecutwfc_Ry": 96,
+    "ecutrho_Ry": 384,
+    "gaussian_mRy": 20,
+    "structure_sha256": "cd5c5b660ca43271b168a47e805b394ebf71289ba3fffcdcfd9c71a3ea53f605",
+    "scf_in_sha256": "fdcd30d100e19755b7655d129ab4e2064839bac2f51f95a164d4f6bc528af829",
+    "script_sha256": "cf4113ea11c8c022a86918c00cbc85709ac482804cda7e9f48a943413f31663c"
+  },
+  "equilibrium_scf_runs": 1,
+  "displaced_dft_probes": 0,
+  "pressure_GPa": -1.2241197223045732,
+  "stress_compression_positive_GPa": [
+    [
+      -1.0190285038340556,
+      3.978014167170299e-06,
+      -7.374092573708549e-07
+    ],
+    [
+      3.978014167170299e-06,
+      -1.0190275333409164,
+      1.2727272842314172e-05
+    ],
+    [
+      -7.374092573708549e-07,
+      1.2727272842314172e-05,
+      -1.6343031297387478
+    ]
+  ],
+  "fmax_eV_A": 0.032255669706669696,
+  "qe_version": "7.6",
+  "scf_iterations": 12,
+  "scf_error_Ha": 5.78955733843465e-13,
+  "energy_Ha": -134.9224180485467,
+  "pw_wall_s": 28.65071892738342,
+  "wave_norm_max_error": 1.4656729752584025e-14,
+  "integrated_electrons": 31.000000000017792,
+  "mpi_wall_s": 31.69283175468445,
+  "hostname": "node22",
+  "job_id": "328647",
+  "start_utc": "2026-12-16T09:10:28.683776+00:00",
+  "end_utc": "2026-12-16T09:11:00.376607+00:00",
+  "sha256": {
+    "data-file-schema.xml": "0204f2c71ef1e668d24c5b2539104a3ef18c8b11f681daf704e554487ff311ed",
+    "charge-density.hdf5": "fe93ee5fc4376b23ae01e7fe70a2177d5961604e84ae799b1e689f2f7423fe3b",
+    "scf.out": "1687a070464eef8b3a560c62665bf047bc06c2b34070af546cabc3e479247473",
+    "bands.npz": "3a00bf8f94cede37a3e4a48152ae92b8d899089b38bdd66fe0fa28fcaa8fb0a2"
+  },
+  "audit_wall_s": 6.870303593575954
+}
+
+Sender: Unischeduler System <xin.chen@login01>
+Subject: Job 328647: <bash /public/home/xin.chen/running/PxD_EPC/gnome_supercond_screen/qe_run.sh run 2cfcca8bd6 72> Done
+
+Job <bash /public/home/xin.chen/running/PxD_EPC/gnome_supercond_screen/qe_run.sh run 2cfcca8bd6 72> was submitted from host <login01> by user <xin.chen>.
+Job was executed on host(s) <72*node22>, in queue <normal>, as user <xin.chen>.
+</public/home/xin.chen> was used as the home directory.
+</public/home/xin.chen/running/PxD_EPC/gnome_supercond_screen> was used as the working directory.
+Started at 2026-12-16 17:10:26
+Results reported at 2026-12-16 17:11:08
+
+Your job looked like:
+
+------------------------------------------------------------
+# User input
+bash /public/home/xin.chen/running/PxD_EPC/gnome_supercond_screen/qe_run.sh run 2cfcca8bd6 72
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+		CPU time:       2099.49 sec.
+		Max Memory:     5.3 GB
+		Max Processes:  76
+
+
+The output (if any) follows:
+

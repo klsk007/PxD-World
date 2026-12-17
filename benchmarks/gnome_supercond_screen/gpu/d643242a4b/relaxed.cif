@@ -1,0 +1,31 @@
+data_image0
+_chemical_formula_structural       LiNbH4
+_chemical_formula_sum              "Li1 Nb1 H4"
+_cell_length_a       3.0447635943046074
+_cell_length_b       3.0447638962247883
+_cell_length_c       4.958779009684038
+_cell_angle_alpha    89.99999822036702
+_cell_angle_beta     89.99999952548016
+_cell_angle_gamma    90.00000073988657
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Li  Li1       1.0  0.5000000096421734  0.4999999817996244  0.4999999549738783  1.0000
+  Nb  Nb1       1.0  5.315215411429261e-08  6.135995443850454e-08  7.631251158253325e-08  1.0000
+  H   H1        1.0  0.4999999609837833  0.9999999894299663  0.7538813222843022  1.0000
+  H   H2        1.0  0.9999999986737886  0.4999999504029996  0.24611865447751927  1.0000
+  H   H3        1.0  0.4999999918966343  1.3793364449234733e-08  0.24611868682634877  1.0000
+  H   H4        1.0  0.9999999815198733  0.5000000048723447  0.7538813003640057  1.0000

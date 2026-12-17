@@ -1,0 +1,33 @@
+data_image0
+_chemical_formula_structural       Sc2TaNbN4
+_chemical_formula_sum              "Sc2 Ta1 Nb1 N4"
+_cell_length_a       3.08508781800062
+_cell_length_b       3.0850878697737163
+_cell_length_c       10.637781638346517
+_cell_angle_alpha    89.99999980159402
+_cell_angle_beta     90.00000026405613
+_cell_angle_gamma    120.00000068220116
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Sc  Sc1       1.0  0.9999999950678058  3.2889516352124973e-10  0.9996126362567844  1.0000
+  Sc  Sc2       1.0  0.9999999885577298  0.9999999925397595  0.5003873794807404  1.0000
+  Ta  Ta1       1.0  0.66666656243613  0.33333342946022176  0.7500000199978276  1.0000
+  Nb  Nb1       1.0  0.3333334359260529  0.6666665372765708  0.25000000271511663  1.0000
+  N   N1        1.0  0.3333333818509057  0.6666666699331051  0.6248749748847374  1.0000
+  N   N2        1.0  0.6666666280980738  0.33333336714132167  0.37708848223911334  1.0000
+  N   N3        1.0  0.6666666640190875  0.3333333542426168  0.12291151393371677  1.0000
+  N   N4        1.0  0.33333334329517844  0.6666666485543794  0.8751249920306512  1.0000

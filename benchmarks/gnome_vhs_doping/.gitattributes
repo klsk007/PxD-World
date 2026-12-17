@@ -1,0 +1,5 @@
+# Preserve exact checked bytes of QE, model and verification artifacts.
+* -text
+*.png binary
+*.npz binary
+*.traj binary

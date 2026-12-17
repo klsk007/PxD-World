@@ -1,0 +1,33 @@
+data_image0
+_chemical_formula_structural       LiZr3N4
+_chemical_formula_sum              "Li1 Zr3 N4"
+_cell_length_a       5.559752423406368
+_cell_length_b       5.5597523157524265
+_cell_length_c       5.559752796967032
+_cell_angle_alpha    131.9850075240753
+_cell_angle_beta     131.98500058355302
+_cell_angle_gamma    70.2527155722595
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Li  Li1       1.0  0.2500000001059396  0.7499999961301613  0.49999999297552516  1.0000
+  Zr  Zr1       1.0  0.5000000159123058  0.4999999622928928  0.9999999993903529  1.0000
+  Zr  Zr2       1.0  0.9999999690662914  1.9788579484602787e-08  0.9999999770073859  1.0000
+  Zr  Zr3       1.0  0.7499999995913563  0.24999997717712305  0.4999999929287426  1.0000
+  N   N1        1.0  0.749987704060765  0.7499876727493849  0.9999999774040883  1.0000
+  N   N2        1.0  0.25001228041894924  0.2500123060038987  1.9122474309745422e-09  1.0000
+  N   N3        1.0  0.9919092872811993  0.4919092964462181  0.5000000384366953  1.0000
+  N   N4        1.0  0.5080907382460834  0.008090769098695825  0.5000000192038332  1.0000

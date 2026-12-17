@@ -1,0 +1,47 @@
+Wed Dec 16 17:03:54 CST 2026 node26 balance.py 6 5
+NVIDIA L40, 45134 MiB
+{'script_sha256': '97f22287ad28abbb86da5cf8e72b86bbad6435368aac41c26879e188a25ac086', 'checkpoint_sha256': '14ba582eaf353ecaf6d6fa83b95f42bbf0eb193d4502da21a8f2e552218e839b', 'backbone_sha256': '1c4b9139c1a14094ed724c3addd584ce07afaf0032e1ec77490d2c60ed8b8a2b', 'decoder_parameters': 0, 'dft_calls': 0, 'seed': 42, 'device': 'NVIDIA L40', 'hostname': 'node26', 'job_id': None, 'initialization_s': 16.783263444900513}
+start f19c8bcd10
+done f19c8bcd10 stable 59.03654744053463 45.65675637125969
+promoted f19c8bcd10
+start d0eff11ca6
+done d0eff11ca6 stable 66.26732962453512 37.24382055550814
+promoted d0eff11ca6
+start c04515acbd
+done c04515acbd stable 5.259834698119334 25.857694789767265
+promoted c04515acbd
+start 9da5dc10e1
+done 9da5dc10e1 stable 34.37280218234965 18.845241606235504
+promoted 9da5dc10e1
+start 74dca4ff32
+done 74dca4ff32 stable 7.553677271048326 15.877418920397758
+promoted 74dca4ff32
+
+Sender: Unischeduler System <xin.chen@login01>
+Subject: Job 328635: <bash /public/home/xin.chen/running/PxD_EPC/gnome_supercond_screen/gpu.sh balance.py 6 5> Done
+
+Job <bash /public/home/xin.chen/running/PxD_EPC/gnome_supercond_screen/gpu.sh balance.py 6 5> was submitted from host <login01> by user <xin.chen>.
+Job was executed on host(s) <8*node26>, in queue <gpu>, as user <xin.chen>.
+</public/home/xin.chen> was used as the home directory.
+</public/home/xin.chen/running/PxD_EPC/gnome_supercond_screen> was used as the working directory.
+Started at 2026-12-16 17:03:53
+Results reported at 2026-12-16 17:06:48
+
+Your job looked like:
+
+------------------------------------------------------------
+# User input
+bash /public/home/xin.chen/running/PxD_EPC/gnome_supercond_screen/gpu.sh balance.py 6 5
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+		CPU time:       152.87 sec.
+		Max Memory:     2.5 GB
+		Max Processes:  3
+
+
+The output (if any) follows:
+

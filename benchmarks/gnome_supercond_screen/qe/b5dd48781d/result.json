@@ -1,0 +1,124 @@
+{
+  "metallic": false,
+  "classification": "sampled_gap",
+  "band_gap_eV": 3.4095433157091852,
+  "signed_indirect_gap_eV": 3.4095433157091852,
+  "min_direct_gap_eV": 3.7536845441397486,
+  "valence_max_eV": 3.7595809976833685,
+  "conduction_min_eV": 7.169124313392554,
+  "odd_nelec": false,
+  "bands_straddling_qe_fermi_one_based": [],
+  "qe_fermi_eV": 5.453369935410302,
+  "N_EF_states_eV_cell": 3.2125776224184955e-18,
+  "dos": [
+    {
+      "sigma_mRy": 15,
+      "gaussian_fermi_eV": 5.468620368480869,
+      "dos_per_spin_eV": 1.0583060388645504e-31,
+      "dos_both_spins_eV": 2.1166120777291008e-31
+    },
+    {
+      "sigma_mRy": 20,
+      "gaussian_fermi_eV": 5.473050433404885,
+      "dos_per_spin_eV": 1.6062888112092478e-18,
+      "dos_both_spins_eV": 3.2125776224184955e-18
+    },
+    {
+      "sigma_mRy": 25,
+      "gaussian_fermi_eV": 5.47691555259169,
+      "dos_per_spin_eV": 2.031720500240522e-12,
+      "dos_both_spins_eV": 4.063441000481044e-12
+    }
+  ],
+  "gaussian_tail_diagnostic_only": true,
+  "min_top_band_margin_eV": 9.83135239170339,
+  "id": "b5dd48781d",
+  "converged": true,
+  "input": {
+    "id": "b5dd48781d",
+    "pseudo": {
+      "Li": {
+        "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Li/Li_std.upf",
+        "git_blob": "a64c42c1c346bdb8b06b1867f9cda975e48a6f9f",
+        "sha256": "624e3e059780d686fe878f7879686a9452edf2256a7711b1004e730d1d94c6b1",
+        "z_valence": 3.0,
+        "nlcc": false,
+        "n_beta": 4
+      },
+      "Hf": {
+        "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Hf/Hf_std.upf",
+        "git_blob": "7b581db32aafbb759164df0526abda1edd710265",
+        "sha256": "d07d52110056548980792a7eb8b696f7c5a1c0945a126dfd1ddb90ea98186003",
+        "z_valence": 12.0,
+        "nlcc": true,
+        "n_beta": 8
+      },
+      "H": {
+        "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/H/H_std.upf",
+        "git_blob": "0eb31aa247cd9a5f6179471af1934d2bf76956ed",
+        "sha256": "38add5ec2a81b907d7ae0891de1d8353c5d60f4b53b27ed854f05c2a955d7ddf",
+        "z_valence": 1.0,
+        "nlcc": false,
+        "n_beta": 3
+      }
+    },
+    "nelec": 24,
+    "nbnd": 24,
+    "fft_grid": [
+      40,
+      60,
+      60
+    ],
+    "k_mesh": [
+      6,
+      6,
+      6
+    ],
+    "ecutwfc_Ry": 96,
+    "ecutrho_Ry": 384,
+    "gaussian_mRy": 20,
+    "structure_sha256": "67657153a17e570d491f65db7201b22a05aa4e0d9bd7e92323a6a7e1a4b278d6",
+    "scf_in_sha256": "7733cd807133cb79cd5070af94dbfb7a3b9ffcd4f3f3d35ca689ce639c25c103",
+    "script_sha256": "cf4113ea11c8c022a86918c00cbc85709ac482804cda7e9f48a943413f31663c"
+  },
+  "equilibrium_scf_runs": 1,
+  "displaced_dft_probes": 0,
+  "pressure_GPa": 0.051016991192179895,
+  "stress_compression_positive_GPa": [
+    [
+      -0.3630549805845323,
+      0.009101171204806188,
+      -0.007176544906206083
+    ],
+    [
+      0.009101171204806188,
+      0.2557016216758707,
+      0.0014754524979699588
+    ],
+    [
+      -0.007176544906206083,
+      0.0014754524979699588,
+      0.2604043324852013
+    ]
+  ],
+  "fmax_eV_A": 0.005770054065341196,
+  "qe_version": "7.6",
+  "scf_iterations": 10,
+  "scf_error_Ha": 3.084513108947974e-11,
+  "energy_Ha": -74.45690521704115,
+  "pw_wall_s": 38.17550015449524,
+  "wave_norm_max_error": 2.3513064281085065e-14,
+  "integrated_electrons": 23.999999999999936,
+  "mpi_wall_s": 42.76034617424011,
+  "hostname": "node28",
+  "job_id": "328645",
+  "start_utc": "2026-12-16T09:10:28.228030+00:00",
+  "end_utc": "2026-12-16T09:11:10.988376+00:00",
+  "sha256": {
+    "data-file-schema.xml": "f0668c06954d44243cebbae071bf9a60e383fdb2e1fda426759dc7f4168663d2",
+    "charge-density.hdf5": "5075406dac4957aa3168dda72c8fdce3dcd6b2a79d9c85acb5b3c04e95c177a0",
+    "scf.out": "a8de024ab86aebc27440e3a1a73d35fc5b2e8af2640c5c4db7ffd1615794b58f",
+    "bands.npz": "c9511c967b0eecf25b7cb62913ca66543de4b0f3f1cbd3262ea9a434afb3dd81"
+  },
+  "audit_wall_s": 6.970884554088116
+}

@@ -1,0 +1,34 @@
+data_image0
+_chemical_formula_structural       NaCaH6Rh
+_chemical_formula_sum              "Na1 Ca1 H6 Rh1"
+_cell_length_a       5.091592971779103
+_cell_length_b       5.091592701376866
+_cell_length_c       5.091593529754219
+_cell_angle_alpha    60.000007204395686
+_cell_angle_beta     60.000003488861
+_cell_angle_gamma    59.99999955900793
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Na  Na1       1.0  0.2500000497718175  0.25000027263118946  0.24999996706573324  1.0000
+  Ca  Ca1       1.0  0.7499996371665145  0.7499999660469736  0.7499998209424632  1.0000
+  H   H1        1.0  0.7690541187061641  0.230945928965924  0.2309458924855387  1.0000
+  H   H2        1.0  0.23094587795165383  0.7690541207049537  0.23094588111410413  1.0000
+  H   H3        1.0  0.7690541665928919  0.7690541443819859  0.23094585558228245  1.0000
+  H   H4        1.0  0.23094582480019063  0.7690541727733594  0.7690541993621957  1.0000
+  H   H5        1.0  0.7690541632010798  0.23094585210367738  0.7690541826183889  1.0000
+  H   H6        1.0  0.23094587308786896  0.23094591416290297  0.769054139238073  1.0000
+  Rh  Rh1       1.0  2.8763150403867446e-07  0.9999996285320587  6.302566825330359e-08  1.0000

@@ -1,0 +1,34 @@
+data_image0
+_chemical_formula_structural       CaYReH6
+_chemical_formula_sum              "Ca1 Y1 Re1 H6"
+_cell_length_a       5.081723359486978
+_cell_length_b       5.081723768810181
+_cell_length_c       5.0817297480634345
+_cell_angle_alpha    60.00001592888881
+_cell_angle_beta     59.999954110655345
+_cell_angle_gamma    60.000039415993584
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Ca  Ca1       1.0  0.7499997809774537  0.7500015012617052  0.7500003689406235  1.0000
+  Y   Y1        1.0  0.2500058848997509  0.24999339786801722  0.2499998120910965  1.0000
+  Re  Re1       1.0  0.9999930294668706  6.819330707056573e-06  0.9999990511203584  1.0000
+  H   H1        1.0  0.7528868464741156  0.7528866412446112  0.24711336968745223  1.0000
+  H   H2        1.0  0.24711311462100102  0.7528870588853837  0.24711290408268283  1.0000
+  H   H3        1.0  0.7528870434368109  0.24711280758573118  0.24711313569173574  1.0000
+  H   H4        1.0  0.24711343118679938  0.24711281804324411  0.7528870732264596  1.0000
+  H   H5        1.0  0.7528875069107631  0.24711243051431753  0.7528873851980687  1.0000
+  H   H6        1.0  0.2471133605247025  0.7528865238276544  0.7528869047408899  1.0000

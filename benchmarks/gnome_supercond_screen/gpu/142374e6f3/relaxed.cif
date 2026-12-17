@@ -1,0 +1,33 @@
+data_image0
+_chemical_formula_structural       K2SiMoN4
+_chemical_formula_sum              "K2 Si1 Mo1 N4"
+_cell_length_a       5.705886432327334
+_cell_length_b       5.70588565822311
+_cell_length_c       5.706103604090498
+_cell_angle_alpha    120.48761658163173
+_cell_angle_beta     120.51868253794733
+_cell_angle_gamma    89.12850243457844
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  K   K1        1.0  0.2508296054228621  0.7508300239866565  0.5000000722120981  1.0000
+  K   K2        1.0  0.5007870147233104  0.5007872888186592  7.654760388773706e-08  1.0000
+  Si  Si1       1.0  0.9996496972164901  0.9996498936093631  0.999999606117464  1.0000
+  Mo  Mo1       1.0  0.7497232985781074  0.2497237569379297  0.4999997982699317  1.0000
+  N   N1        1.0  0.8031026976821967  0.12026997621683588  0.16576354670086021  1.0000
+  N   N2        1.0  0.9545069477499837  0.6373394344648834  0.8342369537274767  1.0000
+  N   N3        1.0  0.3620797362038101  0.19638187674575233  0.3170615951891816  1.0000
+  N   N4        1.0  0.8793200128002222  0.045018756619416345  0.6829383508936799  1.0000

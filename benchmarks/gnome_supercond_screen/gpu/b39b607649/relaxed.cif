@@ -1,0 +1,34 @@
+data_image0
+_chemical_formula_structural       KBaH6Ir
+_chemical_formula_sum              "K1 Ba1 H6 Ir1"
+_cell_length_a       5.712154864752615
+_cell_length_b       5.7121542753123205
+_cell_length_c       5.712154533215637
+_cell_angle_alpha    59.999998174970166
+_cell_angle_beta     60.00000216155823
+_cell_angle_gamma    59.99999716093543
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  K   K1        1.0  0.2500000026554464  0.25000000317690463  0.2500000024134732  1.0000
+  Ba  Ba1       1.0  0.7499999899328283  0.7499999957160701  0.7499999994721795  1.0000
+  H   H1        1.0  0.7908939138402804  0.20910608156395932  0.20910608165718927  1.0000
+  H   H2        1.0  0.20910606452369745  0.7908939264379085  0.20910606621595612  1.0000
+  H   H3        1.0  0.7908939098648681  0.7908938974580226  0.209106097981795  1.0000
+  H   H4        1.0  0.2091061002834721  0.7908939051940719  0.7908939057992032  1.0000
+  H   H5        1.0  0.7908939405005846  0.20910607756482855  0.7908939278701288  1.0000
+  H   H6        1.0  0.20910610997731746  0.20910611344017857  0.7908938824215554  1.0000
+  Ir  Ir1       1.0  0.9999999669360126  1.0315885335966035e-11  3.686161034251184e-08  1.0000

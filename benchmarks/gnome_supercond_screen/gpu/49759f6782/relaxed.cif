@@ -1,0 +1,34 @@
+data_image0
+_chemical_formula_structural       LiLuH6Os
+_chemical_formula_sum              "Li1 Lu1 H6 Os1"
+_cell_length_a       4.793908706946046
+_cell_length_b       4.7939098836643135
+_cell_length_c       4.793928006034531
+_cell_angle_alpha    59.99988261283758
+_cell_angle_beta     59.99997741181727
+_cell_angle_gamma    59.99997575629415
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Li  Li1       1.0  0.7499990044331927  0.749999938064934  0.7500014492951614  1.0000
+  Lu  Lu1       1.0  0.2500028477627657  0.2500007779093198  0.2499973894820428  1.0000
+  H   H1        1.0  0.7478571231820154  0.7478596427424858  0.25214152738200074  1.0000
+  H   H2        1.0  0.7478555715321148  0.2521443394943347  0.2521432955193129  1.0000
+  H   H3        1.0  0.2521404637803448  0.7478620254552315  0.25213704951908206  1.0000
+  H   H4        1.0  0.25213227229045904  0.7478664462923774  0.7478660671600275  1.0000
+  H   H5        1.0  0.25213704099069834  0.2521386169956464  0.7478636768145712  1.0000
+  H   H6        1.0  0.7478584515347291  0.25214077253503786  0.7478628264450584  1.0000
+  Os  Os1       1.0  1.4215470123756919e-05  0.9999914481047887  0.9999877144368713  1.0000

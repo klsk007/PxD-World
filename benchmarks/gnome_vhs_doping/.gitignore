@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.tmp
+*preview.png
+# The full raw vertex set is retained locally with hashes, separate from the compact repository evidence.
+/rigid/*/vertices/
+# Reusable raw QE wavefunctions and FFT potentials are not checked into Git.
+/raw_cache/

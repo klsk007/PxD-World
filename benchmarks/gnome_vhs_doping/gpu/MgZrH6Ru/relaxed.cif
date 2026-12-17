@@ -1,0 +1,34 @@
+data_image0
+_chemical_formula_structural       MgZrH6Ru
+_chemical_formula_sum              "Mg1 Zr1 H6 Ru1"
+_cell_length_a       4.736865841650318
+_cell_length_b       4.7368681197459095
+_cell_length_c       4.736847303720171
+_cell_angle_alpha    59.98659651654471
+_cell_angle_beta     59.986545014348806
+_cell_angle_gamma    59.98681654150755
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Mg  Mg1       1.0  0.750004964625792  0.7500041905040846  0.7500035710675291  1.0000
+  Zr  Zr1       1.0  0.2500106979036161  0.25001057455989767  0.24999595520268056  1.0000
+  H   H1        1.0  0.2597148431504067  0.7402967560266749  0.2597257959787925  1.0000
+  H   H2        1.0  0.7402530731945939  0.7402659572972184  0.25973647586683535  1.0000
+  H   H3        1.0  0.7402968847258585  0.25972250465563934  0.2597179646416633  1.0000
+  H   H4        1.0  0.2597426091249409  0.7402454597582536  0.7402730494881982  1.0000
+  H   H5        1.0  0.7402603683387489  0.2597423561875284  0.7402589478104851  1.0000
+  H   H6        1.0  0.2597258672101878  0.25971798499721765  0.7402993657730469  1.0000
+  Ru  Ru1       1.0  0.9999896981175509  0.9999892239018668  0.9999888552391379  1.0000

@@ -1,0 +1,369 @@
+
+     Program PWSCF v.7.6 starts on 16Dec2026 at 17:10:32 
+
+     This program is part of the open-source Quantum ESPRESSO suite
+     for quantum simulation of materials; please cite
+         "P. Giannozzi et al., J. Phys.:Condens. Matter 21 395502 (2009);
+         "P. Giannozzi et al., J. Phys.:Condens. Matter 29 465901 (2017);
+         "P. Giannozzi et al., J. Chem. Phys. 152 154105 (2020);
+          URL http://www.quantum-espresso.org", 
+     in publications or presentations arising from this work. More details at
+     http://www.quantum-espresso.org/quote
+
+     Parallel version (MPI & OpenMP), running on      72 processor cores
+     Number of MPI processes:                72
+     Threads/MPI process:                     1
+
+     MPI processes distributed on     1 nodes
+     428676 MiB available memory on the printing compute node when the environment starts
+
+     Reading input from scf.in
+
+     Current dimensions of program PWSCF are:
+     Max number of different atomic species (ntypx) = 10
+     Max number of k-points (npk) =  40000
+     Max angular momentum in pseudopotentials (lmaxx) =  4
+
+     K-points division:     npool     =      72
+     Subspace diagonalization in iterative solution of the eigenvalue problem:
+     a serial algorithm will be used
+
+
+     G-vector sticks info
+     --------------------
+     sticks:   dense  smooth     PW     G-vecs:    dense   smooth      PW
+     Sum        2431    2431    685                79663    79663   12039
+
+     Using Slab Decomposition
+
+
+
+     bravais-lattice index     =            0
+     lattice parameter (alat)  =       9.6106  a.u.
+     unit-cell volume          =     627.6757 (a.u.)^3
+     number of atoms/cell      =            9
+     number of atomic types    =            4
+     number of electrons       =        52.00
+     number of Kohn-Sham states=           38
+     kinetic-energy cutoff     =      96.0000  Ry
+     charge density cutoff     =     384.0000  Ry
+     scf convergence threshold =      1.0E-10
+     mixing beta               =       0.3500
+     number of iterations used =            8  plain     mixing
+     Exchange-correlation= PBE
+                           (   1   4   3   4   0   0   0)
+
+     celldm(1)=   9.610587  celldm(2)=   0.000000  celldm(3)=   0.000000
+     celldm(4)=   0.000000  celldm(5)=   0.000000  celldm(6)=   0.000000
+
+     crystal axes: (cart. coord. in units of alat)
+               a(1) = (   1.000000   0.000001   0.000001 )  
+               a(2) = (   0.500001   0.866027   0.000000 )  
+               a(3) = (   0.500001   0.288676   0.816497 )  
+
+     reciprocal axes: (cart. coord. in units 2 pi/alat)
+               b(1) = (  1.000001 -0.577350 -0.408249 )  
+               b(2) = ( -0.000000  1.154699 -0.408248 )  
+               b(3) = ( -0.000001  0.000000  1.224744 )  
+
+
+     PseudoPot. # 1 for La read from file:
+     ../../pseudo/La.upf
+     MD5 check sum: cd9f961d044315b77468ddb00b57bfe4
+     Pseudo is Norm-conserving + core correction, Zval = 11.0
+     Generated using ONCVPSP code by D. R. Hamann
+     Using radial grid of 1812 points,  8 beta functions with: 
+                l(1) =   0
+                l(2) =   0
+                l(3) =   1
+                l(4) =   1
+                l(5) =   2
+                l(6) =   2
+                l(7) =   3
+                l(8) =   3
+
+     PseudoPot. # 2 for Ag read from file:
+     ../../pseudo/Ag.upf
+     MD5 check sum: 5c15ac5abd22ca6a4a3ac0571d057869
+     Pseudo is Norm-conserving + core correction, Zval = 19.0
+     Generated using ONCVPSP code by D. R. Hamann
+     Using radial grid of 1538 points,  6 beta functions with: 
+                l(1) =   0
+                l(2) =   0
+                l(3) =   1
+                l(4) =   1
+                l(5) =   2
+                l(6) =   2
+
+     PseudoPot. # 3 for H  read from file:
+     ../../pseudo/H.upf
+     MD5 check sum: e96aa7e3e4a958db16958554ea960e2a
+     Pseudo is Norm-conserving, Zval =  1.0
+     Generated using ONCVPSP code by D. R. Hamann
+     Using radial grid of 1166 points,  3 beta functions with: 
+                l(1) =   0
+                l(2) =   0
+                l(3) =   1
+
+     PseudoPot. # 4 for Ru read from file:
+     ../../pseudo/Ru.upf
+     MD5 check sum: 78a51ae3c73412a4f6c3a5ef1ff27895
+     Pseudo is Norm-conserving + core correction, Zval = 16.0
+     Generated using ONCVPSP code by D. R. Hamann
+     Using radial grid of 1584 points,  6 beta functions with: 
+                l(1) =   0
+                l(2) =   0
+                l(3) =   1
+                l(4) =   1
+                l(5) =   2
+                l(6) =   2
+
+     atomic species   valence    mass     pseudopotential
+     La               11.00   138.90547     La( 1.00)
+     Ag               19.00   107.86820     Ag( 1.00)
+     H                 1.00     1.00800     H ( 1.00)
+     Ru               16.00   101.07000     Ru( 1.00)
+
+     No symmetry found
+
+
+
+   Cartesian axes
+
+     site n.     atom                  positions (alat units)
+         1        La     tau(   1) = (   0.5000007   0.2886730   0.2041276  )
+         2        Ag     tau(   2) = (   1.5000000   0.8660276   0.6123739  )
+         3        H      tau(   3) = (   1.2624431   0.7288736   0.1939664  )
+         4        H      tau(   4) = (   0.7375639   0.7288696   0.1939693  )
+         5        H      tau(   5) = (   1.0000000   0.2743072   0.1939654  )
+         6        H      tau(   6) = (   0.7375615   0.4258303   0.6225307  )
+         7        H      tau(   7) = (   1.2624469   0.4258280   0.6225359  )
+         8        H      tau(   8) = (   1.0000023   0.8803912   0.6225306  )
+         9        Ru     tau(   9) = (  -0.0000120   0.0000115  -0.0000060  )
+
+     number of k points=   216  Gaussian smearing, width (Ry)=  0.0200
+
+     Number of k-points >= 100: set verbosity='high' to print them.
+
+     Dense  grid:    79663 G-vectors     FFT dimensions: (  60,  60,  60)
+
+     Estimated max dynamical RAM per process >     131.82 MB
+
+     Estimated total dynamical RAM >       7.92 GB
+
+     Initial potential from superposition of free atoms
+
+     starting charge      51.9898, renormalised to      52.0000
+     Starting wfcs are   36 randomized atomic wfcs +    2 random wfcs
+
+     total cpu time spent up to now is        2.2 secs
+
+     per-process dynamical memory:    84.5 Mb
+
+     Self-consistent Calculation
+
+     iteration #  1     ecut=    96.00 Ry     beta= 0.35
+     Davidson diagonalization with overlap
+     ethr =  1.00E-02,  avg # of iterations = 11.2
+
+     total cpu time spent up to now is        5.6 secs
+
+     total energy              =    -589.53086647 Ry
+     estimated scf accuracy    <       0.68078431 Ry
+
+     iteration #  2     ecut=    96.00 Ry     beta= 0.35
+     Davidson diagonalization with overlap
+     ethr =  1.31E-03,  avg # of iterations =  2.6
+
+     total cpu time spent up to now is        7.8 secs
+
+     total energy              =    -589.62404401 Ry
+     estimated scf accuracy    <       0.12088660 Ry
+
+     iteration #  3     ecut=    96.00 Ry     beta= 0.35
+     Davidson diagonalization with overlap
+     ethr =  2.32E-04,  avg # of iterations =  7.8
+
+     total cpu time spent up to now is       10.8 secs
+
+     total energy              =    -589.63176609 Ry
+     estimated scf accuracy    <       0.02682119 Ry
+
+     iteration #  4     ecut=    96.00 Ry     beta= 0.35
+     Davidson diagonalization with overlap
+     ethr =  5.16E-05,  avg # of iterations =  3.6
+
+     total cpu time spent up to now is       13.0 secs
+
+     total energy              =    -589.63437262 Ry
+     estimated scf accuracy    <       0.00944297 Ry
+
+     iteration #  5     ecut=    96.00 Ry     beta= 0.35
+     Davidson diagonalization with overlap
+     ethr =  1.82E-05,  avg # of iterations =  2.8
+
+     total cpu time spent up to now is       15.2 secs
+
+     total energy              =    -589.63561074 Ry
+     estimated scf accuracy    <       0.00082168 Ry
+
+     iteration #  6     ecut=    96.00 Ry     beta= 0.35
+     Davidson diagonalization with overlap
+     ethr =  1.58E-06,  avg # of iterations =  4.6
+
+     total cpu time spent up to now is       19.5 secs
+
+     total energy              =    -589.63574301 Ry
+     estimated scf accuracy    <       0.00016215 Ry
+
+     iteration #  7     ecut=    96.00 Ry     beta= 0.35
+     Davidson diagonalization with overlap
+     ethr =  3.12E-07,  avg # of iterations =  2.0
+
+     total cpu time spent up to now is       21.5 secs
+
+     total energy              =    -589.63576837 Ry
+     estimated scf accuracy    <       0.00002059 Ry
+
+     iteration #  8     ecut=    96.00 Ry     beta= 0.35
+     Davidson diagonalization with overlap
+     ethr =  3.96E-08,  avg # of iterations =  2.0
+
+     total cpu time spent up to now is       23.6 secs
+
+     total energy              =    -589.63577243 Ry
+     estimated scf accuracy    <       0.00000161 Ry
+
+     iteration #  9     ecut=    96.00 Ry     beta= 0.35
+     Davidson diagonalization with overlap
+     ethr =  3.10E-09,  avg # of iterations =  2.2
+
+     total cpu time spent up to now is       25.9 secs
+
+     total energy              =    -589.63577217 Ry
+     estimated scf accuracy    <       0.00000150 Ry
+
+     iteration # 10     ecut=    96.00 Ry     beta= 0.35
+     Davidson diagonalization with overlap
+     ethr =  2.88E-09,  avg # of iterations =  2.0
+
+     total cpu time spent up to now is       27.9 secs
+
+     total energy              =    -589.63577251 Ry
+     estimated scf accuracy    <       0.00000007 Ry
+
+     iteration # 11     ecut=    96.00 Ry     beta= 0.35
+     Davidson diagonalization with overlap
+     ethr =  1.25E-10,  avg # of iterations =  2.7
+
+     total cpu time spent up to now is       30.4 secs
+
+     total energy              =    -589.63577252 Ry
+     estimated scf accuracy    <          5.2E-09 Ry
+
+     iteration # 12     ecut=    96.00 Ry     beta= 0.35
+     Davidson diagonalization with overlap
+     ethr =  9.98E-12,  avg # of iterations =  2.1
+
+     total cpu time spent up to now is       32.6 secs
+
+     total energy              =    -589.63577252 Ry
+     estimated scf accuracy    <          1.2E-10 Ry
+
+     iteration # 13     ecut=    96.00 Ry     beta= 0.35
+     Davidson diagonalization with overlap
+     ethr =  2.26E-13,  avg # of iterations =  3.1
+
+     total cpu time spent up to now is       34.9 secs
+
+     End of self-consistent calculation
+
+     Number of k-points >= 100: set verbosity='high' to print the bands.
+
+     the Fermi energy is    10.6955 ev
+
+!    total energy              =    -589.63577252 Ry
+     estimated scf accuracy    <          1.3E-11 Ry
+     smearing contrib. (-TS)   =      -0.00000000 Ry
+     internal energy E=F+TS    =    -589.63577252 Ry
+
+     The total energy is F=E-TS. E is the sum of the following terms:
+     one-electron contribution =    -301.98638364 Ry
+     hartree contribution      =     170.98633048 Ry
+     xc contribution           =    -101.53444067 Ry
+     ewald contribution        =    -357.10127869 Ry
+
+     convergence has been achieved in  13 iterations
+
+     Forces acting on atoms (cartesian axes, Ry/au):
+
+     atom    1 type  1   force =    -0.00000734    0.00001087   -0.00000791
+     atom    2 type  2   force =     0.00000152   -0.00000149    0.00000088
+     atom    3 type  3   force =     0.00007230    0.00004620   -0.00006313
+     atom    4 type  3   force =    -0.00010394    0.00006045   -0.00008339
+     atom    5 type  3   force =    -0.00000344   -0.00007567   -0.00005728
+     atom    6 type  3   force =    -0.00008331   -0.00004306    0.00006396
+     atom    7 type  3   force =     0.00005016   -0.00002776    0.00004278
+     atom    8 type  3   force =    -0.00000332    0.00010158    0.00006911
+     atom    9 type  4   force =     0.00007738   -0.00007113    0.00003498
+
+     Total force =     0.000296     Total SCF correction =     0.000001
+
+
+     Computing stress (Cartesian axis) and pressure
+
+          total   stress  (Ry/bohr**3)                   (kbar)     P=       -0.27
+  -0.00000180  -0.00000000   0.00000000           -0.27       -0.00        0.00
+  -0.00000000  -0.00000181   0.00000001           -0.00       -0.27        0.00
+   0.00000000   0.00000001  -0.00000180            0.00        0.00       -0.26
+
+
+     Writing all to output data dir ./out/eq.save/ :
+     XML data file, charge density, pseudopotentials, collected wavefunctions
+
+     init_run     :      1.66s CPU      1.75s WALL (       1 calls)
+     electrons    :     32.40s CPU     32.86s WALL (       1 calls)
+     forces       :      0.61s CPU      0.67s WALL (       1 calls)
+     stress       :      2.65s CPU      2.72s WALL (       1 calls)
+
+     Called by init_run:
+     wfcinit      :      0.60s CPU      0.62s WALL (       1 calls)
+     potinit      :      0.21s CPU      0.23s WALL (       1 calls)
+     hinit0       :      0.84s CPU      0.86s WALL (       1 calls)
+
+     Called by electrons:
+     c_bands      :     25.64s CPU     25.92s WALL (      13 calls)
+     sum_band     :      3.94s CPU      4.06s WALL (      13 calls)
+     v_of_rho     :      1.69s CPU      1.74s WALL (      14 calls)
+     mix_rho      :      0.14s CPU      0.16s WALL (      13 calls)
+
+     Called by c_bands:
+     init_us_2    :      1.86s CPU      1.92s WALL (      87 calls)
+     cegterg      :     15.97s CPU     16.14s WALL (      39 calls)
+
+     Called by *egterg:
+     cdiaghg      :      0.21s CPU      0.21s WALL (     180 calls)
+     h_psi        :     11.54s CPU     11.67s WALL (     183 calls)
+     g_psi        :      0.16s CPU      0.16s WALL (     141 calls)
+
+     Called by h_psi:
+     h_psi:calbec :      1.46s CPU      1.47s WALL (     183 calls)
+     vloc_psi     :      8.61s CPU      8.69s WALL (     183 calls)
+     add_vuspsi   :      1.23s CPU      1.24s WALL (     183 calls)
+
+     General routines
+     calbec       :      2.49s CPU      2.51s WALL (     234 calls)
+     fft          :      0.56s CPU      0.58s WALL (     164 calls)
+     ffts         :      0.02s CPU      0.02s WALL (      13 calls)
+     fftw         :      8.01s CPU      8.08s WALL (    9170 calls)
+
+     Parallel routines
+
+     PWSCF        :     37.71s CPU     38.63s WALL
+
+
+   This run was terminated on:  17:11:10  16Dec2026            
+
+=------------------------------------------------------------------------------=
+   JOB DONE.
+=------------------------------------------------------------------------------=

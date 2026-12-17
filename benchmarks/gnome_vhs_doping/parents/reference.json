@@ -1,0 +1,140 @@
+{
+  "LiZrH6Ru": {
+    "parent_id": "0f97a7734c",
+    "source_sha256": "2b93a7c68cd7717473847404e71f612dc73115c140ec5fbeca16e1916ee02bba",
+    "parent_result_sha256": "d5b9e49664b614e423ace90db961dceadb2431166fb914e761d2173757b63b23",
+    "parent_bands_sha256": "1d89aaeb152960874750c2caeb3c97a9fe32f405d86628f11a2ee38355ec2960",
+    "nelec": 37,
+    "qe_fermi_eV": 11.115286268497629,
+    "pdos_at_ef": {
+      "Li": 0.024474,
+      "Zr": 2.321266,
+      "H": 0.31920000000000004,
+      "Ru": 0.78742
+    },
+    "dos_at_ef": 3.57,
+    "nearest_to_0p48": {
+      "energy_eV": 0.48470000000000013,
+      "dos": 6.29,
+      "delta_ne_trapezoid": 2.4954740724999995,
+      "orbital_pdos": {
+        "Li_s": 0.02674,
+        "Zr_s": 0.090955,
+        "Zr_p": 0.00339,
+        "Zr_d": 4.33,
+        "H_s": 0.399,
+        "Ru_s": 0.01123,
+        "Ru_p": 0.00196,
+        "Ru_d": 1.24
+      }
+    },
+    "max_0p35_to_0p65": {
+      "energy_eV": 0.5447000000000006,
+      "dos": 6.38,
+      "delta_ne_trapezoid": 2.8763740725000027,
+      "orbital_pdos": {
+        "Li_s": 0.025214,
+        "Zr_s": 0.090282,
+        "Zr_p": 0.00331,
+        "Zr_d": 4.36,
+        "H_s": 0.39149999999999996,
+        "Ru_s": 0.00902,
+        "Ru_p": 0.00209,
+        "Ru_d": 1.32
+      }
+    },
+    "delta_ne_to_0p48_trapezoid": 2.465949729999999,
+    "shift_from_pdos_at_0p5_e": 0.12258896073995693,
+    "shift_from_pdos_at_1_e": 0.22476304014794704,
+    "gaussian_charge": [
+      {
+        "sigma_mRy": 15,
+        "delta_ne_0p48_from_own_neutral": 2.500637690400268,
+        "delta_ne_0p48_from_qe": 2.3666669807962393,
+        "delta_ne_window_max_from_qe": 2.8047742166694576
+      },
+      {
+        "sigma_mRy": 20,
+        "delta_ne_0p48_from_own_neutral": 2.402076464341661,
+        "delta_ne_0p48_from_qe": 2.402076464369941,
+        "delta_ne_window_max_from_qe": 2.810125997157904
+      },
+      {
+        "sigma_mRy": 25,
+        "delta_ne_0p48_from_own_neutral": 2.2788489888238175,
+        "delta_ne_0p48_from_qe": 2.418720537113721,
+        "delta_ne_window_max_from_qe": 2.798973629528092
+      }
+    ]
+  },
+  "NaZrH6Ru": {
+    "parent_id": "1681f14701",
+    "source_sha256": "f76a95b919178c1513f658363964aa2844af48bedab194d6e1bce152d23bbda5",
+    "parent_result_sha256": "20da17322713dcb1d752d1375c9c24c68ffab729380f62db875a4803b960e0be",
+    "parent_bands_sha256": "39858ace4a10f5da268b1254ec9d3193e5eca9ba6e21bb8f0fa32bf7b39a06ea",
+    "nelec": 43,
+    "qe_fermi_eV": 10.780696375678405,
+    "pdos_at_ef": {
+      "Na": 0.013842,
+      "Zr": 2.64711,
+      "H": 0.3096,
+      "Ru": 0.837139
+    },
+    "dos_at_ef": 3.93,
+    "nearest_to_0p48": {
+      "energy_eV": 0.4793000000000003,
+      "dos": 7.28,
+      "delta_ne_trapezoid": 2.8605464275,
+      "orbital_pdos": {
+        "Na_s": 0.017347,
+        "Na_p": 0.00108,
+        "Zr_s": 0.09875,
+        "Zr_p": 0.0028,
+        "Zr_d": 5.2,
+        "H_s": 0.39180000000000004,
+        "Ru_s": 0.011203999999999999,
+        "Ru_p": 0.00194,
+        "Ru_d": 1.38
+      }
+    },
+    "max_0p35_to_0p65": {
+      "energy_eV": 0.4793000000000003,
+      "dos": 7.28,
+      "delta_ne_trapezoid": 2.8605464275,
+      "orbital_pdos": {
+        "Na_s": 0.017347,
+        "Na_p": 0.00108,
+        "Zr_s": 0.09875,
+        "Zr_p": 0.0028,
+        "Zr_d": 5.2,
+        "H_s": 0.39180000000000004,
+        "Ru_s": 0.011203999999999999,
+        "Ru_p": 0.00194,
+        "Ru_d": 1.38
+      }
+    },
+    "delta_ne_to_0p48_trapezoid": 2.865642182499998,
+    "shift_from_pdos_at_0p5_e": 0.1109614618345098,
+    "shift_from_pdos_at_1_e": 0.20262394838670264,
+    "gaussian_charge": [
+      {
+        "sigma_mRy": 15,
+        "delta_ne_0p48_from_own_neutral": 2.9412710773505637,
+        "delta_ne_0p48_from_qe": 2.790125861207571,
+        "delta_ne_window_max_from_qe": 2.784787867964461
+      },
+      {
+        "sigma_mRy": 20,
+        "delta_ne_0p48_from_own_neutral": 2.7865267938603253,
+        "delta_ne_0p48_from_qe": 2.786526793855913,
+        "delta_ne_window_max_from_qe": 2.781608341244471
+      },
+      {
+        "sigma_mRy": 25,
+        "delta_ne_0p48_from_own_neutral": 2.60436608181017,
+        "delta_ne_0p48_from_qe": 2.767321144674135,
+        "delta_ne_window_max_from_qe": 2.7627993282752996
+      }
+    ]
+  }
+}

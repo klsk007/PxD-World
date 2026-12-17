@@ -1,0 +1,39 @@
+{
+  "id": "Li2ZrNbH12Ru2",
+  "host": "node28",
+  "device": "NVIDIA L40",
+  "start_utc": "2026-12-16T10:12:12.638941+00:00",
+  "repetitions": [
+    2,
+    2,
+    2
+  ],
+  "step_A": 0.01,
+  "supercell_lengths_A": [
+    18.493887148850742,
+    9.248419301301398,
+    9.248441402654453
+  ],
+  "dft_calls": 0,
+  "displacements": 108,
+  "commensurate_max_error_meV": 6.998845947236987e-13,
+  "commensurate_min_meV": 5.656442361593599,
+  "min_nontranslation_meV": 2.398352732999992,
+  "count_below_limit": 0,
+  "dynamically_stable": true,
+  "converged": true,
+  "timings_s": {
+    "init": 15.94662507250905,
+    "phonons": 180.9774830751121,
+    "total": 197.1850998736918
+  },
+  "script_sha256": "abff1c12b47d49d1293cf1ef3db1bc7572ee125a50d061259f0def97421196ec",
+  "screen_sha256": "706b18beb19b84a0616bfacf70fa642586c42bba0d813fac021d86271420edd2",
+  "checkpoint_sha256": "14ba582eaf353ecaf6d6fa83b95f42bbf0eb193d4502da21a8f2e552218e839b",
+  "backbone_sha256": "1c4b9139c1a14094ed724c3addd584ce07afaf0032e1ec77490d2c60ed8b8a2b",
+  "structure_sha256": "4cc29058e3949dc29c2496b4ba12ced4e461ed46e3e51f453608ceaad26e3191",
+  "files_sha256": {
+    "stability.npz": "d3070c9b83154beaef36116e4f99aa6c612143fd76208bb57fbb73c595cfae57",
+    "modes.npz": "d067822e714a2509be66f6a80be90b485ffd4356e1f2492824bd9d581b3e2d14"
+  }
+}

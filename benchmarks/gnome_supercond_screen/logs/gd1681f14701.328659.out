@@ -1,0 +1,79 @@
+Wed Dec 16 17:12:17 CST 2026 node01 dense_epc.py 1681f14701
+NVIDIA L40, 45381 MiB
+1681f14701 FFT (60, 60, 60) DOS/spin [2.00512931 1.90521644 1.80845376] selected states 947
+model displacement pair 1 / 27
+model displacement pair 2 / 27
+model displacement pair 3 / 27
+model displacement pair 4 / 27
+model displacement pair 5 / 27
+model displacement pair 6 / 27
+model displacement pair 7 / 27
+model displacement pair 8 / 27
+model displacement pair 9 / 27
+model displacement pair 10 / 27
+model displacement pair 11 / 27
+model displacement pair 12 / 27
+model displacement pair 13 / 27
+model displacement pair 14 / 27
+model displacement pair 15 / 27
+model displacement pair 16 / 27
+model displacement pair 17 / 27
+model displacement pair 18 / 27
+model displacement pair 19 / 27
+model displacement pair 20 / 27
+model displacement pair 21 / 27
+model displacement pair 22 / 27
+model displacement pair 23 / 27
+model displacement pair 24 / 27
+model displacement pair 25 / 27
+model displacement pair 26 / 27
+model displacement pair 27 / 27
+Fermi window 947 [2.00512931 1.90521644 1.80845376]
+q 0 [0. 0. 0.] 4075 0.0
+q 12 [0.         0.33333333 0.        ] 3999 1.5085301357246544e-13
+q 24 [0.         0.66666667 0.        ] 3999 2.9705564230059323e-13
+q 36 [0.16666667 0.         0.        ] 4106 2.9705564230059323e-13
+q 48 [0.16666667 0.33333333 0.        ] 3992 2.9705564230059323e-13
+q 60 [0.16666667 0.66666667 0.        ] 3946 2.9705564230059323e-13
+q 72 [0.33333333 0.         0.        ] 3999 2.9705564230059323e-13
+q 84 [0.33333333 0.33333333 0.        ] 3952 2.9705564230059323e-13
+q 96 [0.33333333 0.66666667 0.        ] 3886 2.9705564230059323e-13
+q 108 [0.5 0.  0. ] 3938 2.9705564230059323e-13
+q 120 [0.5        0.33333333 0.        ] 3914 2.9705564230059323e-13
+q 132 [0.5        0.66666667 0.        ] 3914 4.3080971561333394e-13
+q 144 [0.66666667 0.         0.        ] 3999 4.3080971561333394e-13
+q 156 [0.66666667 0.33333333 0.        ] 3886 4.3080971561333394e-13
+q 168 [0.66666667 0.66666667 0.        ] 3952 4.3080971561333394e-13
+q 180 [0.83333333 0.         0.        ] 4106 4.3080971561333394e-13
+q 192 [0.83333333 0.33333333 0.        ] 3946 4.3080971561333394e-13
+q 204 [0.83333333 0.66666667 0.        ] 3992 4.3080971561333394e-13
+[{'sigma_eV': 0.20408539684485, 'dos_per_spin_eV': 2.0051293125510434, 'lambda_epc': 1.2517551191597798, 'omega_log_meV': 22.678525455909124, 'omega_log_K': 263.1733596231322, 'omega_2_meV': 54.126294833697806, 'f1': 1.069667669067797, 'f2': 1.0420283488937916, 'tc_mcmillan_K': 24.78696475113599, 'tc_allen_dynes_K': 27.62814666789506, 'gamma_contribution': 0.005764481221624912, 'nested_lambda': {'2x2x2': 1.2235991453801764, '3x3x3': 1.2558867113263217, '6x6x6': 1.25175511915978}, 'sigma_mRy': 15, 'gaussian_fermi_eV': 10.800497435341677, 'lambda_below_5meV': 0.013858117718474379, 'lambda_below_10meV': 0.14782503495972943, 'max_single_q_contribution': 0.008372176668658924}, {'sigma_eV': 0.2721138624598, 'dos_per_spin_eV': 1.9052164383570696, 'lambda_epc': 1.1686527039744252, 'omega_log_meV': 22.7484856216849, 'omega_log_K': 263.98521363466386, 'omega_2_meV': 54.444049101000246, 'f1': 1.0632425106083818, 'f2': 1.0367530441337527, 'tc_mcmillan_K': 22.863939212285217, 'tc_allen_dynes_K': 25.203375403886287, 'gamma_contribution': 0.005312666115471693, 'nested_lambda': {'2x2x2': 1.142425548427382, '3x3x3': 1.16473582539951, '6x6x6': 1.1686527039744252}, 'sigma_mRy': 20, 'gaussian_fermi_eV': 10.780696375679033, 'lambda_below_5meV': 0.011895052790148472, 'lambda_below_10meV': 0.13606003846096815, 'max_single_q_contribution': 0.007417505049967225}, {'sigma_eV': 0.34014232807475003, 'dos_per_spin_eV': 1.8084537647562664, 'lambda_epc': 1.0915632441704053, 'omega_log_meV': 22.77385652921634, 'omega_log_K': 264.2796307908726, 'omega_2_meV': 54.552375868935506, 'f1': 1.0574161145565433, 'f2': 1.032165805738641, 'tc_mcmillan_K': 20.910597477920284, 'tc_allen_dynes_K': 22.822427390081625, 'gamma_contribution': 0.00479957817923802, 'nested_lambda': {'2x2x2': 1.056979113029999, '3x3x3': 1.0812926638454607, '6x6x6': 1.0915632441704053}, 'sigma_mRy': 25, 'gaussian_fermi_eV': 10.755546197340431, 'lambda_below_5meV': 0.010445271359482521, 'lambda_below_10meV': 0.12521188633979963, 'max_single_q_contribution': 0.006667530496732875}] {'load': 1.5659494996070862, 'deformation': 117.85852286964655, 'local_vertex': 5.825126141309738, 'wigner_seitz': 7.829933159053326, 'gram_with_KB': 192.8126674592495, 'projection_and_export': 0.32930026203393936, 'total': 326.22149939090014}
+
+Sender: Unischeduler System <xin.chen@login01>
+Subject: Job 328659: <bash /public/home/xin.chen/running/PxD_EPC/gnome_supercond_screen/gpu.sh dense_epc.py 1681f14701> Done
+
+Job <bash /public/home/xin.chen/running/PxD_EPC/gnome_supercond_screen/gpu.sh dense_epc.py 1681f14701> was submitted from host <login01> by user <xin.chen>.
+Job was executed on host(s) <8*node01>, in queue <gpu>, as user <xin.chen>.
+</public/home/xin.chen> was used as the home directory.
+</public/home/xin.chen/running/PxD_EPC/gnome_supercond_screen> was used as the working directory.
+Started at 2026-12-16 17:12:16
+Results reported at 2026-12-16 17:17:50
+
+Your job looked like:
+
+------------------------------------------------------------
+# User input
+bash /public/home/xin.chen/running/PxD_EPC/gnome_supercond_screen/gpu.sh dense_epc.py 1681f14701
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+		CPU time:       315.95 sec.
+		Max Memory:     3.9 GB
+		Max Processes:  2
+
+
+The output (if any) follows:
+

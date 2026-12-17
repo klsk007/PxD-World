@@ -1,0 +1,33 @@
+data_image0
+_chemical_formula_structural       LiHfZr2N4
+_chemical_formula_sum              "Li1 Hf1 Zr2 N4"
+_cell_length_a       5.531043671123366
+_cell_length_b       5.53104352077794
+_cell_length_c       5.531121381893122
+_cell_angle_alpha    131.9157201338528
+_cell_angle_beta     131.91571249720823
+_cell_angle_gamma    70.36104185177734
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Li  Li1       1.0  0.25000000342015755  0.7499999987009427  0.4999999974243723  1.0000
+  Hf  Hf1       1.0  0.4999999398605721  0.4999999565178004  0.9999999782611296  1.0000
+  Zr  Zr1       1.0  0.9999999601526988  6.444110065263826e-08  0.9999999891340576  1.0000
+  Zr  Zr2       1.0  0.7500000734397695  0.2500000095226271  0.499999990817354  1.0000
+  N   N1        1.0  0.747551481317143  0.7475515059217099  4.173988225868388e-09  1.0000
+  N   N2        1.0  0.2524484955197296  0.25244847901236794  1.2334742235381524e-08  1.0000
+  N   N3        1.0  0.9936624263508032  0.49366237415575887  0.49999998522572947  1.0000
+  N   N4        1.0  0.5063376192675204  0.006337613902383259  0.5000000470250091  1.0000

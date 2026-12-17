@@ -1,0 +1,10 @@
+&PROJWFC
+ prefix = 'eq'
+ outdir = './out'
+ ngauss = 0
+ degauss = 0.020
+ Emin = -15.0
+ Emax = 25.0
+ DeltaE = 0.02
+ filpdos = 'pdos'
+/

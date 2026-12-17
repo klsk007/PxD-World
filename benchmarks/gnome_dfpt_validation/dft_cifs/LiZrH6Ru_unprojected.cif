@@ -1,0 +1,34 @@
+data_image0
+_chemical_formula_structural       LiZrH6Ru
+_chemical_formula_sum              "Li1 Zr1 H6 Ru1"
+_cell_length_a       4.662834898695944
+_cell_length_b       4.662835065554705
+_cell_length_c       4.662831950494344
+_cell_angle_alpha    59.992747861998566
+_cell_angle_beta     59.992729966709845
+_cell_angle_gamma    59.99274018847413
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Li  Li1       1.0  0.7500035806796431  0.7500028312982201  0.7500007741932233  1.0000
+  Zr  Zr1       1.0  0.24997638393203336  0.24997617656491217  0.2499756173598425  1.0000
+  H   H1        1.0  0.26068267009823043  0.7393436687926562  0.26068984871397693  1.0000
+  H   H2        1.0  0.7392815502009988  0.7392915868771781  0.2607275413978796  1.0000
+  H   H3        1.0  0.739343701589569  0.26068825084295727  0.2606842985076761  1.0000
+  H   H4        1.0  0.2607292531681522  0.7392802078016355  0.7392929914573478  1.0000
+  H   H5        1.0  0.7392910458926445  0.26072854885387675  0.7392826084721991  1.0000
+  H   H6        1.0  0.2606898031273188  0.2606832041348464  0.739345103068044  1.0000
+  Ru  Ru1       1.0  1.0105891337097717e-06  5.312968012205486e-07  1.206279140353317e-06  1.0000

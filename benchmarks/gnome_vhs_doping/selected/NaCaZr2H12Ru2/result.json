@@ -1,0 +1,16 @@
+{
+  "id": "NaCaZr2H12Ru2",
+  "converged": true,
+  "repeats": [
+    2,
+    2,
+    2
+  ],
+  "dynamically_stable": true,
+  "larger_ifc_sha256": "a67b764a12307b3acdb27eaff96abd0f525c504f4c6f45ff2a2f6557f3bcce09",
+  "script_sha256": "4d2cfe085cec740bd8da3e1801855e13080e481fa84a0add83533e2e8086b9ec",
+  "files_sha256": {
+    "dense_modes.npz": "fada519938c112a2671d39882f7f5bcf386367c90ed58f83965edf714e4b1873",
+    "relaxed.traj": "24e923b93da5204c8bac6f6c51d0e3f5a126f2001a76b499afaea058030fc6e5"
+  }
+}

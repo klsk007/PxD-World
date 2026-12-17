@@ -1,0 +1,33 @@
+data_image0
+_chemical_formula_structural       Li2Sc2C4
+_chemical_formula_sum              "Li2 Sc2 C4"
+_cell_length_a       3.355101803450493
+_cell_length_b       3.3551018196414732
+_cell_length_c       7.773078633538061
+_cell_angle_alpha    89.99999890228735
+_cell_angle_beta     90.00000291593871
+_cell_angle_gamma    89.99999839577958
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Li  Li1       1.0  0.9999999820676624  9.077550738484925e-09  2.379679608028775e-08  1.0000
+  Li  Li2       1.0  0.49999998878145213  0.5000000091834552  2.5283710929014868e-08  1.0000
+  Sc  Sc1       1.0  2.224423692356429e-08  0.5000000162680759  0.6427957533039647  1.0000
+  Sc  Sc2       1.0  0.4999999605375886  0.9999999930368082  0.3572042447282006  1.0000
+  C   C1        1.0  1.1695339125560963e-08  0.49999999939042195  0.18811524465402507  1.0000
+  C   C2        1.0  0.5000000000677203  0.9999999942133891  0.8118847819374567  1.0000
+  C   C3        1.0  4.792283100829976e-08  0.49999999575555865  0.3607788134510004  1.0000
+  C   C4        1.0  0.499999991263924  0.9999999848545502  0.6392211133982584  1.0000

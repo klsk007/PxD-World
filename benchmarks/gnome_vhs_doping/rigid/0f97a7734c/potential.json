@@ -1,0 +1,59 @@
+{
+  "id": "0f97a7734c",
+  "started_utc": "2026-12-16T10:07:27.549751+00:00",
+  "host": "node22",
+  "device": "NVIDIA L40",
+  "inputs": {
+    "script_sha256": "f11c116bfa46804263f3497fa4ccd21d425b0c949feed41d275f9dfbf383dc67",
+    "engine_sha256": "c8093f81afc3682bc8176afbea7c76512f0c6bfac1c9fb7ab2e1e8905e56a00b",
+    "integration_sha256": "f9d307b9a757d14c9dde2594ce97b22c0ec0554c61b62e063686050d09edb112",
+    "checkpoint_sha256": "14ba582eaf353ecaf6d6fa83b95f42bbf0eb193d4502da21a8f2e552218e839b",
+    "modes_sha256": "3eda408e9f466f8149d5fd8a0762ce09f89230643479df4a636ac8c15be899fd",
+    "cartesian_sha256": "ab6730d310b08aa4cdcd5f92eee9eab5027a25be24ac3763ce9146e20d5bf11f",
+    "qe_xml_sha256": "bd5b7b37612f64fc8352a90d111ea5c20345a12c06eef7d47d203963386216ed",
+    "spectra_sha256": "6506d3158fef6375347f339d07952e8278f33a25870e5c111c4c8b2316d6f400",
+    "parent_result_sha256": "d5b9e49664b614e423ace90db961dceadb2431166fb914e761d2173757b63b23",
+    "driver_sha256": "32b1fe4e27ac655b14c7bbad661caf23d48f6812de2b478f1fef7d2227868811"
+  },
+  "kmesh": [
+    6,
+    6,
+    6
+  ],
+  "qmesh": [
+    6,
+    6,
+    6
+  ],
+  "supercell": [
+    2,
+    2,
+    2
+  ],
+  "sigma_mRy": [
+    15,
+    20,
+    25
+  ],
+  "mu_star": 0.1,
+  "new_dft_runs": 0,
+  "model_evaluations": 54,
+  "displaced_dft_probes": 0,
+  "dfpt_runs": 0,
+  "wannier90_runs": 0,
+  "upf_sha256": {
+    "H": "38add5ec2a81b907d7ae0891de1d8353c5d60f4b53b27ed854f05c2a955d7ddf",
+    "Li": "624e3e059780d686fe878f7879686a9452edf2256a7711b1004e730d1d94c6b1",
+    "Ru": "25cc2bcbe97813f0e1f9f249fb52c12bc80c25351d7141cda6773c66d4cfccef",
+    "Zr": "3d046a1f8b0e83f3778eb7b3afc3ad29301ae1fee4bd1d3e20768e2bc7fcc890"
+  },
+  "nelec": 37.0,
+  "pw_fermi_eV": 11.115286268497629,
+  "density_sha256": "0798d8e81909e8105db42f932fd25b015ecff74514bf45f44bf57c31a4d5229e",
+  "potential_sha256": "ac0cab399c3e9675f5b03e62b73108c07ac9a591d15f01dc56b01f6131b8a221",
+  "timings_s": {
+    "load": 1.9351385682821274,
+    "deformation": 304.3008194193244,
+    "local_vertex": 6.055913425981998
+  }
+}

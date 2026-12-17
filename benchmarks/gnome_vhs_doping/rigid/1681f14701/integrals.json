@@ -1,0 +1,71 @@
+{
+  "id": "1681f14701",
+  "started_utc": "2026-12-16T10:07:27.814251+00:00",
+  "host": "node08",
+  "device": "NVIDIA L40",
+  "inputs": {
+    "script_sha256": "f11c116bfa46804263f3497fa4ccd21d425b0c949feed41d275f9dfbf383dc67",
+    "engine_sha256": "c8093f81afc3682bc8176afbea7c76512f0c6bfac1c9fb7ab2e1e8905e56a00b",
+    "integration_sha256": "f9d307b9a757d14c9dde2594ce97b22c0ec0554c61b62e063686050d09edb112",
+    "checkpoint_sha256": "14ba582eaf353ecaf6d6fa83b95f42bbf0eb193d4502da21a8f2e552218e839b",
+    "modes_sha256": "40ff51554a4b2c8fe784fb669c69acb5b318ec88a29be98a2d8f15473b8a3f2a",
+    "cartesian_sha256": "bd2e89be155e580125bea58ca85cb8fc5e5de3744b9a4b386abe5316e0f15639",
+    "qe_xml_sha256": "e43f2e790fdfe88fabb16bfa457f18db4f207856cbe22d7d17517a3f17c0aa94",
+    "spectra_sha256": "5e47db258c7f2e0308098c4fe8fac9640c7732448d9f84b35821fc390c0ba0a4",
+    "parent_result_sha256": "20da17322713dcb1d752d1375c9c24c68ffab729380f62db875a4803b960e0be",
+    "driver_sha256": "32b1fe4e27ac655b14c7bbad661caf23d48f6812de2b478f1fef7d2227868811",
+    "sweep_sha256": "e5857c3c04c026cdb4b52ad3fdb8f6a34dc13d54019c582f387ee8a2988bc5f7"
+  },
+  "kmesh": [
+    6,
+    6,
+    6
+  ],
+  "qmesh": [
+    6,
+    6,
+    6
+  ],
+  "supercell": [
+    2,
+    2,
+    2
+  ],
+  "sigma_mRy": [
+    15,
+    20,
+    25
+  ],
+  "mu_star": 0.1,
+  "new_dft_runs": 0,
+  "model_evaluations": 54,
+  "displaced_dft_probes": 0,
+  "dfpt_runs": 0,
+  "wannier90_runs": 0,
+  "upf_sha256": {
+    "H": "38add5ec2a81b907d7ae0891de1d8353c5d60f4b53b27ed854f05c2a955d7ddf",
+    "Na": "9451b6a1be0db8045279837afd86635a030ebbd1499275565df434053fbfbbb5",
+    "Ru": "25cc2bcbe97813f0e1f9f249fb52c12bc80c25351d7141cda6773c66d4cfccef",
+    "Zr": "3d046a1f8b0e83f3778eb7b3afc3ad29301ae1fee4bd1d3e20768e2bc7fcc890"
+  },
+  "nelec": 43.0,
+  "pw_fermi_eV": 10.780696375678405,
+  "density_sha256": "f78227277ec2ff85fb0c01e13fd37f2a1c501a781e5530b3aef7e78ba25e0ce4",
+  "potential_sha256": "e98c5c14b0fbad48ba2505c1788e1785111e908b940acaa3e9f7a9d776772148",
+  "timings_s": {
+    "load": 1.9789187237620354,
+    "deformation": 283.550718434155,
+    "local_vertex": 7.862617768347263,
+    "wigner_seitz": 7.647027783095837,
+    "vertices_grams_and_pair_moments": 344.0228706896305
+  },
+  "states_in_window": 987,
+  "highest_band_in_window": false,
+  "fermi_window_sigma": 5,
+  "pair_weight_cutoff": 0.0,
+  "vertex_hashes_sha256": "11b3ef3a3328f75263338cdadc3f55e25d1435c6776d1dc82585a052e8348a5e",
+  "moments_sha256": "9b2ccd88eff80fad2f96bf556004cbc04dbf661d19bda4d711b48a0a82c91649",
+  "grams_sha256": "f357e1c3818829c2c276fe8b66e93f36a298733cc85000ba39138355a84ddcc9",
+  "wave_norm_max_error": 8.566555518916247e-15,
+  "fold_max_error_eV_A": 4.308097269521803e-13
+}

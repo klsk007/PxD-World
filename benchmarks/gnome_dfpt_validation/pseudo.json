@@ -1,0 +1,50 @@
+{
+  "Li": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Li/Li_std.upf",
+    "git_blob": "a64c42c1c346bdb8b06b1867f9cda975e48a6f9f",
+    "sha256": "624e3e059780d686fe878f7879686a9452edf2256a7711b1004e730d1d94c6b1",
+    "z_valence": 3.0,
+    "nlcc": false,
+    "n_beta": 4
+  },
+  "Na": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Na/Na_std.upf",
+    "git_blob": "bddf659639480941ee84a2b29bc8ad458e37e29e",
+    "sha256": "9451b6a1be0db8045279837afd86635a030ebbd1499275565df434053fbfbbb5",
+    "z_valence": 9.0,
+    "nlcc": false,
+    "n_beta": 4
+  },
+  "Mg": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Mg/Mg_std.upf",
+    "git_blob": "e5cb8378fd905e8639e3767380fdfe616fc841a4",
+    "sha256": "15cdd9380687a47a1f4bc4ab5fe1f0c6d9c50891350fd8534c8f292b3ce0be14",
+    "z_valence": 10.0,
+    "nlcc": false,
+    "n_beta": 4
+  },
+  "Zr": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Zr/Zr_std.upf",
+    "git_blob": "fa3560fb65ffb38627d85414a58b862f398a2170",
+    "sha256": "3d046a1f8b0e83f3778eb7b3afc3ad29301ae1fee4bd1d3e20768e2bc7fcc890",
+    "z_valence": 12.0,
+    "nlcc": true,
+    "n_beta": 6
+  },
+  "H": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/H/H_std.upf",
+    "git_blob": "0eb31aa247cd9a5f6179471af1934d2bf76956ed",
+    "sha256": "38add5ec2a81b907d7ae0891de1d8353c5d60f4b53b27ed854f05c2a955d7ddf",
+    "z_valence": 1.0,
+    "nlcc": false,
+    "n_beta": 3
+  },
+  "Ru": {
+    "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Ru/Ru_std.upf",
+    "git_blob": "95d0bcc1b6b9c754cc0817db177e3b1cd1e61f13",
+    "sha256": "25cc2bcbe97813f0e1f9f249fb52c12bc80c25351d7141cda6773c66d4cfccef",
+    "z_valence": 16.0,
+    "nlcc": true,
+    "n_beta": 6
+  }
+}

@@ -1,0 +1,44 @@
+Wed Dec 16 17:01:07 CST 2026 node14 gpu_screen.py --checkpoint ../v22/train/PxD-World-v22-Paired-SADL.pt --index 6 --shards 12
+NVIDIA L40, 41977 MiB
+{'script_sha256': '97f22287ad28abbb86da5cf8e72b86bbad6435368aac41c26879e188a25ac086', 'checkpoint_sha256': '14ba582eaf353ecaf6d6fa83b95f42bbf0eb193d4502da21a8f2e552218e839b', 'backbone_sha256': '1c4b9139c1a14094ed724c3addd584ce07afaf0032e1ec77490d2c60ed8b8a2b', 'decoder_parameters': 0, 'dft_calls': 0, 'seed': 42, 'device': 'NVIDIA L40', 'hostname': 'node14', 'job_id': None, 'initialization_s': 19.229706645011902}
+start 0c3b9a1104
+done 0c3b9a1104 stable 49.360821570271305 112.50856029987335
+start 1ed4b29e5c
+done 1ed4b29e5c stable 37.65563448787839 64.17819177359343
+start 398ecd8de3
+done 398ecd8de3 stable 55.47383874078333 171.28626130521297
+resume 5ebcccc8e8 unstable
+resume 74dca4ff32 stable
+resume 9da5dc10e1 stable
+resume c04515acbd stable
+resume d0eff11ca6 stable
+resume f19c8bcd10 stable
+
+Sender: Unischeduler System <xin.chen@login01>
+Subject: Job 328627: <bash /public/home/xin.chen/running/PxD_EPC/gnome_supercond_screen/gpu.sh gpu_screen.py --checkpoint ../v22/train/PxD-World-v22-Paired-SADL.pt --index 6 --shards 12> Done
+
+Job <bash /public/home/xin.chen/running/PxD_EPC/gnome_supercond_screen/gpu.sh gpu_screen.py --checkpoint ../v22/train/PxD-World-v22-Paired-SADL.pt --index 6 --shards 12> was submitted from host <login01> by user <xin.chen>.
+Job was executed on host(s) <8*node14>, in queue <gpu>, as user <xin.chen>.
+</public/home/xin.chen> was used as the home directory.
+</public/home/xin.chen/running/PxD_EPC/gnome_supercond_screen> was used as the working directory.
+Started at 2026-12-16 17:01:06
+Results reported at 2026-12-16 17:07:24
+
+Your job looked like:
+
+------------------------------------------------------------
+# User input
+bash /public/home/xin.chen/running/PxD_EPC/gnome_supercond_screen/gpu.sh gpu_screen.py --checkpoint ../v22/train/PxD-World-v22-Paired-SADL.pt --index 6 --shards 12
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+		CPU time:       366.58 sec.
+		Max Memory:     2.5 GB
+		Max Processes:  2
+
+
+The output (if any) follows:
+

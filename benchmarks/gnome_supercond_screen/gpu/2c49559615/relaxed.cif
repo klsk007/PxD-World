@@ -1,0 +1,34 @@
+data_image0
+_chemical_formula_structural       CaTa2B6
+_chemical_formula_sum              "Ca1 Ta2 B6"
+_cell_length_a       3.1166380468687116
+_cell_length_b       3.116638154829962
+_cell_length_c       10.69070234610623
+_cell_angle_alpha    90.00000019524553
+_cell_angle_beta     90.00000002577023
+_cell_angle_gamma    120.00000171591512
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Ca  Ca1       1.0  0.9999999875262184  0.9999999937663769  1.6839563789860563e-08  1.0000
+  Ta  Ta1       1.0  0.9999999798561333  0.9999999876833358  0.6515006798754559  1.0000
+  Ta  Ta2       1.0  0.9999999754167384  0.999999998575379  0.3484993018304548  1.0000
+  B   B1        1.0  0.6666664947874894  0.3333334978213074  0.8090615043855165  1.0000
+  B   B2        1.0  0.6666664509749402  0.33333356134616576  0.5000000135176469  1.0000
+  B   B3        1.0  0.666666447588217  0.33333351678073514  0.19093846634221792  1.0000
+  B   B4        1.0  0.3333335048684981  0.6666664917234145  0.8090615191323862  1.0000
+  B   B5        1.0  0.3333336031447772  0.6666664691761477  0.5000000232234073  1.0000
+  B   B6        1.0  0.33333355252069746  0.6666664866044353  0.19093847470645656  1.0000

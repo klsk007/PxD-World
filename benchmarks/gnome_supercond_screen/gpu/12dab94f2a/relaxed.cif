@@ -1,0 +1,34 @@
+data_image0
+_chemical_formula_structural       SrYReH6
+_chemical_formula_sum              "Sr1 Y1 Re1 H6"
+_cell_length_a       5.216453069172433
+_cell_length_b       5.216454117608162
+_cell_length_c       5.216452903218704
+_cell_angle_alpha    59.999993602906194
+_cell_angle_beta     59.9999986121491
+_cell_angle_gamma    60.000006578052464
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Sr  Sr1       1.0  0.7500003420912331  0.7499997333402206  0.7500000383872493  1.0000
+  Y   Y1        1.0  0.2499998158448761  0.2500000346752496  0.24999998126335576  1.0000
+  Re  Re1       1.0  0.9999989704408295  0.9999998953056235  6.481988599867215e-07  1.0000
+  H   H1        1.0  0.7581403882689155  0.758140305474278  0.2418596826175702  1.0000
+  H   H2        1.0  0.24185978338955288  0.758140269001446  0.2418597467356667  1.0000
+  H   H3        1.0  0.7581400192964592  0.24186003060946717  0.24186000453673268  1.0000
+  H   H4        1.0  0.24186007717874122  0.24186014449413  0.7581398861057099  1.0000
+  H   H5        1.0  0.758140413635474  0.24185976600014247  0.7581402479999462  1.0000
+  H   H6        1.0  0.24186018650863353  0.7581398171675848  0.7581397778698051  1.0000

@@ -1,0 +1,34 @@
+Wed Dec 16 18:06:44 CST 2026 node24 screen.py --ids LiMgZr2H12Ru2
+NVIDIA L40, 45259 MiB
+{'script_sha256': '706b18beb19b84a0616bfacf70fa642586c42bba0d813fac021d86271420edd2', 'checkpoint_sha256': '14ba582eaf353ecaf6d6fa83b95f42bbf0eb193d4502da21a8f2e552218e839b', 'backbone_sha256': '1c4b9139c1a14094ed724c3addd584ce07afaf0032e1ec77490d2c60ed8b8a2b', 'decoder_parameters': 0, 'dft_calls': 0, 'seed': 42, 'device': 'NVIDIA L40', 'hostname': 'node24', 'job_id': None, 'initialization_s': 36.92725436016917}
+start LiMgZr2H12Ru2
+done LiMgZr2H12Ru2 stable 1.6855057835988598 45.2910208851099
+
+Sender: Unischeduler System <xin.chen@login01>
+Subject: Job 328668: <bash /public/home/xin.chen/running/PxD_EPC/gnome_vhs_doping/gpu.sh screen.py --ids LiMgZr2H12Ru2> Done
+
+Job <bash /public/home/xin.chen/running/PxD_EPC/gnome_vhs_doping/gpu.sh screen.py --ids LiMgZr2H12Ru2> was submitted from host <login01> by user <xin.chen>.
+Job was executed on host(s) <8*node24>, in queue <gpu>, as user <xin.chen>.
+</public/home/xin.chen> was used as the home directory.
+</public/home/xin.chen/running/PxD_EPC/gnome_vhs_doping> was used as the working directory.
+Started at 2026-12-16 18:06:43
+Results reported at 2026-12-16 18:08:24
+
+Your job looked like:
+
+------------------------------------------------------------
+# User input
+bash /public/home/xin.chen/running/PxD_EPC/gnome_vhs_doping/gpu.sh screen.py --ids LiMgZr2H12Ru2
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+		CPU time:       53.72 sec.
+		Max Memory:     1.9 GB
+		Max Processes:  2
+
+
+The output (if any) follows:
+

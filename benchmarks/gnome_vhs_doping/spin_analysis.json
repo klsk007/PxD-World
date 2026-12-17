@@ -1,0 +1,1007 @@
+{
+  "CaZrH6Ru": {
+    "xml_path": "qe/CaZrH6Ru/out/fm.save/data-file-schema.xml",
+    "xml_sha256": "93e18a6fe975d92dc1eafb59a59eb37c4769608c9939acf0fbc2579418001842",
+    "gaussian_mRy": 20.0,
+    "fermi_eV": 11.465374349337061,
+    "site_moments": [
+      {
+        "index": 1,
+        "species": "Ca",
+        "moment_muB": 0.04201610505056827
+      },
+      {
+        "index": 2,
+        "species": "Zr",
+        "moment_muB": 0.3898555688402642
+      },
+      {
+        "index": 3,
+        "species": "H",
+        "moment_muB": -0.00169265038706813
+      },
+      {
+        "index": 4,
+        "species": "H",
+        "moment_muB": -0.001692709167676375
+      },
+      {
+        "index": 5,
+        "species": "H",
+        "moment_muB": -0.001692707580387836
+      },
+      {
+        "index": 6,
+        "species": "H",
+        "moment_muB": -0.001692743900280862
+      },
+      {
+        "index": 7,
+        "species": "H",
+        "moment_muB": -0.00169270126696525
+      },
+      {
+        "index": 8,
+        "species": "H",
+        "moment_muB": -0.001692693715505405
+      },
+      {
+        "index": 9,
+        "species": "Ru",
+        "moment_muB": 0.06713653552835885
+      }
+    ],
+    "site_sum_by_species_muB_fu": {
+      "Ca": 0.04201610505056827,
+      "Zr": 0.3898555688402642,
+      "H": -0.010156206017883859,
+      "Ru": 0.06713653552835885
+    },
+    "site_note": "Partial QE site integrations, interstitial magnetization excluded.",
+    "N_EF_both_spins_states_eV_fu": 4.413390722435245,
+    "up": {
+      "N_EF_states_eV_fu": 2.8489163410164524,
+      "electrons_fu": 22.492282588705574,
+      "bands_straddling_fermi_one_based": [
+        22,
+        23,
+        24
+      ],
+      "band_ranges_within_1eV": [
+        {
+          "band_one_based": 22,
+          "min_rel_eV": -0.908132180682725,
+          "max_rel_eV": 0.26953424724762176
+        },
+        {
+          "band_one_based": 23,
+          "min_rel_eV": -0.696770927784803,
+          "max_rel_eV": 0.2738662404770309
+        },
+        {
+          "band_one_based": 24,
+          "min_rel_eV": -0.060591295911500385,
+          "max_rel_eV": 2.9220672512394588
+        },
+        {
+          "band_one_based": 25,
+          "min_rel_eV": 0.40989683958494305,
+          "max_rel_eV": 2.922071043463054
+        },
+        {
+          "band_one_based": 26,
+          "min_rel_eV": 0.6468469677797808,
+          "max_rel_eV": 2.922073989841888
+        }
+      ]
+    },
+    "down": {
+      "N_EF_states_eV_fu": 1.5644743814187925,
+      "electrons_fu": 21.507717411303314,
+      "bands_straddling_fermi_one_based": [
+        22,
+        23
+      ],
+      "band_ranges_within_1eV": [
+        {
+          "band_one_based": 22,
+          "min_rel_eV": -0.5120409029326278,
+          "max_rel_eV": 0.7508172463064148
+        },
+        {
+          "band_one_based": 23,
+          "min_rel_eV": -0.26675686483424077,
+          "max_rel_eV": 0.7893506561042996
+        },
+        {
+          "band_one_based": 24,
+          "min_rel_eV": 0.47387771290835434,
+          "max_rel_eV": 3.2029618299191647
+        },
+        {
+          "band_one_based": 25,
+          "min_rel_eV": 0.7049201358194853,
+          "max_rel_eV": 3.2029663904975094
+        },
+        {
+          "band_one_based": 26,
+          "min_rel_eV": 0.9576708085190722,
+          "max_rel_eV": 3.2029698785925644
+        }
+      ]
+    }
+  },
+  "Li2ZrNbH12Ru2": {
+    "xml_path": "qe/Li2ZrNbH12Ru2/out/fm.save/data-file-schema.xml",
+    "xml_sha256": "af5c271cc38c42ac1df6c1013b1dfda4713112400360d020eb0dbe7ac3f8b10a",
+    "gaussian_mRy": 20.0,
+    "fermi_eV": 11.090318236945624,
+    "site_moments": [
+      {
+        "index": 1,
+        "species": "Li",
+        "moment_muB": 0.002756861800388605
+      },
+      {
+        "index": 2,
+        "species": "Nb",
+        "moment_muB": 0.8615182391372752
+      },
+      {
+        "index": 3,
+        "species": "H",
+        "moment_muB": -0.0008178093531187714
+      },
+      {
+        "index": 4,
+        "species": "H",
+        "moment_muB": -0.0001443334743217087
+      },
+      {
+        "index": 5,
+        "species": "H",
+        "moment_muB": -0.0001426282098261539
+      },
+      {
+        "index": 6,
+        "species": "H",
+        "moment_muB": -0.0008197117526633433
+      },
+      {
+        "index": 7,
+        "species": "H",
+        "moment_muB": -0.0001448220565263254
+      },
+      {
+        "index": 8,
+        "species": "H",
+        "moment_muB": -0.0008186922576337256
+      },
+      {
+        "index": 9,
+        "species": "Ru",
+        "moment_muB": 0.113618502623692
+      },
+      {
+        "index": 10,
+        "species": "Li",
+        "moment_muB": 0.002876668221617962
+      },
+      {
+        "index": 11,
+        "species": "Zr",
+        "moment_muB": 0.1160151524449298
+      },
+      {
+        "index": 12,
+        "species": "H",
+        "moment_muB": 0.001425511609070007
+      },
+      {
+        "index": 13,
+        "species": "H",
+        "moment_muB": 0.001358096417698872
+      },
+      {
+        "index": 14,
+        "species": "H",
+        "moment_muB": 0.001353249789799347
+      },
+      {
+        "index": 15,
+        "species": "H",
+        "moment_muB": 0.001428933606616517
+      },
+      {
+        "index": 16,
+        "species": "H",
+        "moment_muB": 0.001357727172789253
+      },
+      {
+        "index": 17,
+        "species": "H",
+        "moment_muB": 0.001425622714034588
+      },
+      {
+        "index": 18,
+        "species": "Ru",
+        "moment_muB": 0.04960729037724157
+      }
+    ],
+    "site_sum_by_species_muB_fu": {
+      "Li": 0.0028167650110032835,
+      "Nb": 0.4307591195686376,
+      "H": 0.002730572102959278,
+      "Ru": 0.08161289650046678,
+      "Zr": 0.0580075762224649
+    },
+    "site_note": "Partial QE site integrations, interstitial magnetization excluded.",
+    "N_EF_both_spins_states_eV_fu": 2.719770429015907,
+    "up": {
+      "N_EF_states_eV_fu": 1.8666168552711484,
+      "electrons_fu": 19.299599071802387,
+      "bands_straddling_fermi_one_based": [
+        39
+      ],
+      "band_ranges_within_1eV": [
+        {
+          "band_one_based": 37,
+          "min_rel_eV": -0.7742521705000447,
+          "max_rel_eV": -0.09127492481988769
+        },
+        {
+          "band_one_based": 38,
+          "min_rel_eV": -0.7501435987793812,
+          "max_rel_eV": -0.09098205040587953
+        },
+        {
+          "band_one_based": 39,
+          "min_rel_eV": -0.26133561585127657,
+          "max_rel_eV": 0.8311534876440488
+        },
+        {
+          "band_one_based": 40,
+          "min_rel_eV": 0.054382706899446666,
+          "max_rel_eV": 0.8316780554541718
+        },
+        {
+          "band_one_based": 41,
+          "min_rel_eV": 0.12544575813310346,
+          "max_rel_eV": 1.1610276689738033
+        },
+        {
+          "band_one_based": 42,
+          "min_rel_eV": 0.36361238956233843,
+          "max_rel_eV": 1.8506863165214236
+        },
+        {
+          "band_one_based": 43,
+          "min_rel_eV": 0.40178677233788224,
+          "max_rel_eV": 1.8537043290746575
+        },
+        {
+          "band_one_based": 44,
+          "min_rel_eV": 0.7193725329959361,
+          "max_rel_eV": 3.2319130455549665
+        }
+      ]
+    },
+    "down": {
+      "N_EF_states_eV_fu": 0.8531535737447582,
+      "electrons_fu": 18.20040092821667,
+      "bands_straddling_fermi_one_based": [
+        37
+      ],
+      "band_ranges_within_1eV": [
+        {
+          "band_one_based": 37,
+          "min_rel_eV": -0.45050495790976514,
+          "max_rel_eV": 0.8404593017681763
+        },
+        {
+          "band_one_based": 38,
+          "min_rel_eV": 0.15479755163423578,
+          "max_rel_eV": 0.8407303957916056
+        },
+        {
+          "band_one_based": 39,
+          "min_rel_eV": 0.3649168250371653,
+          "max_rel_eV": 1.1434080684346297
+        },
+        {
+          "band_one_based": 40,
+          "min_rel_eV": 0.4315830150022105,
+          "max_rel_eV": 1.2909952926816086
+        },
+        {
+          "band_one_based": 41,
+          "min_rel_eV": 0.5584329625514329,
+          "max_rel_eV": 1.7013243175091086
+        },
+        {
+          "band_one_based": 42,
+          "min_rel_eV": 0.7731733305337986,
+          "max_rel_eV": 2.2066273301040495
+        },
+        {
+          "band_one_based": 43,
+          "min_rel_eV": 0.9676958976961108,
+          "max_rel_eV": 2.207774784643652
+        }
+      ]
+    }
+  },
+  "LiMgZr2H12Ru2": {
+    "xml_path": "qe/LiMgZr2H12Ru2/out/fm.save/data-file-schema.xml",
+    "xml_sha256": "1c0da8d0082eb4ba3c0884e266f375f1cab903a868ba0ea6fd62a5a2ed2e2857",
+    "gaussian_mRy": 20.0,
+    "fermi_eV": 11.629856853347157,
+    "site_moments": [
+      {
+        "index": 1,
+        "species": "Mg",
+        "moment_muB": 3.302805847157041e-05
+      },
+      {
+        "index": 2,
+        "species": "Zr",
+        "moment_muB": 0.0008151742695487654
+      },
+      {
+        "index": 3,
+        "species": "H",
+        "moment_muB": 3.02058419965991e-06
+      },
+      {
+        "index": 4,
+        "species": "H",
+        "moment_muB": 6.899420799658875e-06
+      },
+      {
+        "index": 5,
+        "species": "H",
+        "moment_muB": 6.872512455513376e-06
+      },
+      {
+        "index": 6,
+        "species": "H",
+        "moment_muB": 3.03048217128924e-06
+      },
+      {
+        "index": 7,
+        "species": "H",
+        "moment_muB": 6.898270698419479e-06
+      },
+      {
+        "index": 8,
+        "species": "H",
+        "moment_muB": 3.02085504839093e-06
+      },
+      {
+        "index": 9,
+        "species": "Ru",
+        "moment_muB": 3.41150508610911e-05
+      },
+      {
+        "index": 10,
+        "species": "Li",
+        "moment_muB": 2.384598972916155e-05
+      },
+      {
+        "index": 11,
+        "species": "Zr",
+        "moment_muB": 0.001488681518815757
+      },
+      {
+        "index": 12,
+        "species": "H",
+        "moment_muB": 3.161321138396702e-06
+      },
+      {
+        "index": 13,
+        "species": "H",
+        "moment_muB": -1.130821717997097e-07
+      },
+      {
+        "index": 14,
+        "species": "H",
+        "moment_muB": -1.051149093280543e-07
+      },
+      {
+        "index": 15,
+        "species": "H",
+        "moment_muB": 3.165016147302269e-06
+      },
+      {
+        "index": 16,
+        "species": "H",
+        "moment_muB": -1.137447110365745e-07
+      },
+      {
+        "index": 17,
+        "species": "H",
+        "moment_muB": 3.161787401624883e-06
+      },
+      {
+        "index": 18,
+        "species": "Ru",
+        "moment_muB": 0.0002504375265752877
+      }
+    ],
+    "site_sum_by_species_muB_fu": {
+      "Mg": 1.6514029235785205e-05,
+      "Zr": 0.0011519278941822613,
+      "H": 1.9449154134045665e-05,
+      "Ru": 0.0001422762887181894,
+      "Li": 1.1922994864580776e-05
+    },
+    "site_note": "Partial QE site integrations, interstitial magnetization excluded.",
+    "N_EF_both_spins_states_eV_fu": 4.033144363589219,
+    "up": {
+      "N_EF_states_eV_fu": 2.019165126375923,
+      "electrons_fu": 20.251464922708763,
+      "bands_straddling_fermi_one_based": [
+        40,
+        41,
+        42
+      ],
+      "band_ranges_within_1eV": [
+        {
+          "band_one_based": 40,
+          "min_rel_eV": -0.8135576045346129,
+          "max_rel_eV": 0.4476130586303589
+        },
+        {
+          "band_one_based": 41,
+          "min_rel_eV": -0.23000125892393378,
+          "max_rel_eV": 0.5529662451019784
+        },
+        {
+          "band_one_based": 42,
+          "min_rel_eV": -0.040141888997746844,
+          "max_rel_eV": 0.7465132341593815
+        },
+        {
+          "band_one_based": 43,
+          "min_rel_eV": 0.14103459151609224,
+          "max_rel_eV": 0.8590639495171868
+        },
+        {
+          "band_one_based": 44,
+          "min_rel_eV": 0.255726704877206,
+          "max_rel_eV": 1.3727513768189927
+        },
+        {
+          "band_one_based": 45,
+          "min_rel_eV": 0.4620756363684441,
+          "max_rel_eV": 1.7873516491011783
+        },
+        {
+          "band_one_based": 46,
+          "min_rel_eV": 0.567066649661188,
+          "max_rel_eV": 1.847578493958611
+        },
+        {
+          "band_one_based": 47,
+          "min_rel_eV": 0.73338393264294,
+          "max_rel_eV": 2.728227294369952
+        }
+      ]
+    },
+    "down": {
+      "N_EF_states_eV_fu": 2.0139792372132965,
+      "electrons_fu": 20.24853507725717,
+      "bands_straddling_fermi_one_based": [
+        40,
+        41,
+        42
+      ],
+      "band_ranges_within_1eV": [
+        {
+          "band_one_based": 40,
+          "min_rel_eV": -0.8129351866272554,
+          "max_rel_eV": 0.44918721220473096
+        },
+        {
+          "band_one_based": 41,
+          "min_rel_eV": -0.2276106298510783,
+          "max_rel_eV": 0.554489098582358
+        },
+        {
+          "band_one_based": 42,
+          "min_rel_eV": -0.039208679181287634,
+          "max_rel_eV": 0.748192796278297
+        },
+        {
+          "band_one_based": 43,
+          "min_rel_eV": 0.14276992046529569,
+          "max_rel_eV": 0.8611638682053769
+        },
+        {
+          "band_one_based": 44,
+          "min_rel_eV": 0.25773482064777536,
+          "max_rel_eV": 1.3739632310584127
+        },
+        {
+          "band_one_based": 45,
+          "min_rel_eV": 0.46334039926041803,
+          "max_rel_eV": 1.788334855579381
+        },
+        {
+          "band_one_based": 46,
+          "min_rel_eV": 0.5681998301672064,
+          "max_rel_eV": 1.848648253374112
+        },
+        {
+          "band_one_based": 47,
+          "min_rel_eV": 0.7348585585053099,
+          "max_rel_eV": 2.72925154066507
+        }
+      ]
+    }
+  },
+  "LiNbH6Ru": {
+    "xml_path": "qe/LiNbH6Ru/out/fm.save/data-file-schema.xml",
+    "xml_sha256": "6bcb502739759c6578ba68f0b1a6e15735ec9c027840caed28ef3f3c2323a1b4",
+    "gaussian_mRy": 20.0,
+    "fermi_eV": 11.428177956295466,
+    "site_moments": [
+      {
+        "index": 1,
+        "species": "Li",
+        "moment_muB": 0.003756157010974447
+      },
+      {
+        "index": 2,
+        "species": "Nb",
+        "moment_muB": 0.7778229749081177
+      },
+      {
+        "index": 3,
+        "species": "H",
+        "moment_muB": 0.0003947821750106518
+      },
+      {
+        "index": 4,
+        "species": "H",
+        "moment_muB": 0.0003996455787145086
+      },
+      {
+        "index": 5,
+        "species": "H",
+        "moment_muB": 0.0003947929718571317
+      },
+      {
+        "index": 6,
+        "species": "H",
+        "moment_muB": 0.0003995930795245326
+      },
+      {
+        "index": 7,
+        "species": "H",
+        "moment_muB": 0.0003996589107003093
+      },
+      {
+        "index": 8,
+        "species": "H",
+        "moment_muB": 0.0003944547363482432
+      },
+      {
+        "index": 9,
+        "species": "Ru",
+        "moment_muB": 0.1222144759893699
+      }
+    ],
+    "site_sum_by_species_muB_fu": {
+      "Li": 0.003756157010974447,
+      "Nb": 0.7778229749081177,
+      "H": 0.002382927452155377,
+      "Ru": 0.1222144759893699
+    },
+    "site_note": "Partial QE site integrations, interstitial magnetization excluded.",
+    "N_EF_both_spins_states_eV_fu": 3.90563024210822,
+    "up": {
+      "N_EF_states_eV_fu": 2.8428212452432895,
+      "electrons_fu": 19.799580062833584,
+      "bands_straddling_fermi_one_based": [
+        19,
+        20,
+        21
+      ],
+      "band_ranges_within_1eV": [
+        {
+          "band_one_based": 19,
+          "min_rel_eV": -1.0487579208298792,
+          "max_rel_eV": 0.24887366941981898
+        },
+        {
+          "band_one_based": 20,
+          "min_rel_eV": -0.747035574318117,
+          "max_rel_eV": 0.24889357907506285
+        },
+        {
+          "band_one_based": 21,
+          "min_rel_eV": -0.20196892859773638,
+          "max_rel_eV": 3.0546950955305165
+        },
+        {
+          "band_one_based": 22,
+          "min_rel_eV": 0.04433456155878798,
+          "max_rel_eV": 3.0548224060999107
+        },
+        {
+          "band_one_based": 23,
+          "min_rel_eV": 0.865087937844418,
+          "max_rel_eV": 3.055540114663757
+        }
+      ]
+    },
+    "down": {
+      "N_EF_states_eV_fu": 1.0628089968649304,
+      "electrons_fu": 18.200419937130846,
+      "bands_straddling_fermi_one_based": [
+        19
+      ],
+      "band_ranges_within_1eV": [
+        {
+          "band_one_based": 19,
+          "min_rel_eV": -0.37978379415115904,
+          "max_rel_eV": 1.2109002406271843
+        },
+        {
+          "band_one_based": 20,
+          "min_rel_eV": 0.0411366854891603,
+          "max_rel_eV": 1.2109030206722098
+        },
+        {
+          "band_one_based": 21,
+          "min_rel_eV": 0.5328813857623552,
+          "max_rel_eV": 3.502368048789142
+        },
+        {
+          "band_one_based": 22,
+          "min_rel_eV": 0.6658908571304496,
+          "max_rel_eV": 3.502512189859301
+        }
+      ]
+    }
+  },
+  "MgZrH6Ru": {
+    "xml_path": "qe/MgZrH6Ru/out/fm.save/data-file-schema.xml",
+    "xml_sha256": "8b450368054b32f266ffec51119be197fb8a7fea9354e6d5daf9bfab46d0d5a5",
+    "gaussian_mRy": 20.0,
+    "fermi_eV": 12.130389630169471,
+    "site_moments": [
+      {
+        "index": 1,
+        "species": "Mg",
+        "moment_muB": 4.86676995738512e-06
+      },
+      {
+        "index": 2,
+        "species": "Zr",
+        "moment_muB": 0.000206878830068041
+      },
+      {
+        "index": 3,
+        "species": "H",
+        "moment_muB": 6.750643760327841e-07
+      },
+      {
+        "index": 4,
+        "species": "H",
+        "moment_muB": 6.720819063177733e-07
+      },
+      {
+        "index": 5,
+        "species": "H",
+        "moment_muB": 6.746473192789718e-07
+      },
+      {
+        "index": 6,
+        "species": "H",
+        "moment_muB": 6.718600652718648e-07
+      },
+      {
+        "index": 7,
+        "species": "H",
+        "moment_muB": 6.719713030842092e-07
+      },
+      {
+        "index": 8,
+        "species": "H",
+        "moment_muB": 6.746577525552238e-07
+      },
+      {
+        "index": 9,
+        "species": "Ru",
+        "moment_muB": 2.494830393004336e-05
+      }
+    ],
+    "site_sum_by_species_muB_fu": {
+      "Mg": 4.86676995738512e-06,
+      "Zr": 0.000206878830068041,
+      "H": 4.040282722540827e-06,
+      "Ru": 2.494830393004336e-05
+    },
+    "site_note": "Partial QE site integrations, interstitial magnetization excluded.",
+    "N_EF_both_spins_states_eV_fu": 4.106829264305256,
+    "up": {
+      "N_EF_states_eV_fu": 2.053810234351546,
+      "electrons_fu": 22.000250729751578,
+      "bands_straddling_fermi_one_based": [
+        22,
+        23
+      ],
+      "band_ranges_within_1eV": [
+        {
+          "band_one_based": 22,
+          "min_rel_eV": -0.8796779802335816,
+          "max_rel_eV": 0.7830494549468606
+        },
+        {
+          "band_one_based": 23,
+          "min_rel_eV": -0.3314884386595508,
+          "max_rel_eV": 0.7830497247053466
+        },
+        {
+          "band_one_based": 24,
+          "min_rel_eV": 0.2718432892069247,
+          "max_rel_eV": 2.8962998454082736
+        },
+        {
+          "band_one_based": 25,
+          "min_rel_eV": 0.43831535608263394,
+          "max_rel_eV": 2.8964717326535214
+        },
+        {
+          "band_one_based": 26,
+          "min_rel_eV": 0.8361602273087626,
+          "max_rel_eV": 2.896915836952772
+        }
+      ]
+    },
+    "down": {
+      "N_EF_states_eV_fu": 2.05301902995371,
+      "electrons_fu": 21.999749270216412,
+      "bands_straddling_fermi_one_based": [
+        22,
+        23
+      ],
+      "band_ranges_within_1eV": [
+        {
+          "band_one_based": 22,
+          "min_rel_eV": -0.8795747965915474,
+          "max_rel_eV": 0.7833735770989311
+        },
+        {
+          "band_one_based": 23,
+          "min_rel_eV": -0.33109852039952026,
+          "max_rel_eV": 0.7833738369918054
+        },
+        {
+          "band_one_based": 24,
+          "min_rel_eV": 0.27211041649117157,
+          "max_rel_eV": 2.8964122850218796
+        },
+        {
+          "band_one_based": 25,
+          "min_rel_eV": 0.43849603360685563,
+          "max_rel_eV": 2.8965841580808016
+        },
+        {
+          "band_one_based": 26,
+          "min_rel_eV": 0.8362994371875749,
+          "max_rel_eV": 2.8970283207477974
+        }
+      ]
+    }
+  },
+  "NaCaZr2H12Ru2": {
+    "xml_path": "qe/NaCaZr2H12Ru2/out/fm.save/data-file-schema.xml",
+    "xml_sha256": "8018281f0c99500a33ac55e3f53fd26adbcbd5e3190dc5c5b8d3d9bc27412c6d",
+    "gaussian_mRy": 20.0,
+    "fermi_eV": 11.111358325206627,
+    "site_moments": [
+      {
+        "index": 1,
+        "species": "Ca",
+        "moment_muB": -3.931612819012537e-05
+      },
+      {
+        "index": 2,
+        "species": "Zr",
+        "moment_muB": -0.0003554641538531993
+      },
+      {
+        "index": 3,
+        "species": "H",
+        "moment_muB": 2.918209207510674e-06
+      },
+      {
+        "index": 4,
+        "species": "H",
+        "moment_muB": 2.751392889513323e-06
+      },
+      {
+        "index": 5,
+        "species": "H",
+        "moment_muB": 2.91879082813918e-06
+      },
+      {
+        "index": 6,
+        "species": "H",
+        "moment_muB": 2.749329181346035e-06
+      },
+      {
+        "index": 7,
+        "species": "H",
+        "moment_muB": 2.918932841892881e-06
+      },
+      {
+        "index": 8,
+        "species": "H",
+        "moment_muB": 2.751200958857982e-06
+      },
+      {
+        "index": 9,
+        "species": "Ru",
+        "moment_muB": -1.9469256315438e-05
+      },
+      {
+        "index": 10,
+        "species": "Na",
+        "moment_muB": -2.041348516691915e-06
+      },
+      {
+        "index": 11,
+        "species": "Zr",
+        "moment_muB": -0.0001798397192117243
+      },
+      {
+        "index": 12,
+        "species": "H",
+        "moment_muB": 1.054848206594012e-06
+      },
+      {
+        "index": 13,
+        "species": "H",
+        "moment_muB": 1.334500394129123e-06
+      },
+      {
+        "index": 14,
+        "species": "H",
+        "moment_muB": 1.055834625441168e-06
+      },
+      {
+        "index": 15,
+        "species": "H",
+        "moment_muB": 1.33394642768238e-06
+      },
+      {
+        "index": 16,
+        "species": "H",
+        "moment_muB": 1.056432077542287e-06
+      },
+      {
+        "index": 17,
+        "species": "H",
+        "moment_muB": 1.334113909219633e-06
+      },
+      {
+        "index": 18,
+        "species": "Ru",
+        "moment_muB": -5.857517013016201e-05
+      }
+    ],
+    "site_sum_by_species_muB_fu": {
+      "Ca": -1.9658064095062686e-05,
+      "Zr": -0.00026765193653246176,
+      "H": 1.2088765773934339e-05,
+      "Ru": -3.9022213222800005e-05,
+      "Na": -1.0206742583459575e-06
+    },
+    "site_note": "Partial QE site integrations, interstitial magnetization excluded.",
+    "N_EF_both_spins_states_eV_fu": 3.8483014531397988,
+    "up": {
+      "N_EF_states_eV_fu": 1.923703925802526,
+      "electrons_fu": 21.749662251960373,
+      "bands_straddling_fermi_one_based": [
+        43,
+        44
+      ],
+      "band_ranges_within_1eV": [
+        {
+          "band_one_based": 43,
+          "min_rel_eV": -0.6050054050112502,
+          "max_rel_eV": 0.41168845297433687
+        },
+        {
+          "band_one_based": 44,
+          "min_rel_eV": -0.4186775497971751,
+          "max_rel_eV": 0.4117257556958148
+        },
+        {
+          "band_one_based": 45,
+          "min_rel_eV": 0.1122069492591032,
+          "max_rel_eV": 0.6988035857438198
+        },
+        {
+          "band_one_based": 46,
+          "min_rel_eV": 0.1848225088013307,
+          "max_rel_eV": 0.7201669963700676
+        },
+        {
+          "band_one_based": 47,
+          "min_rel_eV": 0.34027942477323064,
+          "max_rel_eV": 1.198944262194206
+        },
+        {
+          "band_one_based": 48,
+          "min_rel_eV": 0.5253013226578128,
+          "max_rel_eV": 1.611723312144823
+        },
+        {
+          "band_one_based": 49,
+          "min_rel_eV": 0.6061511756773448,
+          "max_rel_eV": 1.6131862485464883
+        },
+        {
+          "band_one_based": 50,
+          "min_rel_eV": 0.631250659089749,
+          "max_rel_eV": 2.9511939071097126
+        }
+      ]
+    },
+    "down": {
+      "N_EF_states_eV_fu": 1.924597527337273,
+      "electrons_fu": 21.750337748033953,
+      "bands_straddling_fermi_one_based": [
+        43,
+        44
+      ],
+      "band_ranges_within_1eV": [
+        {
+          "band_one_based": 43,
+          "min_rel_eV": -0.6051691377029453,
+          "max_rel_eV": 0.411118785677321
+        },
+        {
+          "band_one_based": 44,
+          "min_rel_eV": -0.41921249370543207,
+          "max_rel_eV": 0.41115641610274223
+        },
+        {
+          "band_one_based": 45,
+          "min_rel_eV": 0.11192790071215261,
+          "max_rel_eV": 0.6984644596923271
+        },
+        {
+          "band_one_based": 46,
+          "min_rel_eV": 0.18448540236143401,
+          "max_rel_eV": 0.7198905558699081
+        },
+        {
+          "band_one_based": 47,
+          "min_rel_eV": 0.3398829993022246,
+          "max_rel_eV": 1.198660640805851
+        },
+        {
+          "band_one_based": 48,
+          "min_rel_eV": 0.5249060665644322,
+          "max_rel_eV": 1.6114820937905758
+        },
+        {
+          "band_one_based": 49,
+          "min_rel_eV": 0.6058431295703577,
+          "max_rel_eV": 1.6129454314665563
+        },
+        {
+          "band_one_based": 50,
+          "min_rel_eV": 0.6310455512714667,
+          "max_rel_eV": 2.951041753442561
+        }
+      ]
+    }
+  }
+}

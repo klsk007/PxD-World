@@ -1,0 +1,2294 @@
+{
+  "counts": {
+    "catalog": 554054,
+    "decomp_le_25_meV": 553887,
+    "whitelist": 72993,
+    "light_fraction_ge_045": 3905,
+    "sites_le_10": 305,
+    "sg_ge_75": 182,
+    "target_systems": 112,
+    "upfs": 112,
+    "formula_sg_unique": 112,
+    "verified_cifs": 112
+  },
+  "sources": {
+    "stable_materials_summary.csv": {
+      "md5": "85b07d27a8d9e6b1f195f5677801ae12",
+      "sha256": "c37bffb9dd6c51d38d259a2d340ecf796194729f656d474828512390db1ff0c9",
+      "url": "https://storage.googleapis.com/gdm_materials_discovery/gnome_data/stable_materials_summary.csv",
+      "bytes": 151452777
+    },
+    "by_id.zip": {
+      "md5": "99f55313aaf7a912cf87f3be3426323f",
+      "sha256": "2020b4a5012c526184be1e3771b69a658d9ab8359fb721fdfbcbc722cbaba397",
+      "url": "https://storage.googleapis.com/gdm_materials_discovery/gnome_data/by_id.zip",
+      "bytes": 455074116
+    }
+  },
+  "whitelist": [
+    "La",
+    "Y",
+    "Sc",
+    "Lu",
+    "Mg",
+    "Ca",
+    "Sr",
+    "Ba",
+    "Li",
+    "Na",
+    "K",
+    "Be",
+    "Al",
+    "Ga",
+    "In",
+    "Sn",
+    "Pb",
+    "Bi",
+    "Ti",
+    "Zr",
+    "Hf",
+    "V",
+    "Nb",
+    "Ta",
+    "Mo",
+    "W",
+    "Tc",
+    "Re",
+    "Ru",
+    "Os",
+    "Rh",
+    "Ir",
+    "Pd",
+    "Pt",
+    "Cu",
+    "Ag",
+    "Au",
+    "Zn",
+    "Cd",
+    "Si",
+    "Ge",
+    "P",
+    "As",
+    "S",
+    "Se",
+    "Te",
+    "H",
+    "B",
+    "C",
+    "N"
+  ],
+  "missing_upfs": [],
+  "selected": [
+    {
+      "id": "8f9d7e5335",
+      "formula": "KSrH6Ir",
+      "composition": {
+        "H": 6,
+        "Ir": 1,
+        "K": 1,
+        "Sr": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.3659,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 3.212,
+      "volume_A3": 117.0333,
+      "cif_sha256": "58c5cc9b74a040d8b11f5623de2d8f184f503b22079668bed459d0c0e19fedc9"
+    },
+    {
+      "id": "c1d5a12018",
+      "formula": "KCaH6Ir",
+      "composition": {
+        "Ca": 1,
+        "H": 6,
+        "Ir": 1,
+        "K": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.3235,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 3.2343,
+      "volume_A3": 108.0931,
+      "cif_sha256": "f24f03ab8574bec4caa2da8ef2c637f2929ccab804a34fd55b1fa34c5ff16905"
+    },
+    {
+      "id": "7180a6e1a6",
+      "formula": "SrLiH6Ir",
+      "composition": {
+        "H": 6,
+        "Ir": 1,
+        "Li": 1,
+        "Sr": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.2643,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 3.3856,
+      "volume_A3": 99.5151,
+      "cif_sha256": "5cf512643f65b96c9395c70bd7255124a2584f5315840f77185cf296d474f9f5"
+    },
+    {
+      "id": "5d6204d632",
+      "formula": "BaNaH6Rh",
+      "composition": {
+        "Ba": 1,
+        "H": 6,
+        "Na": 1,
+        "Rh": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.2476,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 3.0161,
+      "volume_A3": 119.678,
+      "cif_sha256": "ba4e14a265bccd44fb5605046524d88076254e82e808af1fb57e89a234e56a94"
+    },
+    {
+      "id": "b39b607649",
+      "formula": "KBaH6Ir",
+      "composition": {
+        "Ba": 1,
+        "H": 6,
+        "Ir": 1,
+        "K": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.2413,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 3.0498,
+      "volume_A3": 131.8185,
+      "cif_sha256": "fd3f975ceb66580231507c1dd859a6418882392ab1a53da22b40921629370cfe"
+    },
+    {
+      "id": "0a76c765a2",
+      "formula": "CaAgH6Ir",
+      "composition": {
+        "Ag": 1,
+        "Ca": 1,
+        "H": 6,
+        "Ir": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.2333,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 2.7214,
+      "volume_A3": 90.3405,
+      "cif_sha256": "7ac14ad476a9bb49d04faf4be93a48c2f06484503bd0094fc8d4d5fc34baf17d"
+    },
+    {
+      "id": "c1407eab66",
+      "formula": "NaSrH6Rh",
+      "composition": {
+        "H": 6,
+        "Na": 1,
+        "Rh": 1,
+        "Sr": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.2304,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 3.107,
+      "volume_A3": 104.6166,
+      "cif_sha256": "9a5cc7f5e78f9e33ae0665ce87de9b623fd1997093b20aed786a4c5dcedfebda"
+    },
+    {
+      "id": "325f8dcfd2",
+      "formula": "LiScH6Ru",
+      "composition": {
+        "H": 6,
+        "Li": 1,
+        "Ru": 1,
+        "Sc": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.2055,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 2.6299,
+      "volume_A3": 70.6957,
+      "cif_sha256": "5de75c8fe8dd082f38749b013bbf21126c8e8fc86318221bad3d19d63d6d8251"
+    },
+    {
+      "id": "9da5dc10e1",
+      "formula": "NaLaH6Ru",
+      "composition": {
+        "H": 6,
+        "La": 1,
+        "Na": 1,
+        "Ru": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.2008,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 2.2855,
+      "volume_A3": 97.0413,
+      "cif_sha256": "7396b7804f7a0dc0c02aa2ce96bceda80799581c9c189861044b98ea26d8a19a"
+    },
+    {
+      "id": "1fb74af0a1",
+      "formula": "KCaH6Rh",
+      "composition": {
+        "Ca": 1,
+        "H": 6,
+        "K": 1,
+        "Rh": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.1794,
+      "all_hull_eV_atom": -0.0,
+      "catalog_gap_eV": 2.9535,
+      "volume_A3": 108.3362,
+      "cif_sha256": "dbd94dc2bd98c80f33ceb4a2a901f96657e8833510486a6c959ba91ce0c2e9d9"
+    },
+    {
+      "id": "96a1114cef",
+      "formula": "NaYH6Ru",
+      "composition": {
+        "H": 6,
+        "Na": 1,
+        "Ru": 1,
+        "Y": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.1786,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 2.5382,
+      "volume_A3": 87.0652,
+      "cif_sha256": "0e1e177f2494e229d7ba3e30d351201e58c0a803fddc2d064ecc5e102741f2b0"
+    },
+    {
+      "id": "c3b60c9e4d",
+      "formula": "KLaH6Ru",
+      "composition": {
+        "H": 6,
+        "K": 1,
+        "La": 1,
+        "Ru": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.1784,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 2.0419,
+      "volume_A3": 107.5906,
+      "cif_sha256": "4a00f2dbb4532098636e8a576c31465ff0f8850ee6461562f359140e8df8466c"
+    },
+    {
+      "id": "df13e70d8a",
+      "formula": "NaCaH6Rh",
+      "composition": {
+        "Ca": 1,
+        "H": 6,
+        "Na": 1,
+        "Rh": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.1769,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 3.069,
+      "volume_A3": 93.3599,
+      "cif_sha256": "1c2c92b3de16f2ce14fa3276aa1fe8fa099676c9c413f9e706abb849b616f5ec"
+    },
+    {
+      "id": "11a6a96c90",
+      "formula": "LiHfReH6",
+      "composition": {
+        "H": 6,
+        "Hf": 1,
+        "Li": 1,
+        "Re": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.17,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 2.5792,
+      "volume_A3": 72.0647,
+      "cif_sha256": "c3af113b054b8a12e6ec67429f9e80410c84770b6496ac1630eef0e97f2e613e"
+    },
+    {
+      "id": "b33fac44f7",
+      "formula": "NaLuH6Ru",
+      "composition": {
+        "H": 6,
+        "Lu": 1,
+        "Na": 1,
+        "Ru": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.1697,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 2.6222,
+      "volume_A3": 82.8768,
+      "cif_sha256": "02be79015380e708c8b53ea644308db3cd9cb1be44cc59e38418ab58feab77ea"
+    },
+    {
+      "id": "ab839d032c",
+      "formula": "LaTcN2",
+      "composition": {
+        "La": 1,
+        "N": 2,
+        "Tc": 1
+      },
+      "nsites": 4,
+      "sg": 123,
+      "system": "tetragonal",
+      "symbol": "P4/mmm",
+      "light_fraction": 0.5,
+      "decomp_eV_atom": -0.1625,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": null,
+      "volume_A3": 56.6405,
+      "cif_sha256": "df5af197d433923cbffffb8f2a0c4267a705ff1642f8efda6f44b717565e38a2"
+    },
+    {
+      "id": "f8f144650e",
+      "formula": "LiCaH6Rh",
+      "composition": {
+        "Ca": 1,
+        "H": 6,
+        "Li": 1,
+        "Rh": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.158,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 2.9412,
+      "volume_A3": 86.3192,
+      "cif_sha256": "7df5f82512afa01f17bcb86ed200c6411c8ae04ce1b519a86fe59e24dfd6baba"
+    },
+    {
+      "id": "d0eff11ca6",
+      "formula": "LaAgH6Ru",
+      "composition": {
+        "Ag": 1,
+        "H": 6,
+        "La": 1,
+        "Ru": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.1441,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": null,
+      "volume_A3": 92.2455,
+      "cif_sha256": "b7bc1f7c31f3f6c3edaf52f27bbc989ebccc717ab53095fbcaedbdaed57d23ca"
+    },
+    {
+      "id": "f19c8bcd10",
+      "formula": "LiCa(H3Pt)2",
+      "composition": {
+        "Ca": 1,
+        "H": 6,
+        "Li": 1,
+        "Pt": 2
+      },
+      "nsites": 10,
+      "sg": 225,
+      "system": "cubic",
+      "symbol": "Fm-3m",
+      "light_fraction": 0.6,
+      "decomp_eV_atom": -0.1384,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": null,
+      "volume_A3": 97.8288,
+      "cif_sha256": "acda805b7f26eb43aab3b03b4138e017201445f3a7313cc7ee4ff63fe80208b2"
+    },
+    {
+      "id": "02c7213db1",
+      "formula": "LiZrReH6",
+      "composition": {
+        "H": 6,
+        "Li": 1,
+        "Re": 1,
+        "Zr": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.1382,
+      "all_hull_eV_atom": -0.0,
+      "catalog_gap_eV": 2.1556,
+      "volume_A3": 73.3298,
+      "cif_sha256": "d578b06167c8780fb64dba6eee6e357e96ad8fbd0f41f9a218f77d979d15758c"
+    },
+    {
+      "id": "5b28915c72",
+      "formula": "NaSr(H3Pt)2",
+      "composition": {
+        "H": 6,
+        "Na": 1,
+        "Pt": 2,
+        "Sr": 1
+      },
+      "nsites": 10,
+      "sg": 225,
+      "system": "cubic",
+      "symbol": "Fm-3m",
+      "light_fraction": 0.6,
+      "decomp_eV_atom": -0.1227,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 0.04,
+      "volume_A3": 105.5602,
+      "cif_sha256": "ea90c01747f591374e9dd38732b932f4427deeb4ac27711391173dcb484fc7c5"
+    },
+    {
+      "id": "3abd4576d2",
+      "formula": "ScNbN2",
+      "composition": {
+        "N": 4,
+        "Nb": 2,
+        "Sc": 2
+      },
+      "nsites": 8,
+      "sg": 194,
+      "system": "hexagonal",
+      "symbol": "P6_3/mmc",
+      "light_fraction": 0.5,
+      "decomp_eV_atom": -0.1213,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 0.0006,
+      "volume_A3": 88.1978,
+      "cif_sha256": "668efec0d6d601e6e0cb6d9a00f27e934f0941580e0463dc3f4d52ada1a42037"
+    },
+    {
+      "id": "347b334451",
+      "formula": "LuAgH6Ru",
+      "composition": {
+        "Ag": 1,
+        "H": 6,
+        "Lu": 1,
+        "Ru": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.121,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": null,
+      "volume_A3": 80.6874,
+      "cif_sha256": "3528929e4b3b58b9d69c75bf860a3b8433bf8fc86f851e986480b8368708a89f"
+    },
+    {
+      "id": "20ec23fb02",
+      "formula": "SrLi(H3Pt)2",
+      "composition": {
+        "H": 6,
+        "Li": 1,
+        "Pt": 2,
+        "Sr": 1
+      },
+      "nsites": 10,
+      "sg": 225,
+      "system": "cubic",
+      "symbol": "Fm-3m",
+      "light_fraction": 0.6,
+      "decomp_eV_atom": -0.1187,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 0.111,
+      "volume_A3": 102.7499,
+      "cif_sha256": "6037bc9012b50e429083a51af95bed8dc981ef55af2e019b21f875e5912de206"
+    },
+    {
+      "id": "de322f2a02",
+      "formula": "ScCuH6Ru",
+      "composition": {
+        "Cu": 1,
+        "H": 6,
+        "Ru": 1,
+        "Sc": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.1124,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 1.6404,
+      "volume_A3": 69.0244,
+      "cif_sha256": "f2d8d37a5e19230ec2b0686f6280168eb6c443344b85b3062df34c953f279f20"
+    },
+    {
+      "id": "5f58542982",
+      "formula": "CaCdH6Ru",
+      "composition": {
+        "Ca": 1,
+        "Cd": 1,
+        "H": 6,
+        "Ru": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.1089,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 2.7095,
+      "volume_A3": 87.0178,
+      "cif_sha256": "2eb7c0bb0cbc75f20c809c23e5b5ac8265525ccc0fd67ef02a54e1a1aca34fe3"
+    },
+    {
+      "id": "1ed4b29e5c",
+      "formula": "CaLaReH6",
+      "composition": {
+        "Ca": 1,
+        "H": 6,
+        "La": 1,
+        "Re": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.1086,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 1.7148,
+      "volume_A3": 102.7997,
+      "cif_sha256": "ef978f27dd74981c814a9112d2324d479cc6a28ed17fd774d37d401cd872c687"
+    },
+    {
+      "id": "9dc7644587",
+      "formula": "LuNbB4",
+      "composition": {
+        "B": 4,
+        "Lu": 1,
+        "Nb": 1
+      },
+      "nsites": 6,
+      "sg": 191,
+      "system": "hexagonal",
+      "symbol": "P6/mmm",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.107,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 0.0194,
+      "volume_A3": 60.821,
+      "cif_sha256": "ce25906a2d3665916f54e3b4bb4a0df62cf02318c5d99277035725addc8fc15b"
+    },
+    {
+      "id": "b5dd48781d",
+      "formula": "Li2HfH6",
+      "composition": {
+        "H": 6,
+        "Hf": 1,
+        "Li": 2
+      },
+      "nsites": 9,
+      "sg": 189,
+      "system": "hexagonal",
+      "symbol": "P-62m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.1068,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": null,
+      "volume_A3": 70.1215,
+      "cif_sha256": "e1840b829acdc18ac5bb37d0f4640f5083149cf5bb2e98e9c709535dd8176210"
+    },
+    {
+      "id": "a4c4f77597",
+      "formula": "CaYReH6",
+      "composition": {
+        "Ca": 1,
+        "H": 6,
+        "Re": 1,
+        "Y": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.1054,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 2.0164,
+      "volume_A3": 93.3556,
+      "cif_sha256": "7463de72fcf543e36ec869924ca81b5c3ca539f92fe599d8287e2f260b79af2f"
+    },
+    {
+      "id": "7c342e75e9",
+      "formula": "CaScReH6",
+      "composition": {
+        "Ca": 1,
+        "H": 6,
+        "Re": 1,
+        "Sc": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.105,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 1.7011,
+      "volume_A3": 86.1709,
+      "cif_sha256": "beba4b11f67e04c283cdaad999b2a7f5677d960296c1d5f562a0c61162ec0b2b"
+    },
+    {
+      "id": "88b7be160f",
+      "formula": "MgScReH6",
+      "composition": {
+        "H": 6,
+        "Mg": 1,
+        "Re": 1,
+        "Sc": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.1044,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 2.3423,
+      "volume_A3": 76.3245,
+      "cif_sha256": "205a56a156e5aaee52a9c7f36f463f25930fa9698334b4abfac2878c138d37c7"
+    },
+    {
+      "id": "a64b5c4d3e",
+      "formula": "CaAgH6Rh",
+      "composition": {
+        "Ag": 1,
+        "Ca": 1,
+        "H": 6,
+        "Rh": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.1028,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 2.2942,
+      "volume_A3": 88.7927,
+      "cif_sha256": "401f23b0a69e1226b35c0756b60a37467ff06bf4f68e3a53a88ad008110915dc"
+    },
+    {
+      "id": "01066bc53f",
+      "formula": "SrLiH6Rh",
+      "composition": {
+        "H": 6,
+        "Li": 1,
+        "Rh": 1,
+        "Sr": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0986,
+      "all_hull_eV_atom": -0.0,
+      "catalog_gap_eV": null,
+      "volume_A3": 97.3589,
+      "cif_sha256": "a95002ffbc34eee25912a7dc525e380ce31dfd50422c6623de5b9fa73d080ab1"
+    },
+    {
+      "id": "1238092e0b",
+      "formula": "CaLuReH6",
+      "composition": {
+        "Ca": 1,
+        "H": 6,
+        "Lu": 1,
+        "Re": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0985,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 2.2473,
+      "volume_A3": 89.4195,
+      "cif_sha256": "b1e047de477690b4e4030a2780b74c758ac95bd9581b93ffc52b68292106809c"
+    },
+    {
+      "id": "c04f50f741",
+      "formula": "NaYH6PtRh",
+      "composition": {
+        "H": 6,
+        "Na": 1,
+        "Pt": 1,
+        "Rh": 1,
+        "Y": 1
+      },
+      "nsites": 10,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6,
+      "decomp_eV_atom": -0.0921,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": null,
+      "volume_A3": 97.5923,
+      "cif_sha256": "2a201e6c0bdb16bb87175529a582e150fdd18b46137f83e66a71730249268866"
+    },
+    {
+      "id": "f97c102a73",
+      "formula": "LiScH6Os",
+      "composition": {
+        "H": 6,
+        "Li": 1,
+        "Os": 1,
+        "Sc": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0917,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 2.954,
+      "volume_A3": 71.254,
+      "cif_sha256": "66a3cdba57da1c81f0e8bdf965054b9e6b74abe6efe63da7e4202cd50c243250"
+    },
+    {
+      "id": "18aa22dbf3",
+      "formula": "SrLaReH6",
+      "composition": {
+        "H": 6,
+        "La": 1,
+        "Re": 1,
+        "Sr": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0886,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 1.4335,
+      "volume_A3": 110.6988,
+      "cif_sha256": "55273309ac873adeff662500aea0375acd2c6339a642011e14ebde559a4fb516"
+    },
+    {
+      "id": "0f97a7734c",
+      "formula": "LiZrH6Ru",
+      "composition": {
+        "H": 6,
+        "Li": 1,
+        "Ru": 1,
+        "Zr": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0881,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 0.0017,
+      "volume_A3": 72.1654,
+      "cif_sha256": "3aaad8ea7317702f175c0d40019bc3d1670acfa068ce7b5f31b4e776722346d5"
+    },
+    {
+      "id": "1d22eef54d",
+      "formula": "CaInTcH6",
+      "composition": {
+        "Ca": 1,
+        "H": 6,
+        "In": 1,
+        "Tc": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0878,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 1.4905,
+      "volume_A3": 87.7168,
+      "cif_sha256": "fb2ecf27a8383fa04de3c14385c5f189e6f318a866b296e6bac72d3048bf627c"
+    },
+    {
+      "id": "49759f6782",
+      "formula": "LiLuH6Os",
+      "composition": {
+        "H": 6,
+        "Li": 1,
+        "Lu": 1,
+        "Os": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0844,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 3.0352,
+      "volume_A3": 77.3084,
+      "cif_sha256": "18a66c7428b764d5ff667a232e6c29407957a4f98d5842983c8eeb144e934776"
+    },
+    {
+      "id": "d51a62d822",
+      "formula": "LuMgReH6",
+      "composition": {
+        "H": 6,
+        "Lu": 1,
+        "Mg": 1,
+        "Re": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0827,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 2.498,
+      "volume_A3": 80.5882,
+      "cif_sha256": "a7f81aea7d15bb90a967a733e9c5369dfbb457d0595ce9a501678964a97b40bb"
+    },
+    {
+      "id": "6586fc410d",
+      "formula": "LaB2Ir2N",
+      "composition": {
+        "B": 2,
+        "Ir": 2,
+        "La": 1,
+        "N": 1
+      },
+      "nsites": 6,
+      "sg": 139,
+      "system": "tetragonal",
+      "symbol": "I4/mmm",
+      "light_fraction": 0.5,
+      "decomp_eV_atom": -0.0807,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": null,
+      "volume_A3": 77.7837,
+      "cif_sha256": "a40a5fc8e301fbd682aa1189341ed60f6cd559e3089964aa119a8d69f0bce7b5"
+    },
+    {
+      "id": "078444c364",
+      "formula": "LiYH6Os",
+      "composition": {
+        "H": 6,
+        "Li": 1,
+        "Os": 1,
+        "Y": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0779,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 2.9134,
+      "volume_A3": 81.9365,
+      "cif_sha256": "9d9bc273e64e7034115077c9165ffbd323af62cbc1ffca13e654fe8be9343943"
+    },
+    {
+      "id": "717f29e72f",
+      "formula": "LiZr3N4",
+      "composition": {
+        "Li": 1,
+        "N": 4,
+        "Zr": 3
+      },
+      "nsites": 8,
+      "sg": 139,
+      "system": "tetragonal",
+      "symbol": "I4/mmm",
+      "light_fraction": 0.5,
+      "decomp_eV_atom": -0.0751,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 0.017,
+      "volume_A3": 94.2822,
+      "cif_sha256": "19ae9833b98ba20ac2b395626393d80c822e1d0d11eb39c97d246c2c1cd1129b"
+    },
+    {
+      "id": "398ecd8de3",
+      "formula": "LiCa2ReH6",
+      "composition": {
+        "Ca": 2,
+        "H": 6,
+        "Li": 1,
+        "Re": 1
+      },
+      "nsites": 10,
+      "sg": 225,
+      "system": "cubic",
+      "symbol": "Fm-3m",
+      "light_fraction": 0.6,
+      "decomp_eV_atom": -0.074,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 2.1319,
+      "volume_A3": 99.7094,
+      "cif_sha256": "a2070eecfd457e49939af21fe50e43fb687acc6366ec3414ea9d9480d2e2cd73"
+    },
+    {
+      "id": "c27fa269a8",
+      "formula": "YMgReH6",
+      "composition": {
+        "H": 6,
+        "Mg": 1,
+        "Re": 1,
+        "Y": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0737,
+      "all_hull_eV_atom": -0.0,
+      "catalog_gap_eV": 2.5733,
+      "volume_A3": 84.1154,
+      "cif_sha256": "00b72332906cdf0b58328b10571046e56f36c154dd7183629a88e3d481231a44"
+    },
+    {
+      "id": "8239de1519",
+      "formula": "LuTaNbB6",
+      "composition": {
+        "B": 6,
+        "Lu": 1,
+        "Nb": 1,
+        "Ta": 1
+      },
+      "nsites": 9,
+      "sg": 183,
+      "system": "hexagonal",
+      "symbol": "P6mm",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.073,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 0.0063,
+      "volume_A3": 88.368,
+      "cif_sha256": "115de9c3c008240719bfbbab7940da5d8cc07b7650c8fbf97b6b639458a9466c"
+    },
+    {
+      "id": "a9434768a7",
+      "formula": "KSr(H3Pt)2",
+      "composition": {
+        "H": 6,
+        "K": 1,
+        "Pt": 2,
+        "Sr": 1
+      },
+      "nsites": 10,
+      "sg": 225,
+      "system": "cubic",
+      "symbol": "Fm-3m",
+      "light_fraction": 0.6,
+      "decomp_eV_atom": -0.0705,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 0.065,
+      "volume_A3": 112.4964,
+      "cif_sha256": "552bb79496fa333defaeb28b789a1e0a4d88a47eca739314b63875f062dfd2f1"
+    },
+    {
+      "id": "ea0eab4a9e",
+      "formula": "NaLaH6Os",
+      "composition": {
+        "H": 6,
+        "La": 1,
+        "Na": 1,
+        "Os": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0691,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 2.509,
+      "volume_A3": 98.4192,
+      "cif_sha256": "7188129e5674edb9e783493544979d8fa5e494754e86bd9e9b2f61579c74c488"
+    },
+    {
+      "id": "7259404ddc",
+      "formula": "KCa(H3Pt)2",
+      "composition": {
+        "Ca": 1,
+        "H": 6,
+        "K": 1,
+        "Pt": 2
+      },
+      "nsites": 10,
+      "sg": 225,
+      "system": "cubic",
+      "symbol": "Fm-3m",
+      "light_fraction": 0.6,
+      "decomp_eV_atom": -0.069,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": null,
+      "volume_A3": 107.2987,
+      "cif_sha256": "fae9826b80a5664a842e90e400bde664d618c38f3e35745952e8d59b133029b0"
+    },
+    {
+      "id": "f7c146c68f",
+      "formula": "SrH6RuPb",
+      "composition": {
+        "H": 6,
+        "Pb": 1,
+        "Ru": 1,
+        "Sr": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.069,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 1.4996,
+      "volume_A3": 109.2819,
+      "cif_sha256": "6ec6bb30839f6adbf83fb8c0118fd9cc24630d2e71c0af6b2dc11703161d3609"
+    },
+    {
+      "id": "c57eadbf1c",
+      "formula": "LaCdReH6",
+      "composition": {
+        "Cd": 1,
+        "H": 6,
+        "La": 1,
+        "Re": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0678,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 1.7368,
+      "volume_A3": 96.3099,
+      "cif_sha256": "d9654af2c88d4372e21d66ab0cfe585109c3876fb6ebadf66d3c3f64d362136f"
+    },
+    {
+      "id": "5ebcccc8e8",
+      "formula": "BaH6RuPb",
+      "composition": {
+        "Ba": 1,
+        "H": 6,
+        "Pb": 1,
+        "Ru": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.062,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 1.4567,
+      "volume_A3": 121.1404,
+      "cif_sha256": "7ae39b7221bd21a70da564c4feeb5865a964cf7298f739f0e385cf081d026f78"
+    },
+    {
+      "id": "0c3b9a1104",
+      "formula": "YCdReH6",
+      "composition": {
+        "Cd": 1,
+        "H": 6,
+        "Re": 1,
+        "Y": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0618,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 2.0094,
+      "volume_A3": 87.291,
+      "cif_sha256": "23c7fe5a8c526e672d8576f9f3edd05a63e59b88cefeec45a49f7570c106da1f"
+    },
+    {
+      "id": "cc24c4178b",
+      "formula": "Lu2TaNbN4",
+      "composition": {
+        "Lu": 2,
+        "N": 4,
+        "Nb": 1,
+        "Ta": 1
+      },
+      "nsites": 8,
+      "sg": 187,
+      "system": "hexagonal",
+      "symbol": "P-6m2",
+      "light_fraction": 0.5,
+      "decomp_eV_atom": -0.0606,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 0.2433,
+      "volume_A3": 94.0779,
+      "cif_sha256": "fb96784c5ab7b6cd6cd42bac9a48e9bfa80d623ae8cc32a71cd362950a74cb82"
+    },
+    {
+      "id": "fa6d8258b5",
+      "formula": "LiHfZr2N4",
+      "composition": {
+        "Hf": 1,
+        "Li": 1,
+        "N": 4,
+        "Zr": 2
+      },
+      "nsites": 8,
+      "sg": 119,
+      "system": "tetragonal",
+      "symbol": "I-4m2",
+      "light_fraction": 0.5,
+      "decomp_eV_atom": -0.0597,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 0.0199,
+      "volume_A3": 92.6078,
+      "cif_sha256": "8d8ad2769bc1e783187266068cc55a44485b74c3029c04b5414c8f574b670ea4"
+    },
+    {
+      "id": "12dab94f2a",
+      "formula": "SrYReH6",
+      "composition": {
+        "H": 6,
+        "Re": 1,
+        "Sr": 1,
+        "Y": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.059,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 1.7255,
+      "volume_A3": 100.0406,
+      "cif_sha256": "48c52b0d6b57ee67897f96b92ad128a094b7b631e7095e8b22c6c7e80d1af014"
+    },
+    {
+      "id": "63eb79d163",
+      "formula": "HfZrSc2N4",
+      "composition": {
+        "Hf": 1,
+        "N": 4,
+        "Sc": 2,
+        "Zr": 1
+      },
+      "nsites": 8,
+      "sg": 119,
+      "system": "tetragonal",
+      "symbol": "I-4m2",
+      "light_fraction": 0.5,
+      "decomp_eV_atom": -0.0587,
+      "all_hull_eV_atom": -0.0,
+      "catalog_gap_eV": 0.0541,
+      "volume_A3": 93.8949,
+      "cif_sha256": "cd316fac197ee30af34c53a0956bb01adc5d03cc2c95f2f91b663e5fe36ab60d"
+    },
+    {
+      "id": "18efcb5940",
+      "formula": "ZrH6PdRu",
+      "composition": {
+        "H": 6,
+        "Pd": 1,
+        "Ru": 1,
+        "Zr": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0565,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": null,
+      "volume_A3": 66.8872,
+      "cif_sha256": "16fe87ea712a1e4afc3fff9f19ee4c3e25ef65b8d55956b52b1c5d17e82bb90b"
+    },
+    {
+      "id": "36501d4059",
+      "formula": "MgZrMoH6",
+      "composition": {
+        "H": 6,
+        "Mg": 1,
+        "Mo": 1,
+        "Zr": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.056,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 1.4099,
+      "volume_A3": 77.1222,
+      "cif_sha256": "52e2ec5ba07e7e00ae30b4e54d2c0b783a75598c09c48baef06415f49c3db854"
+    },
+    {
+      "id": "1d3fb20f72",
+      "formula": "HfMgMoH6",
+      "composition": {
+        "H": 6,
+        "Hf": 1,
+        "Mg": 1,
+        "Mo": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0556,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": null,
+      "volume_A3": 71.4815,
+      "cif_sha256": "cc009d3460d3fad7e48daded8449bec36e8c03470265611e353a19d14974909e"
+    },
+    {
+      "id": "fa1295d01a",
+      "formula": "NaTaH4",
+      "composition": {
+        "H": 4,
+        "Na": 1,
+        "Ta": 1
+      },
+      "nsites": 6,
+      "sg": 123,
+      "system": "tetragonal",
+      "symbol": "P4/mmm",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0546,
+      "all_hull_eV_atom": -0.0,
+      "catalog_gap_eV": 0.0223,
+      "volume_A3": 53.6886,
+      "cif_sha256": "2126e99910b7ae26910e5709d2914f7622bbca8a0538ab6e4610989c6c41cc44"
+    },
+    {
+      "id": "3983d76ecd",
+      "formula": "NaLiLaReH6",
+      "composition": {
+        "H": 6,
+        "La": 1,
+        "Li": 1,
+        "Na": 1,
+        "Re": 1
+      },
+      "nsites": 10,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6,
+      "decomp_eV_atom": -0.0533,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 1.8925,
+      "volume_A3": 103.5192,
+      "cif_sha256": "c3888c06f40d2bbbcc36a17a6fcad84e4dbb71a61283cbb5ef3da51422403fdb"
+    },
+    {
+      "id": "945e98da2a",
+      "formula": "KLaH6Os",
+      "composition": {
+        "H": 6,
+        "K": 1,
+        "La": 1,
+        "Os": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.052,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 2.1722,
+      "volume_A3": 109.7089,
+      "cif_sha256": "ae3cb6add804e8a8bea34b180e49e5c0b7eacceb058d403bc10b243b72102e4d"
+    },
+    {
+      "id": "9955b2dfd8",
+      "formula": "LaMgReH6",
+      "composition": {
+        "H": 6,
+        "La": 1,
+        "Mg": 1,
+        "Re": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.051,
+      "all_hull_eV_atom": -0.0,
+      "catalog_gap_eV": 2.2153,
+      "volume_A3": 94.4297,
+      "cif_sha256": "2860296c21f721b3084225e97b287a19ad9699bed48a3531bae5174142085093"
+    },
+    {
+      "id": "e7cf86c3f4",
+      "formula": "Sc2ReH6",
+      "composition": {
+        "H": 6,
+        "Re": 1,
+        "Sc": 2
+      },
+      "nsites": 9,
+      "sg": 225,
+      "system": "cubic",
+      "symbol": "Fm-3m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0503,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 0.0184,
+      "volume_A3": 78.3769,
+      "cif_sha256": "deceaf7c581c96b3051911bd898a7188f8f99a49e0647149fc3c93286fad44c6"
+    },
+    {
+      "id": "f52087b8c7",
+      "formula": "NaYH6Os",
+      "composition": {
+        "H": 6,
+        "Na": 1,
+        "Os": 1,
+        "Y": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0491,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 2.8071,
+      "volume_A3": 88.2376,
+      "cif_sha256": "9d82e91f127317245f2d319a1d441de85e8fc88778964b249f5e7796ce9221fe"
+    },
+    {
+      "id": "0977b910d2",
+      "formula": "LuTaN2",
+      "composition": {
+        "Lu": 2,
+        "N": 4,
+        "Ta": 2
+      },
+      "nsites": 8,
+      "sg": 194,
+      "system": "hexagonal",
+      "symbol": "P6_3/mmc",
+      "light_fraction": 0.5,
+      "decomp_eV_atom": -0.0471,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": null,
+      "volume_A3": 93.6395,
+      "cif_sha256": "1b8c4a75374de10e0d6b046cc417763f687fbe59c84701136f9aee041fa7f6a9"
+    },
+    {
+      "id": "de21b5e8f7",
+      "formula": "NaLiYReH6",
+      "composition": {
+        "H": 6,
+        "Li": 1,
+        "Na": 1,
+        "Re": 1,
+        "Y": 1
+      },
+      "nsites": 10,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6,
+      "decomp_eV_atom": -0.0435,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 2.2927,
+      "volume_A3": 94.5146,
+      "cif_sha256": "a7b6255c1de5942791a9bde4f1c80ae61dd2594871179c0c0929a3ad71fd4cf5"
+    },
+    {
+      "id": "ff8625e877",
+      "formula": "Y(NbB3)2",
+      "composition": {
+        "B": 6,
+        "Nb": 2,
+        "Y": 1
+      },
+      "nsites": 9,
+      "sg": 191,
+      "system": "hexagonal",
+      "symbol": "P6/mmm",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0429,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 0.0135,
+      "volume_A3": 90.8407,
+      "cif_sha256": "9cfd158b95a04c14be6462f6d47c2713d41deb7f67b359c8b6b0b97d5706ae2a"
+    },
+    {
+      "id": "3edfe97bbe",
+      "formula": "NaLuH6Os",
+      "composition": {
+        "H": 6,
+        "Lu": 1,
+        "Na": 1,
+        "Os": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0419,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 2.9127,
+      "volume_A3": 83.9288,
+      "cif_sha256": "8d33696562bc46f9a67769b05aed9a61029ee9c7cb998491ecc51605ef6289a3"
+    },
+    {
+      "id": "6c5b1ea0cd",
+      "formula": "LiScC2",
+      "composition": {
+        "C": 4,
+        "Li": 2,
+        "Sc": 2
+      },
+      "nsites": 8,
+      "sg": 129,
+      "system": "tetragonal",
+      "symbol": "P4/nmm",
+      "light_fraction": 0.5,
+      "decomp_eV_atom": -0.0412,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 0.0288,
+      "volume_A3": 86.8068,
+      "cif_sha256": "99572479d36c681a47b7773e707632a8be3f50f0cff01391e07c2c8d1c3759ac"
+    },
+    {
+      "id": "b23b7a8618",
+      "formula": "SrLuReH6",
+      "composition": {
+        "H": 6,
+        "Lu": 1,
+        "Re": 1,
+        "Sr": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0406,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 2.0264,
+      "volume_A3": 97.6749,
+      "cif_sha256": "3a8093fc24a06c85278089ab13732d4f7d329c9aa0869ded645d14545287b75d"
+    },
+    {
+      "id": "1681f14701",
+      "formula": "NaZrH6Ru",
+      "composition": {
+        "H": 6,
+        "Na": 1,
+        "Ru": 1,
+        "Zr": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0362,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 0.0014,
+      "volume_A3": 77.9564,
+      "cif_sha256": "ab2438e5ab70596d04f7538e9721a2c1faf5d25f83db8e17f208c141ff1ea1c6"
+    },
+    {
+      "id": "b83f3ae68f",
+      "formula": "LaMoHN2",
+      "composition": {
+        "H": 1,
+        "La": 1,
+        "Mo": 1,
+        "N": 2
+      },
+      "nsites": 5,
+      "sg": 123,
+      "system": "tetragonal",
+      "symbol": "P4/mmm",
+      "light_fraction": 0.6,
+      "decomp_eV_atom": -0.0362,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 0.0048,
+      "volume_A3": 60.8875,
+      "cif_sha256": "3f17ec9b89a98b867a8ff57073b4713fe78dd036ff4f651f60db4bd40eb7f71a"
+    },
+    {
+      "id": "4a36f0d16f",
+      "formula": "Lu3HfN4",
+      "composition": {
+        "Hf": 1,
+        "Lu": 3,
+        "N": 4
+      },
+      "nsites": 8,
+      "sg": 139,
+      "system": "tetragonal",
+      "symbol": "I4/mmm",
+      "light_fraction": 0.5,
+      "decomp_eV_atom": -0.0339,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 0.0124,
+      "volume_A3": 102.8778,
+      "cif_sha256": "0081ee35487578eda9136c743c7ebc9be9add61289999acdfe515f29a99c961d"
+    },
+    {
+      "id": "2cfcca8bd6",
+      "formula": "NbMoH4",
+      "composition": {
+        "H": 4,
+        "Mo": 1,
+        "Nb": 1
+      },
+      "nsites": 6,
+      "sg": 123,
+      "system": "tetragonal",
+      "symbol": "P4/mmm",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0337,
+      "all_hull_eV_atom": -0.0,
+      "catalog_gap_eV": 0.0099,
+      "volume_A3": 45.5026,
+      "cif_sha256": "42dd4159169c9a920d495ef109da115c52985d48e35742bbf2f07077d77277aa"
+    },
+    {
+      "id": "65daa2e4b9",
+      "formula": "LiLuC2",
+      "composition": {
+        "C": 4,
+        "Li": 2,
+        "Lu": 2
+      },
+      "nsites": 8,
+      "sg": 129,
+      "system": "tetragonal",
+      "symbol": "P4/nmm",
+      "light_fraction": 0.5,
+      "decomp_eV_atom": -0.0324,
+      "all_hull_eV_atom": -0.0,
+      "catalog_gap_eV": 0.0213,
+      "volume_A3": 94.3009,
+      "cif_sha256": "41a63a29b4dce5899b33f79cd94db0effd838baf6eecfdd51c5fe39a91721a1c"
+    },
+    {
+      "id": "142374e6f3",
+      "formula": "K2SiMoN4",
+      "composition": {
+        "K": 2,
+        "Mo": 1,
+        "N": 4,
+        "Si": 1
+      },
+      "nsites": 8,
+      "sg": 82,
+      "system": "tetragonal",
+      "symbol": "I-4",
+      "light_fraction": 0.5,
+      "decomp_eV_atom": -0.0323,
+      "all_hull_eV_atom": -0.0,
+      "catalog_gap_eV": 2.0509,
+      "volume_A3": 131.4996,
+      "cif_sha256": "43a68487c0342f60a50a558369426e194eb9fae569f747b5505abfcab9d9a26a"
+    },
+    {
+      "id": "c7cd4cac1c",
+      "formula": "Na(TaB3)2",
+      "composition": {
+        "B": 6,
+        "Na": 1,
+        "Ta": 2
+      },
+      "nsites": 9,
+      "sg": 191,
+      "system": "hexagonal",
+      "symbol": "P6/mmm",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.031,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 0.0114,
+      "volume_A3": 90.0811,
+      "cif_sha256": "979eaa3e707e946e6383ec3d3534d0bc12c8d04b2643e7fe8cb066beace63628"
+    },
+    {
+      "id": "609db03882",
+      "formula": "YReN2",
+      "composition": {
+        "N": 2,
+        "Re": 1,
+        "Y": 1
+      },
+      "nsites": 4,
+      "sg": 123,
+      "system": "tetragonal",
+      "symbol": "P4/mmm",
+      "light_fraction": 0.5,
+      "decomp_eV_atom": -0.03,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 0.0403,
+      "volume_A3": 51.552,
+      "cif_sha256": "bc360ec25d88409202c7f072b99a21a5e6fcf2365a2b4128009c8fb54ea48373"
+    },
+    {
+      "id": "3656310597",
+      "formula": "LaB2PtRhC",
+      "composition": {
+        "B": 2,
+        "C": 1,
+        "La": 1,
+        "Pt": 1,
+        "Rh": 1
+      },
+      "nsites": 6,
+      "sg": 119,
+      "system": "tetragonal",
+      "symbol": "I-4m2",
+      "light_fraction": 0.5,
+      "decomp_eV_atom": -0.0294,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 0.0114,
+      "volume_A3": 80.1476,
+      "cif_sha256": "2a1e480d46261ec0cbd1eeb8a4282956295edccf4329d092852f00987cdcfa96"
+    },
+    {
+      "id": "c04515acbd",
+      "formula": "SrLa(BC)4",
+      "composition": {
+        "B": 4,
+        "C": 4,
+        "La": 1,
+        "Sr": 1
+      },
+      "nsites": 10,
+      "sg": 83,
+      "system": "tetragonal",
+      "symbol": "P4/m",
+      "light_fraction": 0.8,
+      "decomp_eV_atom": -0.0294,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 0.0186,
+      "volume_A3": 117.5748,
+      "cif_sha256": "6bbb02566f122f3889ad269a05f1835e849652da6889ed1593d6cd6418f31083"
+    },
+    {
+      "id": "1e1d79277f",
+      "formula": "KBaAlH6",
+      "composition": {
+        "Al": 1,
+        "Ba": 1,
+        "H": 6,
+        "K": 1
+      },
+      "nsites": 9,
+      "sg": 216,
+      "system": "cubic",
+      "symbol": "F-43m",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0259,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 2.9268,
+      "volume_A3": 124.5752,
+      "cif_sha256": "76f0bb4b768dc4d1e511312e0b5b22d4422787a6800e041d9b5f0c2a06acf334"
+    },
+    {
+      "id": "a1974ef8b8",
+      "formula": "Hf2H3",
+      "composition": {
+        "H": 6,
+        "Hf": 4
+      },
+      "nsites": 10,
+      "sg": 132,
+      "system": "tetragonal",
+      "symbol": "P4_2/mcm",
+      "light_fraction": 0.6,
+      "decomp_eV_atom": -0.0259,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 0.0055,
+      "volume_A3": 103.2478,
+      "cif_sha256": "4b5a3c74b3d0d403e7252a8dee7f3355b0048f915909fe3e9cc0f593955ec1eb"
+    },
+    {
+      "id": "d6d2dd06e4",
+      "formula": "H4Pd3Pt",
+      "composition": {
+        "H": 4,
+        "Pd": 3,
+        "Pt": 1
+      },
+      "nsites": 8,
+      "sg": 221,
+      "system": "cubic",
+      "symbol": "Pm-3m",
+      "light_fraction": 0.5,
+      "decomp_eV_atom": -0.0255,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 0.023,
+      "volume_A3": 71.6343,
+      "cif_sha256": "2177c21fb4328585b42e6ab9408624958cc95fe454363c76d6051e95d3cda654"
+    },
+    {
+      "id": "6af6377cee",
+      "formula": "Y(TaB3)2",
+      "composition": {
+        "B": 6,
+        "Ta": 2,
+        "Y": 1
+      },
+      "nsites": 9,
+      "sg": 191,
+      "system": "hexagonal",
+      "symbol": "P6/mmm",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0226,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 0.0179,
+      "volume_A3": 89.9731,
+      "cif_sha256": "5febf7fe00e0f6bdaa556242f0d7c15ae70f2f0564b5d69111432480991394e3"
+    },
+    {
+      "id": "685c41cf6a",
+      "formula": "Ca(NbB3)2",
+      "composition": {
+        "B": 6,
+        "Ca": 1,
+        "Nb": 2
+      },
+      "nsites": 9,
+      "sg": 191,
+      "system": "hexagonal",
+      "symbol": "P6/mmm",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0162,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 0.0205,
+      "volume_A3": 91.2601,
+      "cif_sha256": "9e651a87c37a257847351b4984c36313f61e53af1418fdd0d152e923f885efdf"
+    },
+    {
+      "id": "99c8f03c5d",
+      "formula": "LuHfB4",
+      "composition": {
+        "B": 4,
+        "Hf": 1,
+        "Lu": 1
+      },
+      "nsites": 6,
+      "sg": 191,
+      "system": "hexagonal",
+      "symbol": "P6/mmm",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0156,
+      "all_hull_eV_atom": -0.0,
+      "catalog_gap_eV": null,
+      "volume_A3": 63.68,
+      "cif_sha256": "87c8dab5bdce02ea99305a9b2a25889eac51f433c6432422978a67e80a3eb4aa"
+    },
+    {
+      "id": "5ce0e97ef6",
+      "formula": "LiLuHf2N4",
+      "composition": {
+        "Hf": 2,
+        "Li": 1,
+        "Lu": 1,
+        "N": 4
+      },
+      "nsites": 8,
+      "sg": 119,
+      "system": "tetragonal",
+      "symbol": "I-4m2",
+      "light_fraction": 0.5,
+      "decomp_eV_atom": -0.0152,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": null,
+      "volume_A3": 94.4559,
+      "cif_sha256": "cd73abbad5e023ff369ef3348eb8cdd19639764311ff29567dbb1e1f01fb104c"
+    },
+    {
+      "id": "5905dff61f",
+      "formula": "ReTc2N3",
+      "composition": {
+        "N": 3,
+        "Re": 1,
+        "Tc": 2
+      },
+      "nsites": 6,
+      "sg": 123,
+      "system": "tetragonal",
+      "symbol": "P4/mmm",
+      "light_fraction": 0.5,
+      "decomp_eV_atom": -0.0143,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 0.0056,
+      "volume_A3": 67.0169,
+      "cif_sha256": "3b5e918e7ec6b2acaabe452baa4d48b10815fda5c47f38ba83180d907f1fd552"
+    },
+    {
+      "id": "2c49559615",
+      "formula": "Ca(TaB3)2",
+      "composition": {
+        "B": 6,
+        "Ca": 1,
+        "Ta": 2
+      },
+      "nsites": 9,
+      "sg": 191,
+      "system": "hexagonal",
+      "symbol": "P6/mmm",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0118,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": null,
+      "volume_A3": 90.2065,
+      "cif_sha256": "992e75c82a519e734bc24d7049af08c2349df5db0a28d2c39fb5ff21c67f54af"
+    },
+    {
+      "id": "74dca4ff32",
+      "formula": "CaY(BC)4",
+      "composition": {
+        "B": 4,
+        "C": 4,
+        "Ca": 1,
+        "Y": 1
+      },
+      "nsites": 10,
+      "sg": 83,
+      "system": "tetragonal",
+      "symbol": "P4/m",
+      "light_fraction": 0.8,
+      "decomp_eV_atom": -0.0105,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 0.0136,
+      "volume_A3": 104.5299,
+      "cif_sha256": "68a32bd67044d8d5733431930ac8a7a67f71a1f361d0bbcae0b2fa906b7fcb11"
+    },
+    {
+      "id": "0884467e77",
+      "formula": "Y(ZrB3)2",
+      "composition": {
+        "B": 6,
+        "Y": 1,
+        "Zr": 2
+      },
+      "nsites": 9,
+      "sg": 191,
+      "system": "hexagonal",
+      "symbol": "P6/mmm",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0095,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": null,
+      "volume_A3": 97.8255,
+      "cif_sha256": "15c747ca3351bc9b75b6c4ffdfce3bf4928e7fa3798bc1bc68e25e333e2d055b"
+    },
+    {
+      "id": "cda0d45e88",
+      "formula": "TaNb2N3",
+      "composition": {
+        "N": 3,
+        "Nb": 2,
+        "Ta": 1
+      },
+      "nsites": 6,
+      "sg": 174,
+      "system": "hexagonal",
+      "symbol": "P-6",
+      "light_fraction": 0.5,
+      "decomp_eV_atom": -0.0093,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 0.0067,
+      "volume_A3": 70.1557,
+      "cif_sha256": "718e10a2992f79bc374d7e1233493c9d6d8b2f475443c5a031b8e494bb6408a8"
+    },
+    {
+      "id": "7a11896e14",
+      "formula": "Hf2MgZrN4",
+      "composition": {
+        "Hf": 2,
+        "Mg": 1,
+        "N": 4,
+        "Zr": 1
+      },
+      "nsites": 8,
+      "sg": 119,
+      "system": "tetragonal",
+      "symbol": "I-4m2",
+      "light_fraction": 0.5,
+      "decomp_eV_atom": -0.0078,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": null,
+      "volume_A3": 92.6695,
+      "cif_sha256": "3c5897b74789489b7997424fac7f7dd8fd556ca3fe958e21dba065543e1ad0d0"
+    },
+    {
+      "id": "f9df17f948",
+      "formula": "Li2H4Pt",
+      "composition": {
+        "H": 4,
+        "Li": 2,
+        "Pt": 1
+      },
+      "nsites": 7,
+      "sg": 139,
+      "system": "tetragonal",
+      "symbol": "I4/mmm",
+      "light_fraction": 0.5714285714285714,
+      "decomp_eV_atom": -0.0061,
+      "all_hull_eV_atom": -0.0,
+      "catalog_gap_eV": null,
+      "volume_A3": 67.2793,
+      "cif_sha256": "604a93c705ca48db955462c83a77e2e2612b83fbd3202a2b0253ff1bd1956b49"
+    },
+    {
+      "id": "d643242a4b",
+      "formula": "LiNbH4",
+      "composition": {
+        "H": 4,
+        "Li": 1,
+        "Nb": 1
+      },
+      "nsites": 6,
+      "sg": 123,
+      "system": "tetragonal",
+      "symbol": "P4/mmm",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0044,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": null,
+      "volume_A3": 46.2027,
+      "cif_sha256": "108a45cd94d5ff3e3cfa8b7ee33a9832212d701c89451b6000ee6487aa946aa7"
+    },
+    {
+      "id": "c7aab95106",
+      "formula": "Y2TaNbN4",
+      "composition": {
+        "N": 4,
+        "Nb": 1,
+        "Ta": 1,
+        "Y": 2
+      },
+      "nsites": 8,
+      "sg": 187,
+      "system": "hexagonal",
+      "symbol": "P-6m2",
+      "light_fraction": 0.5,
+      "decomp_eV_atom": -0.0033,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": null,
+      "volume_A3": 98.8734,
+      "cif_sha256": "a2e29589808ee56a0fab4d799db66edbe74374891f14fa0ee8909c589e97a33f"
+    },
+    {
+      "id": "5b846822fe",
+      "formula": "B3OsRu",
+      "composition": {
+        "B": 6,
+        "Os": 2,
+        "Ru": 2
+      },
+      "nsites": 10,
+      "sg": 186,
+      "system": "hexagonal",
+      "symbol": "P6_3mc",
+      "light_fraction": 0.6,
+      "decomp_eV_atom": -0.0024,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 0.0137,
+      "volume_A3": 95.9995,
+      "cif_sha256": "ce88b1b84578a41fafcf54cf3a6192dfeda1b2ddc441b491fe3b29a3905b4f56"
+    },
+    {
+      "id": "374bb77ad0",
+      "formula": "Lu2BC2",
+      "composition": {
+        "B": 1,
+        "C": 2,
+        "Lu": 2
+      },
+      "nsites": 5,
+      "sg": 139,
+      "system": "tetragonal",
+      "symbol": "I4/mmm",
+      "light_fraction": 0.6,
+      "decomp_eV_atom": -0.0016,
+      "all_hull_eV_atom": -0.0,
+      "catalog_gap_eV": 0.0149,
+      "volume_A3": 67.0658,
+      "cif_sha256": "f94c95859a55f8795db069ebf7fc7ccc4aec38075dc2af09fca0d5fdfcabf284"
+    },
+    {
+      "id": "e055e92169",
+      "formula": "Ta2VB6",
+      "composition": {
+        "B": 6,
+        "Ta": 2,
+        "V": 1
+      },
+      "nsites": 9,
+      "sg": 191,
+      "system": "hexagonal",
+      "symbol": "P6/mmm",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0001,
+      "all_hull_eV_atom": 0.0,
+      "catalog_gap_eV": 0.015,
+      "volume_A3": 79.3031,
+      "cif_sha256": "a3c1f18ea0f6ff27b1b0913ee13889f4980d10f1c908910e18bd17aa56269f38"
+    },
+    {
+      "id": "4d26cb9a04",
+      "formula": "Ta2NbB6",
+      "composition": {
+        "B": 6,
+        "Nb": 1,
+        "Ta": 2
+      },
+      "nsites": 9,
+      "sg": 191,
+      "system": "hexagonal",
+      "symbol": "P6/mmm",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0033,
+      "all_hull_eV_atom": 0.0001,
+      "catalog_gap_eV": 0.0053,
+      "volume_A3": 83.8174,
+      "cif_sha256": "7c34b2be8be046d467e41f194e4b67563c11a40b0252eaf540252eee3f07805b"
+    },
+    {
+      "id": "4b3cb706ee",
+      "formula": "CaLa(BC)4",
+      "composition": {
+        "B": 4,
+        "C": 4,
+        "Ca": 1,
+        "La": 1
+      },
+      "nsites": 10,
+      "sg": 83,
+      "system": "tetragonal",
+      "symbol": "P4/m",
+      "light_fraction": 0.8,
+      "decomp_eV_atom": 0.0008,
+      "all_hull_eV_atom": 0.0001,
+      "catalog_gap_eV": null,
+      "volume_A3": 112.715,
+      "cif_sha256": "e9e3f929ec5942c628ddbdc77c060f56b9047e2192fb3ca9ec2512199af7c42d"
+    },
+    {
+      "id": "f3720b5d3f",
+      "formula": "Sr2HfZrN4",
+      "composition": {
+        "Hf": 1,
+        "N": 4,
+        "Sr": 2,
+        "Zr": 1
+      },
+      "nsites": 8,
+      "sg": 99,
+      "system": "tetragonal",
+      "symbol": "P4mm",
+      "light_fraction": 0.5,
+      "decomp_eV_atom": -0.0008,
+      "all_hull_eV_atom": 0.0002,
+      "catalog_gap_eV": 1.3658,
+      "volume_A3": 137.2164,
+      "cif_sha256": "e2feb2be785b3bb84a411b558211be72828e55e1f0584ba34eeb21dcf5da23db"
+    },
+    {
+      "id": "e11f8cf0b2",
+      "formula": "Lu(NbB3)2",
+      "composition": {
+        "B": 6,
+        "Lu": 1,
+        "Nb": 2
+      },
+      "nsites": 9,
+      "sg": 191,
+      "system": "hexagonal",
+      "symbol": "P6/mmm",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0732,
+      "all_hull_eV_atom": 0.0003,
+      "catalog_gap_eV": 0.0132,
+      "volume_A3": 88.8463,
+      "cif_sha256": "86b27f43dcc6e01d279c270a0b84d97f079ddc489f2f30e75c64e49a2e5b2d82"
+    },
+    {
+      "id": "8d2f66f0bf",
+      "formula": "Sc2TaNbN4",
+      "composition": {
+        "N": 4,
+        "Nb": 1,
+        "Sc": 2,
+        "Ta": 1
+      },
+      "nsites": 8,
+      "sg": 187,
+      "system": "hexagonal",
+      "symbol": "P-6m2",
+      "light_fraction": 0.5,
+      "decomp_eV_atom": -0.0609,
+      "all_hull_eV_atom": 0.0003,
+      "catalog_gap_eV": null,
+      "volume_A3": 87.6469,
+      "cif_sha256": "dae18279e67515b0550aa072c0fed04c9d1acbfe39d90cf201856fda01d3ef51"
+    },
+    {
+      "id": "30069589dc",
+      "formula": "Ta(NbB3)2",
+      "composition": {
+        "B": 6,
+        "Nb": 2,
+        "Ta": 1
+      },
+      "nsites": 9,
+      "sg": 191,
+      "system": "hexagonal",
+      "symbol": "P6/mmm",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": -0.0034,
+      "all_hull_eV_atom": 0.0003,
+      "catalog_gap_eV": 0.0012,
+      "volume_A3": 84.2547,
+      "cif_sha256": "d45ed8901ee885349201b7069128815240819639170db48bd05079e9e757e949"
+    },
+    {
+      "id": "cebe848580",
+      "formula": "Y2LuB6",
+      "composition": {
+        "B": 6,
+        "Lu": 1,
+        "Y": 2
+      },
+      "nsites": 9,
+      "sg": 191,
+      "system": "hexagonal",
+      "symbol": "P6/mmm",
+      "light_fraction": 0.6666666666666666,
+      "decomp_eV_atom": 0.0004,
+      "all_hull_eV_atom": 0.0005,
+      "catalog_gap_eV": null,
+      "volume_A3": 107.0039,
+      "cif_sha256": "12acc0c3f7f1e0907082789787a4d7ee90df95ebc67ccca67bdfda91a04b392f"
+    },
+    {
+      "id": "8695c0c4e8",
+      "formula": "HfMgSc2N4",
+      "composition": {
+        "Hf": 1,
+        "Mg": 1,
+        "N": 4,
+        "Sc": 2
+      },
+      "nsites": 8,
+      "sg": 139,
+      "system": "tetragonal",
+      "symbol": "I4/mmm",
+      "light_fraction": 0.5,
+      "decomp_eV_atom": -0.0007,
+      "all_hull_eV_atom": 0.0006,
+      "catalog_gap_eV": null,
+      "volume_A3": 91.3903,
+      "cif_sha256": "bd5351421fe5d4db5f20e43268be4791fe7f94b809f879acc87b4ffba9bd4605"
+    },
+    {
+      "id": "d6113da12e",
+      "formula": "Hf2MgScN4",
+      "composition": {
+        "Hf": 2,
+        "Mg": 1,
+        "N": 4,
+        "Sc": 1
+      },
+      "nsites": 8,
+      "sg": 119,
+      "system": "tetragonal",
+      "symbol": "I-4m2",
+      "light_fraction": 0.5,
+      "decomp_eV_atom": -0.0403,
+      "all_hull_eV_atom": 0.0008,
+      "catalog_gap_eV": null,
+      "volume_A3": 90.9557,
+      "cif_sha256": "0f3de8b0f07db12dab391b46265dea46d89ce8500929626cae3168fb306d682d"
+    }
+  ],
+  "preparation_seconds": 14.85899999999674
+}

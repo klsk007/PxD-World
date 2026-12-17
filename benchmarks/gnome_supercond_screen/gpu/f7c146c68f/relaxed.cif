@@ -1,0 +1,34 @@
+data_image0
+_chemical_formula_structural       SrH6RuPb
+_chemical_formula_sum              "Sr1 H6 Ru1 Pb1"
+_cell_length_a       5.3768970951616115
+_cell_length_b       5.3768973370712025
+_cell_length_c       5.376896926089269
+_cell_angle_alpha    60.000003033527165
+_cell_angle_beta     59.99999964055489
+_cell_angle_gamma    60.00000119743449
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Sr  Sr1       1.0  0.7499999993502271  0.750000007469436  0.7499999852924039  1.0000
+  H   H1        1.0  0.7735494890896665  0.7735495313826568  0.22645043720893074  1.0000
+  H   H2        1.0  0.22645031538796245  0.7735496975599498  0.22645030765704469  1.0000
+  H   H3        1.0  0.7735495905311109  0.2264504292117435  0.2264503904067763  1.0000
+  H   H4        1.0  0.2264505503255174  0.22645051098394967  0.7735494311306338  1.0000
+  H   H5        1.0  0.773549397478443  0.22645057695626167  0.7735493840123678  1.0000
+  H   H6        1.0  0.22645041647870326  0.7735495964709652  0.7735495108585344  1.0000
+  Ru  Ru1       1.0  2.3973235027268716e-07  0.9999996925296714  4.988735955307181e-07  1.0000
+  Pb  Pb1       1.0  0.25000001055031745  0.24999995030290004  0.2500000503755232  1.0000

@@ -1,0 +1,34 @@
+data_image0
+_chemical_formula_structural       LuAgH6Ru
+_chemical_formula_sum              "Lu1 Ag1 H6 Ru1"
+_cell_length_a       4.83752763984677
+_cell_length_b       4.837528591540728
+_cell_length_c       4.837528839241476
+_cell_angle_alpha    60.00000997579002
+_cell_angle_beta     60.00000194523685
+_cell_angle_gamma    60.00001233048705
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Lu  Lu1       1.0  0.24999987912296326  0.2500001022850806  0.2500000991260142  1.0000
+  Ag  Ag1       1.0  0.7500001731723964  0.7499997577302836  0.7499999206328055  1.0000
+  H   H1        1.0  0.7518759879425507  0.7518760120849808  0.24812397524004046  1.0000
+  H   H2        1.0  0.24812394938828577  0.7518760866993958  0.248123906813903  1.0000
+  H   H3        1.0  0.7518760757719822  0.24812396943004975  0.24812394904589385  1.0000
+  H   H4        1.0  0.24812398582927433  0.2481238924358182  0.7518760706946463  1.0000
+  H   H5        1.0  0.7518759784513481  0.24812397936954272  0.7518759997278448  1.0000
+  H   H6        1.0  0.24812406091474778  0.7518759930012137  0.7518759590968369  1.0000
+  Ru  Ru1       1.0  0.9999999068028957  2.1040822546927887e-07  1.1939163797515321e-07  1.0000

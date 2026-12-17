@@ -1,0 +1,50 @@
+Wed Dec 16 17:01:07 CST 2026 node19 gpu_screen.py --checkpoint ../v22/train/PxD-World-v22-Paired-SADL.pt --index 9 --shards 12
+NVIDIA L40, 25813 MiB
+{'script_sha256': '97f22287ad28abbb86da5cf8e72b86bbad6435368aac41c26879e188a25ac086', 'checkpoint_sha256': '14ba582eaf353ecaf6d6fa83b95f42bbf0eb193d4502da21a8f2e552218e839b', 'backbone_sha256': '1c4b9139c1a14094ed724c3addd584ce07afaf0032e1ec77490d2c60ed8b8a2b', 'decoder_parameters': 0, 'dft_calls': 0, 'seed': 42, 'device': 'NVIDIA L40', 'hostname': 'node19', 'job_id': None, 'initialization_s': 17.495247669517994}
+start 1238092e0b
+done 1238092e0b stable 48.090050444944694 40.61939283460379
+start 2c49559615
+done 2c49559615 stable 5.67452495840674 40.2103037238121
+start 49759f6782
+done 49759f6782 stable 48.09325399970703 80.67512114346027
+start 63eb79d163
+done 63eb79d163 stable 3.0553532704689026 37.70523779094219
+start 8239de1519
+done 8239de1519 stable 5.99048987686574 36.17256414890289
+start a4c4f77597
+done a4c4f77597 stable 45.95199024298506 80.54539163410664
+start c1d5a12018
+done c1d5a12018 stable 23.856127108077757 31.49356384575367
+start d643242a4b
+done d643242a4b stable 95.19481196794057 6.921807333827019
+start f7c146c68f
+done f7c146c68f unstable None 8.808669671416283
+
+Sender: Unischeduler System <xin.chen@login01>
+Subject: Job 328630: <bash /public/home/xin.chen/running/PxD_EPC/gnome_supercond_screen/gpu.sh gpu_screen.py --checkpoint ../v22/train/PxD-World-v22-Paired-SADL.pt --index 9 --shards 12> Done
+
+Job <bash /public/home/xin.chen/running/PxD_EPC/gnome_supercond_screen/gpu.sh gpu_screen.py --checkpoint ../v22/train/PxD-World-v22-Paired-SADL.pt --index 9 --shards 12> was submitted from host <login01> by user <xin.chen>.
+Job was executed on host(s) <8*node19>, in queue <gpu>, as user <xin.chen>.
+</public/home/xin.chen> was used as the home directory.
+</public/home/xin.chen/running/PxD_EPC/gnome_supercond_screen> was used as the working directory.
+Started at 2026-12-16 17:01:07
+Results reported at 2026-12-16 17:07:43
+
+Your job looked like:
+
+------------------------------------------------------------
+# User input
+bash /public/home/xin.chen/running/PxD_EPC/gnome_supercond_screen/gpu.sh gpu_screen.py --checkpoint ../v22/train/PxD-World-v22-Paired-SADL.pt --index 9 --shards 12
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+		CPU time:       378.03 sec.
+		Max Memory:     2.5 GB
+		Max Processes:  2
+
+
+The output (if any) follows:
+

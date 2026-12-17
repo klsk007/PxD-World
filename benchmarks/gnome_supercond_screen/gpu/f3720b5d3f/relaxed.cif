@@ -1,0 +1,33 @@
+data_image0
+_chemical_formula_structural       Sr2HfZrN4
+_chemical_formula_sum              "Sr2 Hf1 Zr1 N4"
+_cell_length_a       4.056431976917547
+_cell_length_b       4.056431963945051
+_cell_length_c       8.294389883755787
+_cell_angle_alpha    90.00000004704914
+_cell_angle_beta     90.0000000460443
+_cell_angle_gamma    89.9999998549722
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Sr  Sr1       1.0  7.372747931439878e-09  0.49999999711386917  0.14551040664621875  1.0000
+  Sr  Sr2       1.0  0.49999999045862636  5.125570833586413e-09  0.8614542089881637  1.0000
+  Hf  Hf1       1.0  0.5000000069687329  0.999999996097461  0.40655925009966487  1.0000
+  Zr  Zr1       1.0  1.013429936223586e-09  0.4999999958757576  0.5933105094049079  1.0000
+  N   N1        1.0  0.9999999995364224  0.9999999922299635  0.4959878607750345  1.0000
+  N   N2        1.0  0.49999999589979083  0.5000000135030649  0.49598786629841907  1.0000
+  N   N3        1.0  5.950282375227675e-09  0.499999994916421  0.8363448889317314  1.0000
+  N   N4        1.0  0.4999999943941551  4.944087675335843e-09  0.1648460054605729  1.0000

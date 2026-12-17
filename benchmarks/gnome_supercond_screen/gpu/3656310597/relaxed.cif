@@ -1,0 +1,31 @@
+data_image0
+_chemical_formula_structural       LaB2PtRhC
+_chemical_formula_sum              "La1 B2 Pt1 Rh1 C1"
+_cell_length_a       3.909287294755499
+_cell_length_b       3.909287379586146
+_cell_length_c       5.901934825908857
+_cell_angle_alpha    109.35059502746905
+_cell_angle_beta     109.35059073158203
+_cell_angle_gamma    89.97218602804996
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  La  La1       1.0  0.9999996593033453  0.9999997166617616  0.9999993437329889  1.0000
+  B   B1        1.0  0.6441522464687305  0.6441523248502842  0.28830465151672463  1.0000
+  B   B2        1.0  0.355847265864289  0.3558472905076507  0.7116945433619537  1.0000
+  Pt  Pt1       1.0  0.7500000024312031  0.24999998278180804  0.49999992890339845  1.0000
+  Rh  Rh1       1.0  0.24999997609596925  0.7499998979861443  0.4999998644031671  1.0000
+  C   C1        1.0  0.4999998541533311  0.4999997893844895  0.999999676215208  1.0000

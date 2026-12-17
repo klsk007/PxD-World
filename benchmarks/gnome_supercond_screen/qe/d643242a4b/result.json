@@ -1,0 +1,127 @@
+{
+  "metallic": true,
+  "classification": "metal",
+  "band_gap_eV": 0.0,
+  "signed_indirect_gap_eV": -1.5257033178409465,
+  "min_direct_gap_eV": 8.609753958666033e-07,
+  "valence_max_eV": 9.50763638046356,
+  "conduction_min_eV": 7.981933062622614,
+  "odd_nelec": false,
+  "bands_straddling_qe_fermi_one_based": [
+    10,
+    11
+  ],
+  "qe_fermi_eV": 8.131436043075373,
+  "N_EF_states_eV_cell": 0.8678214847404887,
+  "dos": [
+    {
+      "sigma_mRy": 15,
+      "gaussian_fermi_eV": 8.113712984508723,
+      "dos_per_spin_eV": 0.47270589326415685,
+      "dos_both_spins_eV": 0.9454117865283137
+    },
+    {
+      "sigma_mRy": 20,
+      "gaussian_fermi_eV": 8.13143604299039,
+      "dos_per_spin_eV": 0.43391074237024435,
+      "dos_both_spins_eV": 0.8678214847404887
+    },
+    {
+      "sigma_mRy": 25,
+      "gaussian_fermi_eV": 8.148567878917047,
+      "dos_per_spin_eV": 0.4227368477530922,
+      "dos_both_spins_eV": 0.8454736955061845
+    }
+  ],
+  "gaussian_tail_diagnostic_only": false,
+  "min_top_band_margin_eV": 13.861986504000052,
+  "id": "d643242a4b",
+  "converged": true,
+  "input": {
+    "id": "d643242a4b",
+    "pseudo": {
+      "Li": {
+        "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Li/Li_std.upf",
+        "git_blob": "a64c42c1c346bdb8b06b1867f9cda975e48a6f9f",
+        "sha256": "624e3e059780d686fe878f7879686a9452edf2256a7711b1004e730d1d94c6b1",
+        "z_valence": 3.0,
+        "nlcc": false,
+        "n_beta": 4
+      },
+      "Nb": {
+        "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Nb/Nb_std.upf",
+        "git_blob": "4f0e985434eb9c51bf9d3faa81aaaf97d828c39f",
+        "sha256": "3fa51732ec4a6374f3581dd0d8a8f57a7ccb7b66304f983251e6122a2c21bd00",
+        "z_valence": 13.0,
+        "nlcc": true,
+        "n_beta": 6
+      },
+      "H": {
+        "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/H/H_std.upf",
+        "git_blob": "0eb31aa247cd9a5f6179471af1934d2bf76956ed",
+        "sha256": "38add5ec2a81b907d7ae0891de1d8353c5d60f4b53b27ed854f05c2a955d7ddf",
+        "z_valence": 1.0,
+        "nlcc": false,
+        "n_beta": 3
+      }
+    },
+    "nelec": 20,
+    "nbnd": 22,
+    "fft_grid": [
+      36,
+      36,
+      60
+    ],
+    "k_mesh": [
+      6,
+      6,
+      6
+    ],
+    "ecutwfc_Ry": 96,
+    "ecutrho_Ry": 384,
+    "gaussian_mRy": 20,
+    "structure_sha256": "e2b2490a59cd140ad9f164eb24ff7e2b5d139033c4dcb70ff39b0779f6583124",
+    "scf_in_sha256": "f1a08a5fc9903ac23a8c8268e602f261f51a54507b9ba674c1045bb4f941f07e",
+    "script_sha256": "cf4113ea11c8c022a86918c00cbc85709ac482804cda7e9f48a943413f31663c"
+  },
+  "equilibrium_scf_runs": 1,
+  "displaced_dft_probes": 0,
+  "pressure_GPa": -0.5628097503854992,
+  "stress_compression_positive_GPa": [
+    [
+      -1.1228108147045095,
+      9.478124205282771e-07,
+      -3.3754641257896675e-06
+    ],
+    [
+      9.478124205282771e-07,
+      -1.1228156946883063,
+      1.219095280390012e-06
+    ],
+    [
+      -3.3754641257896675e-06,
+      1.219095280390012e-06,
+      0.5571972582363179
+    ]
+  ],
+  "fmax_eV_A": 0.03032106558974586,
+  "qe_version": "7.6",
+  "scf_iterations": 10,
+  "scf_error_Ha": 2.031227329652075e-11,
+  "energy_Ha": -71.87549891475577,
+  "pw_wall_s": 8.096464157104492,
+  "wave_norm_max_error": 2.947970638617549e-14,
+  "integrated_electrons": 20.000000000073815,
+  "mpi_wall_s": 13.656768560409546,
+  "hostname": "node23",
+  "job_id": "328643",
+  "start_utc": "2026-12-16T09:10:28.014945+00:00",
+  "end_utc": "2026-12-16T09:10:41.671713+00:00",
+  "sha256": {
+    "data-file-schema.xml": "15c9c9d533b044afa8545d670d85e81ca6c5db539ecb0cf28eb9fecc8b46e183",
+    "charge-density.hdf5": "4da8ab28073c20df183b150ca9e62126d74f7611a27aabd05be85031b394816a",
+    "scf.out": "ccca0a98a20e011ff508edc58ab74054d70a8bc3b7b4fd4c8be9d2f9f7257e7b",
+    "bands.npz": "fa4885151a9d256b547cc30955b7cee607960d83b6e82f53ebb299b7089a2792"
+  },
+  "audit_wall_s": 6.8955803364515305
+}

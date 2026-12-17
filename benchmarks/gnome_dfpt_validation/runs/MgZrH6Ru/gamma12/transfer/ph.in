@@ -1,0 +1,6 @@
+Independent zone-center dynamical matrix
+&inputph
+ prefix='audit', outdir='./out', fildyn='dyn1',
+ tr2_ph=1.0d-14, ldisp=.false., trans=.true.,
+/
+0.0 0.0 0.0

@@ -1,0 +1,31 @@
+data_image0
+_chemical_formula_structural       TaNb2N3
+_chemical_formula_sum              "Ta1 Nb2 N3"
+_cell_length_a       5.246064292588001
+_cell_length_b       5.246064256230049
+_cell_length_c       2.9330235686493182
+_cell_angle_alpha    90.00000241125827
+_cell_angle_beta     89.99999765067251
+_cell_angle_gamma    120.0001181782115
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Ta  Ta1       1.0  0.3333512253554138  0.6666835236898851  0.49991262249094925  1.0000
+  Nb  Nb1       1.0  1.7225913251238062e-05  1.646944535176307e-05  0.0003086645269475063  1.0000
+  Nb  Nb2       1.0  0.6666823442977989  0.3333492898419581  0.49991095408392366  1.0000
+  N   N1        1.0  0.39161970943122504  0.9948537369253466  0.9999552372764943  1.0000
+  N   N2        1.0  0.005179475773954383  0.39678317806292224  0.9999552757291676  1.0000
+  N   N3        1.0  0.6032490176990922  0.6084127995593289  0.999955246653841  1.0000

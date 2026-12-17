@@ -1,0 +1,82 @@
+Wed Dec 16 18:15:35 CST 2026 node24 dense_epc.py MgZrH6Ru
+NVIDIA L40, 45259 MiB
+MgZrH6Ru FFT (60, 60, 60) DOS/spin [1.97467613 2.05340998 2.09084294] selected states 963
+model displacement pair 1 / 27
+model displacement pair 2 / 27
+model displacement pair 3 / 27
+model displacement pair 4 / 27
+model displacement pair 5 / 27
+model displacement pair 6 / 27
+model displacement pair 7 / 27
+model displacement pair 8 / 27
+model displacement pair 9 / 27
+model displacement pair 10 / 27
+model displacement pair 11 / 27
+model displacement pair 12 / 27
+model displacement pair 13 / 27
+model displacement pair 14 / 27
+model displacement pair 15 / 27
+model displacement pair 16 / 27
+model displacement pair 17 / 27
+model displacement pair 18 / 27
+model displacement pair 19 / 27
+model displacement pair 20 / 27
+model displacement pair 21 / 27
+model displacement pair 22 / 27
+model displacement pair 23 / 27
+model displacement pair 24 / 27
+model displacement pair 25 / 27
+model displacement pair 26 / 27
+model displacement pair 27 / 27
+Fermi window 963 [1.97467613 2.05340998 2.09084294]
+q 0 [0. 0. 0.] 4315 0.0
+q 12 [0.         0.33333333 0.        ] 4178 1.7749528493970973e-14
+q 24 [0.         0.66666667 0.        ] 4178 1.7749528493970973e-14
+q 36 [0.16666667 0.         0.        ] 4260 1.7749528493970973e-14
+q 48 [0.16666667 0.33333333 0.        ] 4190 1.7749528493970973e-14
+q 60 [0.16666667 0.66666667 0.        ] 4136 1.7749528493970973e-14
+q 72 [0.33333333 0.         0.        ] 4178 1.7749528493970973e-14
+q 84 [0.33333333 0.33333333 0.        ] 4164 1.7749528493970973e-14
+q 96 [0.33333333 0.66666667 0.        ] 4100 1.7749528493970973e-14
+q 108 [0.5 0.  0. ] 4146 1.7749528493970973e-14
+q 120 [0.5        0.33333333 0.        ] 4106 1.7749528493970973e-14
+q 132 [0.5        0.66666667 0.        ] 4106 1.7749528493970973e-14
+q 144 [0.66666667 0.         0.        ] 4178 1.7749528493970973e-14
+q 156 [0.66666667 0.33333333 0.        ] 4100 1.7749528493970973e-14
+q 168 [0.66666667 0.66666667 0.        ] 4164 1.7749528493970973e-14
+q 180 [0.83333333 0.         0.        ] 4260 1.7749528493970973e-14
+q 192 [0.83333333 0.33333333 0.        ] 4136 1.7749528493970973e-14
+q 204 [0.83333333 0.66666667 0.        ] 4190 1.7749528493970973e-14
+MgZrH6Ru 15 {'2x2x2': 2.2264677536350597, '3x3x3': 2.3543063015035584, '6x6x6': 2.1940582038040457} 243.582026142954 47.98205220316655
+MgZrH6Ru 20 {'2x2x2': 2.2422143589593446, '3x3x3': 2.2952715021516856, '6x6x6': 2.2648615532995837} 241.3119758075752 49.03971705192536
+MgZrH6Ru 25 {'2x2x2': 2.2460893368713473, '3x3x3': 2.2790679497265502, '6x6x6': 2.293612358908613} 238.80030275260307 49.12633635776749
+{'load': 1.7192949503660202, 'deformation': 124.5524129346013, 'local_vertex': 5.779695741832256, 'wigner_seitz': 8.039360746741295, 'gram_with_KB': 196.46016927808523, 'projection_and_export': 0.3514019548892975, 'total': 336.9023356065154}
+
+Sender: Unischeduler System <xin.chen@login01>
+Subject: Job 328686: <bash /public/home/xin.chen/running/PxD_EPC/gnome_vhs_doping/gpu.sh dense_epc.py MgZrH6Ru> Done
+
+Job <bash /public/home/xin.chen/running/PxD_EPC/gnome_vhs_doping/gpu.sh dense_epc.py MgZrH6Ru> was submitted from host <login01> by user <xin.chen>.
+Job was executed on host(s) <8*node24>, in queue <gpu>, as user <xin.chen>.
+</public/home/xin.chen> was used as the home directory.
+</public/home/xin.chen/running/PxD_EPC/gnome_vhs_doping> was used as the working directory.
+Started at 2026-12-16 18:15:34
+Results reported at 2026-12-16 18:21:22
+
+Your job looked like:
+
+------------------------------------------------------------
+# User input
+bash /public/home/xin.chen/running/PxD_EPC/gnome_vhs_doping/gpu.sh dense_epc.py MgZrH6Ru
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+		CPU time:       327.55 sec.
+		Max Memory:     3.7 GB
+		Max Processes:  2
+
+
+The output (if any) follows:
+

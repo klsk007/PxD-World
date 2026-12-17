@@ -1,0 +1,34 @@
+data_image0
+_chemical_formula_structural       SrLiH6Rh
+_chemical_formula_sum              "Sr1 Li1 H6 Rh1"
+_cell_length_a       5.171042522236221
+_cell_length_b       5.1710431376367625
+_cell_length_c       5.1710430964280265
+_cell_angle_alpha    60.00000653993458
+_cell_angle_beta     60.00000132016383
+_cell_angle_gamma    59.999998288438434
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Sr  Sr1       1.0  0.750000028864033  0.7500000696956555  0.7499995338406625  1.0000
+  Li  Li1       1.0  0.2500002727441241  0.24999988253907815  0.2499998256106413  1.0000
+  H   H1        1.0  0.7723252534887598  0.22767458623748296  0.2276745324127424  1.0000
+  H   H2        1.0  0.22767445216479035  0.772325577683741  0.22767438812943366  1.0000
+  H   H3        1.0  0.7723252103823923  0.7723256590717225  0.22767462370729985  1.0000
+  H   H4        1.0  0.2276742209338111  0.7723258234460774  0.7723258188902341  1.0000
+  H   H5        1.0  0.7723251675632232  0.22767472437473216  0.7723254969819444  1.0000
+  H   H6        1.0  0.22767480251280667  0.22767460974161963  0.7723252618783173  1.0000
+  Rh  Rh1       1.0  6.113256093821307e-07  0.9999990681283236  5.043629973320919e-07  1.0000

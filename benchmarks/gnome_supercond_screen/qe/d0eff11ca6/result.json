@@ -1,0 +1,132 @@
+{
+  "metallic": false,
+  "classification": "sampled_gap",
+  "band_gap_eV": 2.2501365809105884,
+  "signed_indirect_gap_eV": 2.2501365809105884,
+  "min_direct_gap_eV": 2.4609471892513444,
+  "valence_max_eV": 9.570366691400675,
+  "conduction_min_eV": 11.820503272311264,
+  "odd_nelec": false,
+  "bands_straddling_qe_fermi_one_based": [],
+  "qe_fermi_eV": 10.695479655119941,
+  "N_EF_states_eV_cell": 6.314384290236031e-09,
+  "dos": [
+    {
+      "sigma_mRy": 15,
+      "gaussian_fermi_eV": 10.69589897320551,
+      "dos_per_spin_eV": 5.003338192076468e-15,
+      "dos_both_spins_eV": 1.0006676384152936e-14
+    },
+    {
+      "sigma_mRy": 20,
+      "gaussian_fermi_eV": 10.706639042066088,
+      "dos_per_spin_eV": 3.1571921451180154e-09,
+      "dos_both_spins_eV": 6.314384290236031e-09
+    },
+    {
+      "sigma_mRy": 25,
+      "gaussian_fermi_eV": 10.735896555342963,
+      "dos_per_spin_eV": 1.9758947733663345e-06,
+      "dos_both_spins_eV": 3.951789546732669e-06
+    }
+  ],
+  "gaussian_tail_diagnostic_only": true,
+  "min_top_band_margin_eV": 3.5680463227817185,
+  "id": "d0eff11ca6",
+  "converged": true,
+  "input": {
+    "id": "d0eff11ca6",
+    "pseudo": {
+      "La": {
+        "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/La/La_std.upf",
+        "git_blob": "7f9440a93e8526d1435fb2d94dc78cba0668c0f6",
+        "sha256": "7a5b05be056c96292827043b6c564de17805566e789d043250c57bba1cd10c57",
+        "z_valence": 11.0,
+        "nlcc": true,
+        "n_beta": 8
+      },
+      "Ag": {
+        "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Ag/Ag_std.upf",
+        "git_blob": "5bdee054a8b5dea9f3a8f2ad05e9ba2be5b2c6dc",
+        "sha256": "fb763a0f87fbf272d57e911ccc341133660ac4af8dab7426350d72c7b9bbc680",
+        "z_valence": 19.0,
+        "nlcc": true,
+        "n_beta": 6
+      },
+      "H": {
+        "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/H/H_std.upf",
+        "git_blob": "0eb31aa247cd9a5f6179471af1934d2bf76956ed",
+        "sha256": "38add5ec2a81b907d7ae0891de1d8353c5d60f4b53b27ed854f05c2a955d7ddf",
+        "z_valence": 1.0,
+        "nlcc": false,
+        "n_beta": 3
+      },
+      "Ru": {
+        "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Ru/Ru_std.upf",
+        "git_blob": "95d0bcc1b6b9c754cc0817db177e3b1cd1e61f13",
+        "sha256": "25cc2bcbe97813f0e1f9f249fb52c12bc80c25351d7141cda6773c66d4cfccef",
+        "z_valence": 16.0,
+        "nlcc": true,
+        "n_beta": 6
+      }
+    },
+    "nelec": 52,
+    "nbnd": 38,
+    "fft_grid": [
+      60,
+      60,
+      60
+    ],
+    "k_mesh": [
+      6,
+      6,
+      6
+    ],
+    "ecutwfc_Ry": 96,
+    "ecutrho_Ry": 384,
+    "gaussian_mRy": 20,
+    "structure_sha256": "839967e05d0a4bfc2cd84f946240e871b45e0157a4c577745b4e6fc86327e94c",
+    "scf_in_sha256": "c99c833c5588d3e74c7a172f940df62efdd7af1684e6b42a75515b57e768e38e",
+    "script_sha256": "cf4113ea11c8c022a86918c00cbc85709ac482804cda7e9f48a943413f31663c"
+  },
+  "equilibrium_scf_runs": 1,
+  "displaced_dft_probes": 0,
+  "pressure_GPa": -0.02653907715845173,
+  "stress_compression_positive_GPa": [
+    [
+      -0.026551146215128763,
+      -4.2851326052156005e-05,
+      3.548597606799953e-05
+    ],
+    [
+      -4.2851326052156005e-05,
+      -0.0266488566286918,
+      7.744580482481037e-05
+    ],
+    [
+      3.548597606799953e-05,
+      7.744580482481037e-05,
+      -0.026417228631534617
+    ]
+  ],
+  "fmax_eV_A": 0.003762243261890435,
+  "qe_version": "7.6",
+  "scf_iterations": 13,
+  "scf_error_Ha": 6.534325059320336e-12,
+  "energy_Ha": -294.8178862600859,
+  "pw_wall_s": 38.43634700775146,
+  "wave_norm_max_error": 7.389845984986871e-15,
+  "integrated_electrons": 51.99999999992708,
+  "mpi_wall_s": 42.65051484107971,
+  "hostname": "node28",
+  "job_id": "328646",
+  "start_utc": "2026-12-16T09:10:28.228767+00:00",
+  "end_utc": "2026-12-16T09:11:10.879282+00:00",
+  "sha256": {
+    "data-file-schema.xml": "31f21343669f003ed08122c618990b7e3943e0e06ceded94e7f7954ea99496eb",
+    "charge-density.hdf5": "c648b9d1aba1dfcf2b2b8e384ee63b5924ea9406ff34056e52ea5838538d6535",
+    "scf.out": "0fc026aff8bd871d3a8105d2c42375239089c1d1607d7d35bc06c2be915bffe9",
+    "bands.npz": "845416a8b2da87660e746051200a1e6fb7bf2425ce77c99a8f89ea0321ab84a7"
+  },
+  "audit_wall_s": 7.974983010441065
+}

@@ -1,0 +1,31 @@
+Wed Dec 16 17:06:54 CST 2026 node28 balance.py 7 8
+NVIDIA L40, 41286 MiB
+
+Sender: Unischeduler System <xin.chen@login01>
+Subject: Job 328639: <bash /public/home/xin.chen/running/PxD_EPC/gnome_supercond_screen/gpu.sh balance.py 7 8> Exited
+
+Job <bash /public/home/xin.chen/running/PxD_EPC/gnome_supercond_screen/gpu.sh balance.py 7 8> was submitted from host <login01> by user <xin.chen>.
+Job was executed on host(s) <8*node28>, in queue <gpu>, as user <xin.chen>.
+</public/home/xin.chen> was used as the home directory.
+</public/home/xin.chen/running/PxD_EPC/gnome_supercond_screen> was used as the working directory.
+Started at 2026-12-16 17:06:54
+Results reported at 2026-12-16 17:07:15
+
+Your job looked like:
+
+------------------------------------------------------------
+# User input
+bash /public/home/xin.chen/running/PxD_EPC/gnome_supercond_screen/gpu.sh balance.py 7 8
+------------------------------------------------------------
+
+Exited with exit code 130.
+
+Resource usage summary:
+
+		CPU time:       3.80 sec.
+		Max Memory:     563 MB
+		Max Processes:  3
+
+
+The output (if any) follows:
+

@@ -1,0 +1,34 @@
+data_image0
+_chemical_formula_structural       KLaH6Ru
+_chemical_formula_sum              "K1 La1 H6 Ru1"
+_cell_length_a       5.351429970774542
+_cell_length_b       5.351430979480436
+_cell_length_c       5.351430874895179
+_cell_angle_alpha    60.000006217214974
+_cell_angle_beta     60.000003791829705
+_cell_angle_gamma    59.99999422773322
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  K   K1        1.0  0.7500000844685891  0.7499998152134338  0.7500003636102143  1.0000
+  La  La1       1.0  0.24999987314596195  0.24999994636100453  0.2500002521354576  1.0000
+  H   H1        1.0  0.7724162058151145  0.7724165118408699  0.2275835450383017  1.0000
+  H   H2        1.0  0.22758317330406672  0.7724168673391903  0.22758308647661743  1.0000
+  H   H3        1.0  0.7724167623817507  0.22758308726619256  0.22758311953041624  1.0000
+  H   H4        1.0  0.22758307326336663  0.22758306402832185  0.7724167324025613  1.0000
+  H   H5        1.0  0.7724171855391386  0.22758274402260745  0.772417189118337  1.0000
+  H   H6        1.0  0.22758303928928175  0.7724171698451588  0.7724167674444725  1.0000
+  Ru  Ru1       1.0  6.155917399848777e-07  7.963969310504818e-07  0.9999989289848458  1.0000

@@ -1,0 +1,31 @@
+data_image0
+_chemical_formula_structural       LuHfB4
+_chemical_formula_sum              "Lu1 Hf1 B4"
+_cell_length_a       3.1806158430453118
+_cell_length_b       3.180614885673957
+_cell_length_c       7.210352223015008
+_cell_angle_alpha    89.99999944926012
+_cell_angle_beta     89.99999930614865
+_cell_angle_gamma    120.00000975275493
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Lu  Lu1       1.0  0.9999999320508995  2.2384767609970366e-08  4.448788173454688e-07  1.0000
+  Hf  Hf1       1.0  0.9999996050635483  7.892994973334156e-08  0.49999636203527137  1.0000
+  B   B1        1.0  0.6666702618353104  0.33333915242827195  0.26073551947665297  1.0000
+  B   B2        1.0  0.3333309908045841  0.6666608108045731  0.26073553397588367  1.0000
+  B   B3        1.0  0.666670127157247  0.3333390259568354  0.7392665748909611  1.0000
+  B   B4        1.0  0.3333310879383409  0.6666609110960138  0.7392665688932953  1.0000

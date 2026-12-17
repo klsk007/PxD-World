@@ -1,0 +1,282 @@
+{
+  "metallic": true,
+  "classification": "metal",
+  "band_gap_eV": 0.0,
+  "signed_indirect_gap_eV": null,
+  "min_direct_gap_eV": null,
+  "valence_max_eV": null,
+  "conduction_min_eV": null,
+  "odd_nelec": true,
+  "bands_straddling_qe_fermi_one_based": [
+    37,
+    38,
+    39
+  ],
+  "qe_fermi_eV": 11.090194148982741,
+  "N_EF_states_eV_cell": 7.974197143823939,
+  "dos": [
+    {
+      "sigma_mRy": 15,
+      "gaussian_fermi_eV": 11.096083235183526,
+      "dos_per_spin_eV": 3.9192188289279986,
+      "dos_both_spins_eV": 7.838437657855997,
+      "dos_both_spins_eV_fu": 3.919218828927998,
+      "orbital_PDOS_states_eV_fu": {
+        "H_s": 0.2801095131511514,
+        "Li_s": 0.013991534619075992,
+        "Nb_d": 2.166279137179303,
+        "Nb_p": 0.0009421695097405559,
+        "Nb_s": 0.025187073967580298,
+        "Ru_d": 0.757908555961632,
+        "Ru_p": 0.0016789771176677355,
+        "Ru_s": 0.012267212344765108,
+        "Zr_d": 0.536292422339879,
+        "Zr_p": 0.0006618316426733195,
+        "Zr_s": 0.02925156568441556
+      },
+      "H_PDOS_states_eV_fu": 0.2801095131511514,
+      "unprojected_states_eV_fu": 0.09464883541011426
+    },
+    {
+      "sigma_mRy": 20,
+      "gaussian_fermi_eV": 11.090194148983961,
+      "dos_per_spin_eV": 3.9870985719119694,
+      "dos_both_spins_eV": 7.974197143823939,
+      "dos_both_spins_eV_fu": 3.9870985719119707,
+      "orbital_PDOS_states_eV_fu": {
+        "H_s": 0.2908932345642999,
+        "Li_s": 0.014658015590594773,
+        "Nb_d": 2.1513042272175738,
+        "Nb_p": 0.0009566273701501763,
+        "Nb_s": 0.025607224704390877,
+        "Ru_d": 0.7879674110679604,
+        "Ru_p": 0.0016905447486841442,
+        "Ru_s": 0.012574449945230468,
+        "Zr_d": 0.5729308634647984,
+        "Zr_p": 0.0007032753192370643,
+        "Zr_s": 0.030124722645342772
+      },
+      "H_PDOS_states_eV_fu": 0.2908932345642999,
+      "unprojected_states_eV_fu": 0.0976879752737081
+    },
+    {
+      "sigma_mRy": 25,
+      "gaussian_fermi_eV": 11.08102710170796,
+      "dos_per_spin_eV": 3.90728614042329,
+      "dos_both_spins_eV": 7.81457228084658,
+      "dos_both_spins_eV_fu": 3.9072861404232953,
+      "orbital_PDOS_states_eV_fu": {
+        "H_s": 0.2897893310265819,
+        "Li_s": 0.014888508916509885,
+        "Nb_d": 2.049529922857174,
+        "Nb_p": 0.0009352121128204452,
+        "Nb_s": 0.02572507192656764,
+        "Ru_d": 0.7889564876165278,
+        "Ru_p": 0.0016565719992805584,
+        "Ru_s": 0.012369284934228805,
+        "Zr_d": 0.5956784784050121,
+        "Zr_p": 0.0007111048030562133,
+        "Zr_s": 0.029876132586885675
+      },
+      "H_PDOS_states_eV_fu": 0.2897893310265819,
+      "unprojected_states_eV_fu": 0.09717003323865026
+    }
+  ],
+  "gaussian_tail_diagnostic_only": false,
+  "min_top_band_margin_eV": 4.735513242512187,
+  "id": "Li2ZrNbH12Ru2",
+  "converged": true,
+  "input": {
+    "id": "Li2ZrNbH12Ru2",
+    "pseudo": {
+      "Li": {
+        "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Li/Li_std.upf",
+        "git_blob": "a64c42c1c346bdb8b06b1867f9cda975e48a6f9f",
+        "sha256": "624e3e059780d686fe878f7879686a9452edf2256a7711b1004e730d1d94c6b1",
+        "z_valence": 3.0,
+        "nlcc": false,
+        "n_beta": 4
+      },
+      "Nb": {
+        "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Nb/Nb_std.upf",
+        "git_blob": "4f0e985434eb9c51bf9d3faa81aaaf97d828c39f",
+        "sha256": "3fa51732ec4a6374f3581dd0d8a8f57a7ccb7b66304f983251e6122a2c21bd00",
+        "z_valence": 13.0,
+        "nlcc": true,
+        "n_beta": 6
+      },
+      "H": {
+        "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/H/H_std.upf",
+        "git_blob": "0eb31aa247cd9a5f6179471af1934d2bf76956ed",
+        "sha256": "38add5ec2a81b907d7ae0891de1d8353c5d60f4b53b27ed854f05c2a955d7ddf",
+        "z_valence": 1.0,
+        "nlcc": false,
+        "n_beta": 3
+      },
+      "Ru": {
+        "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Ru/Ru_std.upf",
+        "git_blob": "95d0bcc1b6b9c754cc0817db177e3b1cd1e61f13",
+        "sha256": "25cc2bcbe97813f0e1f9f249fb52c12bc80c25351d7141cda6773c66d4cfccef",
+        "z_valence": 16.0,
+        "nlcc": true,
+        "n_beta": 6
+      },
+      "Zr": {
+        "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Zr/Zr_std.upf",
+        "git_blob": "fa3560fb65ffb38627d85414a58b862f398a2170",
+        "sha256": "3d046a1f8b0e83f3778eb7b3afc3ad29301ae1fee4bd1d3e20768e2bc7fcc890",
+        "z_valence": 12.0,
+        "nlcc": true,
+        "n_beta": 6
+      }
+    },
+    "nelec": 75,
+    "nbnd": 51,
+    "fft_grid": [
+      120,
+      60,
+      60
+    ],
+    "formula_units": 2,
+    "k_mesh": [
+      3,
+      6,
+      6
+    ],
+    "ecutwfc_Ry": 96,
+    "ecutrho_Ry": 384,
+    "gaussian_mRy": 20,
+    "structure_sha256": "4cc29058e3949dc29c2496b4ba12ced4e461ed46e3e51f453608ceaad26e3191",
+    "initial_polarization": {
+      "Nb": 0.1,
+      "Ru": 0.1,
+      "Zr": 0.1
+    },
+    "spin_in_sha256": "00fda0a7eba293c9bbe2d9d3728aadd51f7b293e69907b2765e26b83b66a65ce",
+    "proj_in_sha256": "91888ada312ccd74c6cdbf5b63e253c7a032038b77f7a568f18b646a8c698639",
+    "scf_in_sha256": "daca1923f13e0eaa327ccfb6be61418a1843de53b8214297a81d6841b5b14338",
+    "script_sha256": "c8e4ee8a695a0e14c2491ab188157fd2066873a4a6a52769e7401d9239eaae9d"
+  },
+  "equilibrium_scf_runs": 2,
+  "nm_scf_runs": 1,
+  "spin_scf_runs": 1,
+  "fu_per_cell": 2,
+  "N_EF_states_eV_fu": 3.9870985719119694,
+  "H_PDOS_EF_states_eV_fu": 0.2908932345642999,
+  "pdos_method": "projwfc.x Lowdin weights on the full NM SCF k mesh, both spins",
+  "displaced_dft_probes": 0,
+  "pressure_GPa": -0.37997409971077145,
+  "stress_compression_positive_GPa": [
+    [
+      -0.5168712494730409,
+      0.15306787444020367,
+      0.10885757961958246
+    ],
+    [
+      0.15306787444020367,
+      -0.3346175002738158,
+      -0.0656402167971873
+    ],
+    [
+      0.10885757961958246,
+      -0.0656402167971873,
+      -0.2884335493854578
+    ]
+  ],
+  "fmax_eV_A": 0.12512064739602308,
+  "qe_version": "7.6",
+  "scf_iterations": 16,
+  "scf_error_Ha": 1.695555121074747e-11,
+  "energy_Ha": -336.6192124594384,
+  "pw_wall_s": 90.46708989143372,
+  "wave_norm_max_error": 1.973075467895131e-14,
+  "integrated_electrons": 74.99999999998974,
+  "spin": {
+    "converged": true,
+    "nspin": 2,
+    "classification": "magnetic",
+    "absolute_thresholds_muB_fu": [
+      0.01,
+      0.1
+    ],
+    "initial_polarization": {
+      "Nb": 0.1,
+      "Ru": 0.1,
+      "Zr": 0.1
+    },
+    "total_magnetization_muB_cell": 2.198396287171445,
+    "absolute_magnetization_muB_cell": 2.302007761045055,
+    "total_magnetization_muB_fu": 1.0991981435857225,
+    "absolute_magnetization_muB_fu": 1.1510038805225276,
+    "energy_Ha": -336.6221542292519,
+    "delta_E_meV_fu": -40.02481732093069,
+    "energy_definition": "QE etot including smearing",
+    "scf_iterations": 21,
+    "scf_error_Ha": 4.538040329213596e-11,
+    "pw_wall_s": 251.2217011451721,
+    "xml_sha256": "af5c271cc38c42ac1df6c1013b1dfda4713112400360d020eb0dbe7ac3f8b10a"
+  },
+  "mpi_timings_s": {
+    "nm": 92.84132957458496,
+    "spin": 252.95453524589539,
+    "proj": 6.8920392990112305
+  },
+  "mpi_wall_s": 352.6879041194916,
+  "hostname": "node25",
+  "job_id": "328679",
+  "start_utc": "2026-12-16T10:09:58.466922+00:00",
+  "end_utc": "2026-12-16T10:15:51.154826+00:00",
+  "band_ranges_within_1eV": [
+    {
+      "band_one_based": 37,
+      "min_rel_eV": -0.6235961217549111,
+      "max_rel_eV": 0.3030648410555621
+    },
+    {
+      "band_one_based": 38,
+      "min_rel_eV": -0.35871643641257833,
+      "max_rel_eV": 0.31099129969438977
+    },
+    {
+      "band_one_based": 39,
+      "min_rel_eV": -0.003687781611560581,
+      "max_rel_eV": 0.9659630771034582
+    },
+    {
+      "band_one_based": 40,
+      "min_rel_eV": 0.2916864291108965,
+      "max_rel_eV": 1.015856150803069
+    },
+    {
+      "band_one_based": 41,
+      "min_rel_eV": 0.34299933271297967,
+      "max_rel_eV": 1.3877809153617147
+    },
+    {
+      "band_one_based": 42,
+      "min_rel_eV": 0.5277655917056308,
+      "max_rel_eV": 1.9975685920318327
+    },
+    {
+      "band_one_based": 43,
+      "min_rel_eV": 0.6780725113748964,
+      "max_rel_eV": 1.9991638269297027
+    },
+    {
+      "band_one_based": 44,
+      "min_rel_eV": 0.8435170579006765,
+      "max_rel_eV": 3.3558608026950836
+    }
+  ],
+  "sha256": {
+    "data-file-schema.xml": "d951922e5927a5b1f20d36f02f1a464d9c9bcaf2b148bc4111413ec9921b298c",
+    "charge-density.hdf5": "d84e09773a18df5234c1ed961cc136fe7e0e0f584b9e725b902976bd3d9b7aad",
+    "atomic_proj.xml": "9c95a50584e759222abd81a8324a2cafb652fa8ffba504b0d8fd831f39bcc35f",
+    "spin.out": "a629bbb7a3784396c975a4f56a42d25af8dca7580938d15780e49354daba9ec1",
+    "proj.out": "1cf9fe2f3a3ccd3b10bfb8ab4c0adf290eca178a1c7b40249d52e4a6137d219c",
+    "scf.out": "b85c818ec398bafef1f03c6b1cc2bc98e477f0a572e5ec055a3fc5ed1e3341f0",
+    "bands.npz": "4579114fd85d95b4126d88f9a5bfa350a20aed52d9803284cdd4f9fe1f2f4fc4",
+    "input.json": "559712a554bae3f3c14bbc1293617806394dd248190aecf6c91c965afaeddfbc"
+  },
+  "audit_wall_s": 9.657380186021328
+}

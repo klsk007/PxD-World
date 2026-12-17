@@ -1,0 +1,47 @@
+{
+  "id": "e7cf86c3f4",
+  "pseudo": {
+    "Sc": {
+      "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Sc/Sc_std.upf",
+      "git_blob": "e6776d4bd59533d208e346b19fc41192faebe799",
+      "sha256": "ec0fa80e6ac23bc50a8ee2fc1531e450afdae5155214d646151193c7d9eebe66",
+      "z_valence": 11.0,
+      "nlcc": true,
+      "n_beta": 6
+    },
+    "Re": {
+      "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/Re/Re_std.upf",
+      "git_blob": "3233774bccb039c60eafb2233324452226a8b5ff",
+      "sha256": "3498e1627922400adc6fabb9f136dd2099a02a54a3c5b7e63053dbe8efe8d7d8",
+      "z_valence": 15.0,
+      "nlcc": true,
+      "n_beta": 8
+    },
+    "H": {
+      "url": "https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-PBE-SR/823b18f7701b6303e0e69114eaa645173f706600/H/H_std.upf",
+      "git_blob": "0eb31aa247cd9a5f6179471af1934d2bf76956ed",
+      "sha256": "38add5ec2a81b907d7ae0891de1d8353c5d60f4b53b27ed854f05c2a955d7ddf",
+      "z_valence": 1.0,
+      "nlcc": false,
+      "n_beta": 3
+    }
+  },
+  "nelec": 43,
+  "nbnd": 34,
+  "fft_grid": [
+    60,
+    60,
+    60
+  ],
+  "k_mesh": [
+    6,
+    6,
+    6
+  ],
+  "ecutwfc_Ry": 96,
+  "ecutrho_Ry": 384,
+  "gaussian_mRy": 20,
+  "structure_sha256": "2d532163ae4c858cfc4a3cde3d0148987bc4ee62226a2bcce32fa9ce7dfe1603",
+  "scf_in_sha256": "cc88d19560a2cc142ddaec5fb95a61ae47e9d83b78f88d0202ff177bb65e9f87",
+  "script_sha256": "cf4113ea11c8c022a86918c00cbc85709ac482804cda7e9f48a943413f31663c"
+}
